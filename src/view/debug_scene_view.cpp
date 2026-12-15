@@ -3,6 +3,7 @@
 #include "game/debug_panel.h"
 #include "game/ui_scale.h"
 #include "menu_view.h"
+#include "planet_view.h"
 #include "star_glow.h"
 #include "sun_view.h"
 
@@ -159,6 +160,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     if (toggles.sun) {
         drawSun(debugScene.light(), DebugScene::sunRadius, camera);
     }
+    drawPlanets(debugScene.planets());
     if (toggles.centreMarker) {
         drawCentreMarker();
     }

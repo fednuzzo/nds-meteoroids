@@ -179,3 +179,15 @@ TEST_CASE("hiding the sun keeps its light")
     REQUIRE(scene.light().sunPosition.x == before.sunPosition.x);
     REQUIRE(scene.light().intensity == before.intensity);
 }
+
+TEST_CASE("the scene's planet lies between the boundary sphere and the sun")
+{
+    const DebugScene scene;
+    REQUIRE(scene.planets().size() == 1);
+    for (const Planet& planet : scene.planets()) {
+        const float distance = length(planet.centre - scene.bounds().centre);
+        REQUIRE(distance >= 120.0f);
+        REQUIRE(distance <= 300.0f);
+        REQUIRE(distance - planet.radius > scene.bounds().radius);
+    }
+}
