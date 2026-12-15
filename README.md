@@ -32,7 +32,7 @@ The options are reached from the title and from the pause menu. They have two
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel, the stars, the sun, the planets and the ship, each ON or OFF). Esc goes back one level at a time. The options are
+panel, the stars, the sun, the planets, the ship and the reticle, each ON or OFF). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
 read back the next time the game starts; delete the file to go back to the
 defaults (everything ON, full screen).
@@ -70,7 +70,8 @@ The player flies a ship, made by code: a white metal arrowhead with two small
 guns, glinting where it mirrors the sun. The view is a very close third person,
 from just above and behind the ship's top, with its tip and guns in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
-then settles level; the view stays upright. A panel shows the camera's
+then settles level; the view stays upright. A simple reticle marks where its
+guns aim. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
