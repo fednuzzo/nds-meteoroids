@@ -4,6 +4,7 @@
 #include "game/screen_flow.h"
 #include "game/settings.h"
 #include "game/title_screen.h"
+#include "game/ui_scale.h"
 #include "view/debug_scene_view.h"
 #include "view/title_screen_view.h"
 
@@ -68,7 +69,12 @@ int main()
     constexpr int windowWidth = 1280;
     constexpr int windowHeight = 720;
 
+    // The window can be resized by dragging its edge, down to the smallest
+    // size the interface allows; everything is drawn in proportion to its
+    // height (ADR-9). On Retina screens sizes are in macOS's logical pixels.
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI);
     InitWindow(windowWidth, windowHeight, "Meteoroids");
+    SetWindowMinSize(UiScale::minWindowWidth, UiScale::minWindowHeight);
     SetTargetFPS(60);
     // Esc must not close the game: the game is left with "Esci".
     SetExitKey(KEY_NULL);
