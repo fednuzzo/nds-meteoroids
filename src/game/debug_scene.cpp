@@ -41,7 +41,9 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
         cameraInput.lookRight = 0.0f;
         cameraInput.lookUp = 0.0f;
     }
+    const float yawBefore = camera_.yaw();
     camera_.update(cameraInput, seconds);
+    bank_.update(camera_.yaw() - yawBefore, cameraInput.forward, seconds);
 
     // The player cannot leave the sphere: a step past its edge is brought
     // back onto it, so pushing against the edge slides along it.
@@ -66,6 +68,7 @@ void DebugScene::reset()
 {
     camera_ = FreeCamera{};
     clock_ = SceneClock{};
+    bank_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -104,12 +107,13 @@ const ShipModel& DebugScene::ship() const
 
 ShipPose DebugScene::shipPose() const
 {
-    return shipPoseOf(camera_);
+    return tiltedPose(shipPoseOf(camera_), bank_.roll(), bank_.pitch());
 }
 
 ViewPoint DebugScene::viewPoint() const
 {
-    return viewPointOf(shipPose());
+    // From the ship as if it did not lean: the eye stays upright.
+    return viewPointOf(shipPoseOf(camera_));
 }
 
 const std::vector<SystemPlanet>& DebugScene::planets() const

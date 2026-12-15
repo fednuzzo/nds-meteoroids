@@ -10,6 +10,7 @@
 #include "planet_particles.h"
 #include "planet_system.h"
 #include "scene_clock.h"
+#include "ship_bank.h"
 #include "ship_model.h"
 #include "ship_view_point.h"
 #include "sun_light.h"
@@ -97,7 +98,8 @@ public:
     const std::vector<PlanetParticles>& planetParticles() const;
     const PauseMenu& pauseMenu() const;
     // The player's ship: where the player is, pointing where the player
-    // looks. The view is from just above and behind its top.
+    // looks, leaning as it turns and as it goes forward or back. The view is
+    // from just above and behind its top, and stays upright.
     const ShipModel& ship() const;
     ShipPose shipPose() const;
     ViewPoint viewPoint() const;
@@ -134,6 +136,7 @@ private:
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
         planetPlans(), planetSystemSeed);
     ShipModel ship_ = makeShipModel();
+    ShipBank bank_; // follows real time, like the camera
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };
