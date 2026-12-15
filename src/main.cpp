@@ -14,6 +14,7 @@
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
 #include "view/planet_view.h"
+#include "view/ship_view.h"
 #include "view/star_glow.h"
 #include "view/studio_badge_view.h"
 #include "view/title_screen_view.h"
@@ -151,6 +152,7 @@ int main()
     // The planets' meshes go to the graphics card once; their light is
     // worked out again as they move (src/view/planet_view).
     loadPlanets(debugScene.planets());
+    loadShip(debugScene.ship());
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
 
@@ -278,6 +280,7 @@ int main()
     }
     CloseAudioDevice();
     unloadPlanets();
+    unloadShip();
     unloadStudioLogo();
     unloadStarGlow();
     unloadCloudPuff();

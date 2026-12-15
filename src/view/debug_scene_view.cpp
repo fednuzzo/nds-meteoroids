@@ -4,6 +4,7 @@
 #include "game/ui_scale.h"
 #include "menu_view.h"
 #include "planet_view.h"
+#include "ship_view.h"
 #include "star_glow.h"
 #include "sun_view.h"
 
@@ -165,6 +166,10 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawPlanets(debugScene.planets(), poses, debugScene.light());
         drawPlanetParticles(debugScene.planets(), poses, debugScene.planetParticles(),
             debugScene.light(), camera);
+    }
+    if (toggles.ship) {
+        drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(),
+            debugScene.camera().position());
     }
     if (toggles.centreMarker) {
         drawCentreMarker();

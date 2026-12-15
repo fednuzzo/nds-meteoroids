@@ -85,3 +85,23 @@ TEST_CASE("colours mix with light channel by channel")
     REQUIRE(seen.green == 0.5f);
     REQUIRE(seen.blue == 0.0f);
 }
+
+TEST_CASE("the glint is strongest where the surface mirrors the sun into the eye")
+{
+    SceneLight light;
+    light.sunPosition = {0.0f, 1000.0f, 0.0f};
+    const Vec3 up{0.0f, 1.0f, 0.0f};
+
+    const float mirrored = shineAt(light, {}, up, {0.0f, 50.0f, 0.0f}, 32.0f);
+    const float aside = shineAt(light, {}, up, {50.0f, 10.0f, 0.0f}, 32.0f);
+    REQUIRE_THAT(mirrored, WithinAbs(1.0, 1e-3));
+    REQUIRE(aside < 0.2f * mirrored);
+}
+
+TEST_CASE("no glint on a surface turned away from the sun")
+{
+    SceneLight light;
+    light.sunPosition = {0.0f, 1000.0f, 0.0f};
+    const Vec3 down{0.0f, -1.0f, 0.0f};
+    REQUIRE(shineAt(light, {}, down, {0.0f, -50.0f, 0.0f}, 32.0f) == 0.0f);
+}
