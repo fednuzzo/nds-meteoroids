@@ -1,7 +1,9 @@
 #include "raylib.h"
 
+#include "game/debug_scene.h"
 #include "game/screen_flow.h"
 #include "game/title_screen.h"
+#include "view/debug_scene_view.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
@@ -19,15 +21,23 @@ int main()
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
+    DebugScene debugScene;
 
     // WindowShouldClose() turns true on Esc or when the window is closed.
     while (!WindowShouldClose()) {
-        const bool confirmPressed =
+        ScreenInput screenInput;
+        screenInput.confirmPressed =
             IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
-        screen = nextScreen(screen, confirmPressed);
+        screenInput.backPressed = IsKeyPressed(KEY_BACKSPACE);
+        screen = nextScreen(screen, screenInput);
 
-        if (screen == Screen::Title) {
+        switch (screen) {
+        case Screen::Title:
             titleScreen.update(GetFrameTime());
+            break;
+        case Screen::Debug:
+            debugScene.update(GetFrameTime());
+            break;
         }
 
         BeginDrawing();
@@ -35,8 +45,8 @@ int main()
         case Screen::Title:
             drawTitleScreen(titleScreen);
             break;
-        case Screen::Playing:
-            ClearBackground(BLACK); // the match is empty for now
+        case Screen::Debug:
+            drawDebugScene(debugScene);
             break;
         }
         EndDrawing();

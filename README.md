@@ -22,7 +22,9 @@ This is a demonstration project, built on purpose. It is not a customer case.
 ## Status
 
 Early stage: the game opens on a title screen, with stars flying behind the
-name. Enter starts a match, which is still empty; Esc closes the game.
+name. Enter opens the debug scene, the test bench where game elements are
+tried one at a time; it is still empty. Backspace goes back to the title, Esc
+closes the game.
 
 ## Building
 

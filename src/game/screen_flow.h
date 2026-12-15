@@ -4,13 +4,18 @@
 // Plain C++: no raylib here, so it can be tested without a window.
 
 enum class Screen {
-    Title,   // the title screen, where the game starts
-    Playing, // the match (empty for now)
+    Title, // the title screen, where the game starts
+    Debug, // the debug scene, where game elements are tried one at a time
 };
 
 // The screen shown when the game starts.
 constexpr Screen firstScreen = Screen::Title;
 
-// The screen to show next, given the current one and whether the player
-// pressed the confirm key (Enter) in this frame.
-Screen nextScreen(Screen current, bool confirmPressed);
+// The keys that move between screens, as pressed in this frame.
+struct ScreenInput {
+    bool confirmPressed = false; // Enter
+    bool backPressed = false;    // Backspace
+};
+
+// The screen to show next, given the current one and this frame's input.
+Screen nextScreen(Screen current, const ScreenInput& input);

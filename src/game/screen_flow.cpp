@@ -1,9 +1,12 @@
 #include "screen_flow.h"
 
-Screen nextScreen(Screen current, bool confirmPressed)
+Screen nextScreen(Screen current, const ScreenInput& input)
 {
-    if (current == Screen::Title && confirmPressed) {
-        return Screen::Playing;
+    switch (current) {
+    case Screen::Title:
+        return input.confirmPressed ? Screen::Debug : Screen::Title;
+    case Screen::Debug:
+        return input.backPressed ? Screen::Title : Screen::Debug;
     }
     return current;
 }
