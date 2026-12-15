@@ -42,7 +42,7 @@ TEST_CASE("both lasers fly towards the point the reticle marks")
     }
 }
 
-TEST_CASE("the ship fires two shots a second at most, even with a pair still flying")
+TEST_CASE("the ship fires three shots a second at most, even with a pair still flying")
 {
     Lasers lasers = firedFromCentre();
     const Vec3 aim = aimPoint(ship, atCentre);
@@ -78,40 +78,40 @@ TEST_CASE("lasers fly straight at their speed, with the scene's time")
     REQUIRE(lasers.inFlight()[0].head == after.head);
 }
 
-TEST_CASE("lasers vanish only once they are wholly out of the sphere")
+TEST_CASE("each laser flies twice the sphere's radius, then vanishes")
 {
+    const float range = laser_shot::rangeInRadii * bounds.radius;
     Lasers lasers = firedFromCentre();
+    const Vec3 start = lasers.inFlight()[0].head;
     const float step = 1.0f / 60.0f;
-    bool wasOutWhileFlying = false;
+    float farthest = 0.0f;
     int frames = 0;
     while (!lasers.inFlight().empty() && frames < 600) {
-        for (const Laser& laser : lasers.inFlight()) {
-            // Still flying: its tail has not left the sphere yet.
-            wasOutWhileFlying = wasOutWhileFlying
-                || length(laser.tail() - bounds.centre) > bounds.radius + laser_shot::speed * step;
-        }
+        farthest = length(lasers.inFlight()[0].head - start);
         lasers.update(step, bounds);
         ++frames;
     }
-    REQUIRE_FALSE(wasOutWhileFlying);
     REQUIRE(lasers.inFlight().empty());
-    // The tail starts at the muzzle, a little ahead of the centre: it
-    // leaves the sphere after a little less than 50 / 80 of a second.
-    const float flown = static_cast<float>(frames) * step;
-    REQUIRE(flown > 0.55f);
-    REQUIRE(flown < 0.7f);
-
+    // It went past the edge of the sphere, and about 100 units in all.
+    REQUIRE(farthest > range - laser_shot::speed * step);
+    REQUIRE(farthest < range);
+    const float flownFor = static_cast<float>(frames) * step;
+    REQUIRE(flownFor > 1.2f);
+    REQUIRE(flownFor < 1.3f);
 }
 
-TEST_CASE("a laser fired inwards from near the edge does not vanish at once")
+TEST_CASE("fired outwards from near the edge, a laser still flies its whole range")
 {
     ShipPose nearEdge;
-    nearEdge.position = {0.0f, 0.0f, 49.5f};
-    nearEdge.forward = {0.0f, 0.0f, -1.0f}; // towards the centre
+    nearEdge.position = {0.0f, 0.0f, -49.5f};
+    nearEdge.forward = {0.0f, 0.0f, -1.0f}; // towards the edge
     Lasers lasers;
     lasers.fire(ship, nearEdge, aimPoint(ship, nearEdge));
-    lasers.update(1.0f / 60.0f, bounds);
+    lasers.update(1.0f, bounds); // 80 units: well out of the sphere
     REQUIRE(lasers.inFlight().size() == 2);
+    REQUIRE(length(lasers.inFlight()[0].tail() - bounds.centre) > bounds.radius);
+    lasers.update(0.3f, bounds); // past its 100 units
+    REQUIRE(lasers.inFlight().empty());
 }
 
 TEST_CASE("clear takes every laser away")
