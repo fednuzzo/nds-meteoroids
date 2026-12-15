@@ -4,6 +4,8 @@
 #include "debug_toggles.h"
 #include "distant_stars.h"
 #include "free_camera.h"
+#include "menu.h"
+#include "pause_menu.h"
 #include "scene_clock.h"
 
 #include <vector>
@@ -20,6 +22,13 @@ struct DebugSceneInput {
     bool toggleInfoPanel = false;    // 3: show or hide the info panel
     bool toggleDistantStars = false; // 4: show or hide the distant stars
     bool reset = false;              // R: put the scene back as it started
+    MenuInput menu;                  // Esc, arrows and Enter: the pause menu
+};
+
+// What the debug scene asks of the game after a frame.
+enum class DebugSceneRequest {
+    None,        // stay in the debug scene
+    BackToTitle, // "Torna al titolo" was chosen in the pause menu
 };
 
 // The debug scene: the test bench where game elements are placed and tried
@@ -30,6 +39,11 @@ struct DebugSceneInput {
 // The player is a free camera that cannot leave the boundary sphere. The
 // scene has its own clock, which the elements under test will follow; the
 // camera follows real time, so it moves even while the scene is paused.
+//
+// Esc opens the pause menu. While it is open the scene stands still: its
+// time does not run, the camera does not move and the keys of the test
+// tools do nothing. The pause of Space is a separate thing: closing the menu
+// leaves it as it was.
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
@@ -39,8 +53,9 @@ public:
     static constexpr int distantStarCount = 500;
     static constexpr unsigned int distantStarSeed = 2026;
 
-    // Advances the scene by `seconds` of real time with this frame's input.
-    void update(const DebugSceneInput& input, float seconds);
+    // Advances the scene by `seconds` of real time with this frame's input,
+    // and says whether the player asked to go back to the title.
+    DebugSceneRequest update(const DebugSceneInput& input, float seconds);
 
     // Puts the scene back as it was on entering: camera at the centre with
     // its first gaze, normal time from zero, everything shown. The mouse
@@ -52,9 +67,11 @@ public:
     const SceneClock& clock() const;
     const DebugToggles& toggles() const;
     const std::vector<DistantStar>& distantStars() const;
+    const PauseMenu& pauseMenu() const;
 
     // While the mouse is captured it turns the camera; once released it is
-    // free to leave the window, and the camera does not turn.
+    // free to leave the window, and the camera does not turn. The mouse is
+    // always free while the pause menu is open.
     bool isMouseCaptured() const;
 
 private:
@@ -65,5 +82,6 @@ private:
     // Made once, round the centre of the scene; they never move.
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
-    bool mouseCaptured_ = true;
+    bool mouseCaptured_ = true; // as Tab left it
+    PauseMenu pauseMenu_;
 };

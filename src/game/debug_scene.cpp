@@ -1,11 +1,26 @@
 #include "debug_scene.h"
 
-void DebugScene::update(const DebugSceneInput& input, float seconds)
+DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
 {
+    if (pauseMenu_.isOpen()) {
+        // The scene stands still: only the menu listens to the keys.
+        const PauseChoice choice = pauseMenu_.update(input.menu);
+        if (choice == PauseChoice::BackToTitle) {
+            return DebugSceneRequest::BackToTitle;
+        }
+        return DebugSceneRequest::None;
+    }
+
+    if (input.menu.back) {
+        // Esc: the scene stops from this frame on.
+        pauseMenu_.open();
+        return DebugSceneRequest::None;
+    }
+
     if (input.reset) {
         // Nothing else happens in this frame: the scene starts again clean.
         reset();
-        return;
+        return DebugSceneRequest::None;
     }
 
     // Showing or hiding things changes only what is drawn.
@@ -50,6 +65,7 @@ void DebugScene::update(const DebugSceneInput& input, float seconds)
         clock_.requestStep();
     }
     clock_.advance(seconds);
+    return DebugSceneRequest::None;
 }
 
 void DebugScene::reset()
@@ -84,7 +100,12 @@ const BoundsSphere& DebugScene::bounds() const
     return bounds_;
 }
 
+const PauseMenu& DebugScene::pauseMenu() const
+{
+    return pauseMenu_;
+}
+
 bool DebugScene::isMouseCaptured() const
 {
-    return mouseCaptured_;
+    return mouseCaptured_ && !pauseMenu_.isOpen();
 }

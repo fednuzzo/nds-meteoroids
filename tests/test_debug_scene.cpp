@@ -124,3 +124,142 @@ TEST_CASE("the camera still moves while the scene's time is paused")
     REQUIRE(scene.camera().position().z < -9.9f);
     REQUIRE(scene.clock().elapsedSeconds() == 0.0f);
 }
+
+namespace {
+
+DebugSceneInput pressEsc()
+{
+    DebugSceneInput input;
+    input.menu.back = true;
+    return input;
+}
+
+DebugSceneInput pressEnter()
+{
+    DebugSceneInput input;
+    input.menu.confirm = true;
+    return input;
+}
+
+DebugSceneInput pressDown()
+{
+    DebugSceneInput input;
+    input.menu.down = true;
+    return input;
+}
+
+} // namespace
+
+TEST_CASE("Esc opens the pause menu, and Esc again closes it")
+{
+    DebugScene scene;
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE(scene.pauseMenu().isOpen());
+
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+}
+
+TEST_CASE("with the pause menu open, the scene's time stands still")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f);
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(1.0, 1e-6));
+
+    scene.update(pressEsc(), 1.0f); // the frame Esc is pressed counts too
+    scene.update(DebugSceneInput{}, 1.0f);
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(1.0, 1e-6));
+    // The pause of Space is not touched.
+    REQUIRE_FALSE(scene.clock().isPaused());
+
+    scene.update(pressEnter(), 1.0f); // Continua
+    scene.update(DebugSceneInput{}, 1.0f);
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(2.0, 1e-6));
+}
+
+TEST_CASE("Continua leaves a pause of Space as it was")
+{
+    DebugScene scene;
+    DebugSceneInput space;
+    space.togglePause = true;
+    scene.update(space, 0.0f);
+    REQUIRE(scene.clock().isPaused());
+
+    scene.update(pressEsc(), 0.0f);
+    scene.update(pressEnter(), 0.0f); // Continua
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+    REQUIRE(scene.clock().isPaused());
+
+    scene.update(DebugSceneInput{}, 1.0f);
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(0.0, 1e-6));
+}
+
+TEST_CASE("with the pause menu open, the camera and the test tools do nothing")
+{
+    DebugScene scene;
+    scene.update(pressEsc(), 0.0f);
+
+    DebugSceneInput everything;
+    everything.camera.forward = 1.0f;
+    everything.camera.lookRight = 100.0f;
+    everything.toggleMouse = true;
+    everything.togglePause = true;
+    everything.toggleSlowMotion = true;
+    everything.stepFrame = true;
+    everything.toggleBoundsSphere = true;
+    everything.reset = true;
+    scene.update(everything, 1.0f);
+
+    REQUIRE_THAT(scene.camera().position().z, WithinAbs(0.0, 1e-6));
+    REQUIRE_THAT(scene.camera().yaw(), WithinAbs(0.0, 1e-6));
+    REQUIRE_FALSE(scene.clock().isPaused());
+    REQUIRE_FALSE(scene.clock().isSlowMotion());
+    REQUIRE(scene.toggles().boundsSphere);
+    REQUIRE(scene.pauseMenu().isOpen());
+
+    // Tab was ignored too: the mouse is captured again once the menu closes.
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE(scene.isMouseCaptured());
+}
+
+TEST_CASE("the mouse is free while the pause menu is open")
+{
+    DebugScene scene;
+    REQUIRE(scene.isMouseCaptured());
+
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE_FALSE(scene.isMouseCaptured());
+
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE(scene.isMouseCaptured());
+}
+
+TEST_CASE("in the debug scene, Torna al titolo asks the game for the title")
+{
+    DebugScene scene;
+    scene.update(pressEsc(), 0.0f);
+    scene.update(pressDown(), 0.0f);
+    scene.update(pressDown(), 0.0f);
+
+    REQUIRE(scene.update(pressEnter(), 0.0f) == DebugSceneRequest::BackToTitle);
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+}
+
+TEST_CASE("Opzioni does nothing yet, and the pause menu stays open")
+{
+    DebugScene scene;
+    scene.update(pressEsc(), 0.0f);
+    scene.update(pressDown(), 0.0f);
+
+    REQUIRE(scene.update(pressEnter(), 0.0f) == DebugSceneRequest::None);
+    REQUIRE(scene.pauseMenu().isOpen());
+}
+
+TEST_CASE("without the pause menu, the scene never asks for the title")
+{
+    DebugScene scene;
+    REQUIRE(scene.update(pressEnter(), 1.0f) == DebugSceneRequest::None);
+    REQUIRE(scene.update(DebugSceneInput{}, 1.0f) == DebugSceneRequest::None);
+}
