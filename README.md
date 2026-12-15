@@ -32,7 +32,7 @@ The options are reached from the title and from the pause menu. They have two
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel, the stars, the sun and the planets, each ON or OFF). Esc goes back one level at a time. The options are
+panel, the stars, the sun, the planets and the ship, each ON or OFF). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
 read back the next time the game starts; delete the file to go back to the
 defaults (everything ON, full screen).
@@ -65,7 +65,9 @@ of them, always the Earth among them, make a small system: each turns very
 slowly on itself and goes very slowly round the centre on an orbit of its own,
 and orbits never meet. Clouds, banks of soft puffs, veil the Earth and the
 gas giant and turn with them; one or two planets have a thin ring of dust,
-never wide enough to reach another planet. They follow the scene's clock too. A panel shows the camera's
+never wide enough to reach another planet. They follow the scene's clock too.
+A little ahead of the start stands the player's ship, made by code: a white
+metal arrowhead with two small guns, glinting where it mirrors the sun. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
