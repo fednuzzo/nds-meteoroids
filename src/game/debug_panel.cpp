@@ -17,9 +17,8 @@ const std::vector<std::string> keyLines = {
     "Spazio       pausa / ripresa del tempo",
     "T            rallentatore",
     "N            un fotogramma avanti (in pausa)",
-    "1 / 2 / 3 / 4    mostra o nasconde sfera / centro / pannello / stelle",
-    "R            rimette la scena com'era all'inizio",
-    "Esc          menu di pausa",
+    "R            rimette a posto telecamera e tempo",
+    "Esc          menu di pausa e opzioni",
 };
 
 // A number with one decimal. A value that rounds to zero reads "0.0", never

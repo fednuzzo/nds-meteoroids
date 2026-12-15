@@ -5,6 +5,7 @@
 #include "distant_stars.h"
 #include "free_camera.h"
 #include "menu.h"
+#include "options_menu.h"
 #include "pause_menu.h"
 #include "scene_clock.h"
 
@@ -17,12 +18,8 @@ struct DebugSceneInput {
     bool togglePause = false;        // Space: pause or resume the scene's time
     bool toggleSlowMotion = false;   // T: slow motion on or off
     bool stepFrame = false;          // N: one frame on, while paused
-    bool toggleBoundsSphere = false; // 1: show or hide the boundary sphere
-    bool toggleCentreMarker = false; // 2: show or hide the centre marker
-    bool toggleInfoPanel = false;    // 3: show or hide the info panel
-    bool toggleDistantStars = false; // 4: show or hide the distant stars
-    bool reset = false;              // R: put the scene back as it started
-    MenuInput menu;                  // Esc, arrows and Enter: the pause menu
+    bool reset = false;              // R: camera and time as they started
+    MenuInput menu;                  // Esc, arrows and Enter: the menus
 };
 
 // What the debug scene asks of the game after a frame.
@@ -43,7 +40,8 @@ enum class DebugSceneRequest {
 // Esc opens the pause menu. While it is open the scene stands still: its
 // time does not run, the camera does not move and the keys of the test
 // tools do nothing. The pause of Space is a separate thing: closing the menu
-// leaves it as it was.
+// leaves it as it was. "Opzioni" in the pause menu opens the options menu,
+// where the things of the scene are shown or hidden; Esc goes back.
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
@@ -58,8 +56,8 @@ public:
     DebugSceneRequest update(const DebugSceneInput& input, float seconds);
 
     // Puts the scene back as it was on entering: camera at the centre with
-    // its first gaze, normal time from zero, everything shown. The mouse
-    // stays as it is.
+    // its first gaze, normal time from zero. The options (what is shown) and
+    // the mouse stay as they are.
     void reset();
 
     const FreeCamera& camera() const;
@@ -68,6 +66,8 @@ public:
     const DebugToggles& toggles() const;
     const std::vector<DistantStar>& distantStars() const;
     const PauseMenu& pauseMenu() const;
+    const OptionsMenu& optionsMenu() const;
+    bool isOptionsMenuOpen() const;
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn. The mouse is
@@ -84,4 +84,6 @@ private:
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
+    OptionsMenu optionsMenu_{toggles_};
+    bool optionsMenuOpen_ = false; // over the pause menu, which stays open
 };

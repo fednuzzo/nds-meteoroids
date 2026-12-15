@@ -208,7 +208,6 @@ TEST_CASE("with the pause menu open, the camera and the test tools do nothing")
     everything.togglePause = true;
     everything.toggleSlowMotion = true;
     everything.stepFrame = true;
-    everything.toggleBoundsSphere = true;
     everything.reset = true;
     scene.update(everything, 1.0f);
 

@@ -24,10 +24,6 @@ struct DebugPanelData {
     float sceneSeconds = 0.0f; // scene time passed so far
 };
 
-// What stays on screen while the panel is hidden, so the way to bring it back
-// is not lost.
-inline constexpr const char* hiddenPanelHint = "3: pannello";
-
 // Gathers the panel's numbers from the scene and the frame rate.
 DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond);
 

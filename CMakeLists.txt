@@ -29,6 +29,7 @@ add_library(meteoroids_logic STATIC
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
     src/game/menu.cpp
+    src/game/options_menu.cpp
     src/game/pause_menu.cpp
     src/game/scene_clock.cpp
     src/game/screen_flow.cpp
@@ -74,6 +75,7 @@ add_executable(meteoroids_tests
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
     tests/test_menu.cpp
+    tests/test_options_menu.cpp
     tests/test_pause_menu.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp

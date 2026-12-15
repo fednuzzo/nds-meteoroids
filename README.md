@@ -33,7 +33,8 @@ stars all round help to find one's bearings. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
-stands still.
+stands still. "Opzioni" shows or hides the sphere, the centre marker, the
+panel and the stars, each ON or OFF.
 
 ## Debug scene keys
 
@@ -47,9 +48,8 @@ stands still.
 | Space | pause or resume the scene's time |
 | T | slow motion on or off |
 | N | one frame on, while paused |
-| 1 / 2 / 3 / 4 | show or hide the sphere / centre marker / panel / stars |
-| R | put the scene back as it started |
-| Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter) |
+| R | put the camera and the time back as they started (not the options) |
+| Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter); in the options, back to the pause menu |
 
 ## Building
 

@@ -110,17 +110,16 @@ void drawInfoPanel(const DebugScene& debugScene)
     }
 }
 
-// The pause menu over the scene: "PAUSA" big and yellow, the menu under it,
-// both in the middle of the screen.
-void drawPauseMenu(const PauseMenu& pauseMenu)
+// A menu over the scene ("PAUSA", "OPZIONI"): the heading big and yellow,
+// the menu under it, both in the middle of the screen.
+void drawMenuWithHeading(const char* heading, const Menu& menu)
 {
     const int centreX = GetScreenWidth() / 2;
     const int headingY = GetScreenHeight() / 2 - pauseHeadingFontSize - gapBelowPauseHeading;
-    const int headingWidth = MeasureText(PauseMenu::headingText, pauseHeadingFontSize);
-    DrawText(PauseMenu::headingText, centreX - headingWidth / 2, headingY,
-        pauseHeadingFontSize, YELLOW);
+    const int headingWidth = MeasureText(heading, pauseHeadingFontSize);
+    DrawText(heading, centreX - headingWidth / 2, headingY, pauseHeadingFontSize, YELLOW);
 
-    drawMenu(pauseMenu.menu(), centreX, GetScreenHeight() / 2);
+    drawMenu(menu, centreX, GetScreenHeight() / 2);
 }
 
 } // namespace
@@ -129,7 +128,7 @@ void drawDebugScene(const DebugScene& debugScene)
 {
     ClearBackground(BLACK);
 
-    // Each thing is drawn only while its switch is on (keys 1, 2, 3).
+    // Each thing is drawn only while its option is on.
     const DebugToggles& toggles = debugScene.toggles();
 
     BeginMode3D(toRaylibCamera(debugScene.camera()));
@@ -150,11 +149,11 @@ void drawDebugScene(const DebugScene& debugScene)
 
     if (toggles.infoPanel) {
         drawInfoPanel(debugScene);
-    } else {
-        DrawText(hiddenPanelHint, panelLeft, panelTop, panelFontSize, GRAY);
     }
 
-    if (debugScene.pauseMenu().isOpen()) {
-        drawPauseMenu(debugScene.pauseMenu());
+    if (debugScene.isOptionsMenuOpen()) {
+        drawMenuWithHeading(OptionsMenu::headingText, debugScene.optionsMenu().menu());
+    } else if (debugScene.pauseMenu().isOpen()) {
+        drawMenuWithHeading(PauseMenu::headingText, debugScene.pauseMenu().menu());
     }
 }
