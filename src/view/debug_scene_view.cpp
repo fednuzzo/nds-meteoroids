@@ -2,6 +2,7 @@
 
 #include "game/debug_panel.h"
 #include "game/ui_scale.h"
+#include "laser_view.h"
 #include "menu_view.h"
 #include "planet_view.h"
 #include "ship_view.h"
@@ -196,10 +197,6 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawPlanetParticles(debugScene.planets(), poses, debugScene.planetParticles(),
             debugScene.light(), camera);
     }
-    // For now a laser is a red segment; NDS-METEOR-46 will make it glow.
-    for (const Laser& laser : debugScene.lasers().inFlight()) {
-        DrawLine3D(toRaylib(laser.tail()), toRaylib(laser.head), RED);
-    }
     if (toggles.ship) {
         drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(), view.eye);
     }
@@ -209,6 +206,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     if (toggles.boundsSphere) {
         drawBoundsSphere(debugScene.bounds());
     }
+    // Last, since their light adds to everything behind them.
+    drawLasers(debugScene.lasers(), debugScene.ship(), debugScene.shipPose(), camera);
     EndMode3D();
 
     if (toggles.aim) {

@@ -17,11 +17,13 @@ bool Lasers::fire(const ShipModel& model, const ShipPose& pose, Vec3 aim)
         const Vec3 direction = normalized(aim - muzzle);
         inFlight_.push_back({muzzle + direction * laser_shot::length, direction});
     }
+    secondsSinceShot_ = 0.0f;
     return true;
 }
 
 void Lasers::update(float seconds, const BoundsSphere& bounds)
 {
+    secondsSinceShot_ = std::min(secondsSinceShot_ + seconds, longAgo);
     for (Laser& laser : inFlight_) {
         laser.head = laser.head + laser.direction * (laser_shot::speed * seconds);
     }
@@ -36,6 +38,12 @@ void Lasers::update(float seconds, const BoundsSphere& bounds)
 void Lasers::clear()
 {
     inFlight_.clear();
+    secondsSinceShot_ = longAgo;
+}
+
+float Lasers::secondsSinceShot() const
+{
+    return secondsSinceShot_;
 }
 
 const std::vector<Laser>& Lasers::inFlight() const

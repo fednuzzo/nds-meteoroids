@@ -43,6 +43,13 @@ public:
 
     const std::vector<Laser>& inFlight() const;
 
+    // How much of the scene's time has passed since the last shot, for the
+    // muzzle flash. Long ago before any shot and after `clear`.
+    float secondsSinceShot() const;
+
 private:
+    static constexpr float longAgo = 1000.0f;
+
     std::vector<Laser> inFlight_;
+    float secondsSinceShot_ = longAgo;
 };
