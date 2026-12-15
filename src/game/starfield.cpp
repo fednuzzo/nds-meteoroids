@@ -13,6 +13,7 @@ Starfield::Starfield(int starCount, unsigned int seed)
         star.x = randomBetween(-star.depth, star.depth);
         star.y = randomBetween(-star.depth, star.depth);
         star.twinkle = randomTwinkle(random_);
+        star.tint = randomStarTint(random_);
         stars_.push_back(star);
     }
 }

@@ -47,6 +47,7 @@ add_library(meteoroids_logic STATIC
     src/game/scene_clock.cpp
     src/game/settings.cpp
     src/game/screen_flow.cpp
+    src/game/star_tint.cpp
     src/game/starfield.cpp
     src/game/title_screen.cpp
     src/game/twinkle.cpp
@@ -112,6 +113,7 @@ add_executable(meteoroids_tests
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_settings.cpp
+    tests/test_star_tint.cpp
     tests/test_starfield.cpp
     tests/test_title_screen.cpp
     tests/test_twinkle.cpp

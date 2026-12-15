@@ -1,5 +1,6 @@
 #pragma once
 
+#include "star_tint.h"
 #include "twinkle.h"
 
 #include <random>
@@ -19,6 +20,7 @@ struct Star {
     float y;
     float depth;
     Twinkle twinkle; // its own rhythm of light, kept when it is born again
+    StarTint tint;   // the faint colour of its light, kept too
 };
 
 // Where and how a star appears in the view.

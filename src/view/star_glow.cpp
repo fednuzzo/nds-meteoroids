@@ -56,15 +56,22 @@ void endStarGlows()
     EndBlendMode();
 }
 
-void drawStarGlow(Vector2 centre, float radius, float light)
+Color starColour(const StarTint& tint, float light)
+{
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    return {level(tint.red), level(tint.green), level(tint.blue), level(light)};
+}
+
+void drawStarGlow(Vector2 centre, float radius, const StarTint& tint, float light)
 {
     const float side = static_cast<float>(glowPictureSize);
     const Rectangle whole = {0.0f, 0.0f, side, side};
     const Rectangle onScreen = {centre.x, centre.y, 2.0f * radius, 2.0f * radius};
-    DrawTexturePro(glowPicture, whole, onScreen, {radius, radius}, 0.0f, Fade(WHITE, light));
+    DrawTexturePro(glowPicture, whole, onScreen, {radius, radius}, 0.0f, starColour(tint, light));
 }
 
-void drawStarGlow3D(const Camera3D& camera, Vector3 position, float size, float light)
+void drawStarGlow3D(const Camera3D& camera, Vector3 position, float size,
+    const StarTint& tint, float light)
 {
-    DrawBillboard(camera, glowPicture, position, size, Fade(WHITE, light));
+    DrawBillboard(camera, glowPicture, position, size, starColour(tint, light));
 }

@@ -70,8 +70,8 @@ TEST_CASE("after a long flight every star is still in view")
 
 TEST_CASE("near stars look brighter than far stars")
 {
-    const Star far{0.0f, 0.0f, Starfield::farDepth, {}};
-    const Star near{0.0f, 0.0f, Starfield::nearDepth, {}};
+    const Star far{0.0f, 0.0f, Starfield::farDepth, {}, {}};
+    const Star near{0.0f, 0.0f, Starfield::nearDepth, {}, {}};
 
     REQUIRE(Starfield::inView(far).brightness < Starfield::inView(near).brightness);
     REQUIRE(Starfield::inView(near).brightness == 1.0f);
@@ -80,8 +80,8 @@ TEST_CASE("near stars look brighter than far stars")
 
 TEST_CASE("a star drifts away from the centre as it comes closer")
 {
-    const Star far{0.2f, -0.1f, 1.0f, {}};
-    const Star near{0.2f, -0.1f, 0.5f, {}};
+    const Star far{0.2f, -0.1f, 1.0f, {}, {}};
+    const Star near{0.2f, -0.1f, 0.5f, {}, {}};
 
     REQUIRE(Starfield::inView(near).x == 2.0f * Starfield::inView(far).x);
     REQUIRE(Starfield::inView(near).y == 2.0f * Starfield::inView(far).y);
@@ -112,4 +112,18 @@ TEST_CASE("every star of the title twinkles with a rhythm of its own")
         }
     }
     REQUIRE(phasesDiffer);
+}
+
+TEST_CASE("the title's stars have faint colours, mostly white")
+{
+    Starfield starfield(300, 13);
+
+    int white = 0;
+    for (const Star& star : starfield.stars()) {
+        if (star.tint.red == 1.0f && star.tint.green == 1.0f && star.tint.blue == 1.0f) {
+            ++white;
+        }
+    }
+    REQUIRE(white > 100);
+    REQUIRE(white < 300);
 }

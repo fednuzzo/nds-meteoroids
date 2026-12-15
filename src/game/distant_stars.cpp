@@ -50,10 +50,11 @@ std::vector<DistantStar> makeDistantStars(Vec3 centre, float radius, int count, 
         stars.push_back(star);
     }
 
-    // The rhythms are drawn only after every place and brightness, so the
-    // sky is the same, star by star, as before stars twinkled.
+    // Rhythms and colours are drawn only after every place and brightness,
+    // so adding them did not move any star.
     for (DistantStar& star : stars) {
         star.twinkle = randomTwinkle(random);
+        star.tint = randomStarTint(random);
     }
     return stars;
 }

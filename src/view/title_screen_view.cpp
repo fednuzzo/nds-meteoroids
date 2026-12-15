@@ -34,6 +34,7 @@ void drawStars(const Starfield& starfield, const UiScale& scale)
         Vector2 position;
         float radius;
         float light;
+        StarTint tint;
     };
     std::vector<Seen> seen;
     seen.reserve(starfield.stars().size());
@@ -46,17 +47,17 @@ void drawStars(const Starfield& starfield, const UiScale& scale)
         const float radius = scale.factor()
             * (smallestStarRadius + view.brightness * (largestStarRadius - smallestStarRadius));
         const float light = view.brightness * twinkleLight(star.twinkle, starfield.elapsedSeconds());
-        seen.push_back({position, radius, light});
+        seen.push_back({position, radius, light, star.tint});
     }
 
     for (const Seen& star : seen) {
-        DrawCircleV(star.position, star.radius, Fade(WHITE, star.light));
+        DrawCircleV(star.position, star.radius, starColour(star.tint, star.light));
     }
 
     // Then the halos, over the stars, which soften their edges.
     beginStarGlows();
     for (const Seen& star : seen) {
-        drawStarGlow(star.position, glowReach * star.radius, glowStrength * star.light);
+        drawStarGlow(star.position, glowReach * star.radius, star.tint, glowStrength * star.light);
     }
     endStarGlows();
 }

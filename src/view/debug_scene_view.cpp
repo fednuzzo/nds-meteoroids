@@ -93,16 +93,17 @@ void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
     };
 
     for (const DistantStar& star : stars) {
-        const auto level = static_cast<unsigned char>(255.0f * lightOf(star));
-        const Color colour = {level, level, level, 255};
-        DrawSphereEx(toRaylib(star.position), sizeOf(star), 4, 4, colour);
+        // The light dims the colour itself: a solid sphere, darker when faint.
+        const float light = lightOf(star);
+        const StarTint dimmed{star.tint.red * light, star.tint.green * light, star.tint.blue * light};
+        DrawSphereEx(toRaylib(star.position), sizeOf(star), 4, 4, starColour(dimmed, 1.0f));
     }
 
     // Then the halos, which soften each star and make it radiant.
     beginStarGlows();
     for (const DistantStar& star : stars) {
         drawStarGlow3D(camera, toRaylib(star.position), distantGlowReach * sizeOf(star),
-            distantGlowStrength * lightOf(star));
+            star.tint, distantGlowStrength * lightOf(star));
     }
     endStarGlows();
 }

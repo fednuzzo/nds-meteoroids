@@ -62,6 +62,9 @@ TEST_CASE("the same seed always gives the same sky")
         REQUIRE(first[i].brightness == second[i].brightness);
         REQUIRE(first[i].twinkle.phase == second[i].twinkle.phase);
         REQUIRE(first[i].twinkle.period == second[i].twinkle.period);
+        REQUIRE(first[i].tint.red == second[i].tint.red);
+        REQUIRE(first[i].tint.green == second[i].tint.green);
+        REQUIRE(first[i].tint.blue == second[i].tint.blue);
     }
 }
 

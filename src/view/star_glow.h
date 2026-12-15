@@ -1,5 +1,7 @@
 #pragma once
 
+#include "game/star_tint.h"
+
 #include "raylib.h"
 
 // The soft halo of light round a star, so it looks radiant rather than a
@@ -18,9 +20,13 @@ void unloadStarGlow();
 void beginStarGlows();
 void endStarGlows();
 
+// The colour of a star's light: its tint, as bright as `light` (0 to 1).
+Color starColour(const StarTint& tint, float light);
+
 // A halo on the screen, centred on `centre`, reaching `radius` pixels.
-// `light` (0 to 1) is how bright it is at its heart.
-void drawStarGlow(Vector2 centre, float radius, float light);
+// `light` (0 to 1) is how bright it is at its heart; it takes the star's tint.
+void drawStarGlow(Vector2 centre, float radius, const StarTint& tint, float light);
 
 // A halo in the 3D scene, always facing the camera, `size` units across.
-void drawStarGlow3D(const Camera3D& camera, Vector3 position, float size, float light);
+void drawStarGlow3D(const Camera3D& camera, Vector3 position, float size,
+    const StarTint& tint, float light);
