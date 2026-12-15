@@ -24,6 +24,7 @@ FetchContent_MakeAvailable(raylib)
 # Game logic: plain C++ with no raylib, shared by the game and the tests.
 add_library(meteoroids_logic STATIC
     src/game/debug_scene.cpp
+    src/game/free_camera.cpp
     src/game/screen_flow.cpp
     src/game/starfield.cpp
     src/game/title_screen.cpp
@@ -60,9 +61,11 @@ enable_testing()
 
 add_executable(meteoroids_tests
     tests/test_debug_scene.cpp
+    tests/test_free_camera.cpp
     tests/test_screen_flow.cpp
     tests/test_starfield.cpp
     tests/test_title_screen.cpp
+    tests/test_vec3.cpp
 )
 target_link_libraries(meteoroids_tests PRIVATE meteoroids_logic Catch2::Catch2WithMain)
 

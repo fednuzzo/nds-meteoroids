@@ -8,6 +8,39 @@
 
 #include <ctime>
 
+namespace {
+
+// 1 while the first key is held, -1 while the second is, 0 otherwise.
+float keyAxis(int positiveKey, int negativeKey)
+{
+    float value = 0.0f;
+    if (IsKeyDown(positiveKey)) {
+        value += 1.0f;
+    }
+    if (IsKeyDown(negativeKey)) {
+        value -= 1.0f;
+    }
+    return value;
+}
+
+// Reads the keys and the mouse used in the debug scene.
+DebugSceneInput readDebugSceneInput()
+{
+    DebugSceneInput input;
+    input.camera.forward = keyAxis(KEY_W, KEY_S);
+    input.camera.right = keyAxis(KEY_D, KEY_A);
+    input.camera.up = keyAxis(KEY_E, KEY_Q);
+
+    const Vector2 mouseMovement = GetMouseDelta();
+    input.camera.lookRight = mouseMovement.x;
+    input.camera.lookUp = -mouseMovement.y; // on screen, y grows downwards
+
+    input.toggleMouse = IsKeyPressed(KEY_TAB);
+    return input;
+}
+
+} // namespace
+
 // Opens the game window and shows the current screen until the player
 // presses Esc or closes the window. Each frame: read the input, update the
 // game logic, draw. The logic lives in src/game, the drawing in src/view.
@@ -36,8 +69,18 @@ int main()
             titleScreen.update(GetFrameTime());
             break;
         case Screen::Debug:
-            debugScene.update(GetFrameTime());
+            debugScene.update(readDebugSceneInput(), GetFrameTime());
             break;
+        }
+
+        // The mouse cursor is hidden and held inside the window only while
+        // it turns the camera of the debug scene.
+        const bool captureMouse =
+            screen == Screen::Debug && debugScene.isMouseCaptured();
+        if (captureMouse && !IsCursorHidden()) {
+            DisableCursor();
+        } else if (!captureMouse && IsCursorHidden()) {
+            EnableCursor();
         }
 
         BeginDrawing();
