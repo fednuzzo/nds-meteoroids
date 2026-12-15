@@ -32,7 +32,7 @@ The options are reached from the title and from the pause menu. They have two
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel, the stars and the sun, each ON or OFF). Esc goes back one level at a time. The options are
+panel, the stars, the sun and the planets, each ON or OFF). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
 read back the next time the game starts; delete the file to go back to the
 defaults (everything ON, full screen).
@@ -60,7 +60,10 @@ clock, so they stand still while its time is paused. The sun, up and to the
 right of the first gaze, is the only light of the scene; it lights the planets,
 made by code of two spheres: a smooth sea and an uneven land that rises above
 it. Four kinds come from the same recipe: an Earth, a rocky planet full of
-craters, a gas giant in bands and an icy planet with cracks. A panel shows the camera's
+craters, a gas giant in bands and an icy planet with cracks. Three to five
+of them, always the Earth among them, make a small system: each turns very
+slowly on itself and goes very slowly round the centre on an orbit of its own,
+and orbits never meet. They follow the scene's clock too. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
