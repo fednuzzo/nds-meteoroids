@@ -23,8 +23,30 @@ This is a demonstration project, built on purpose. It is not a customer case.
 
 Early stage: the game opens on a title screen, with stars flying behind the
 name. Enter opens the debug scene, the test bench where game elements are
-tried one at a time; it is still empty. Backspace goes back to the title, Esc
-closes the game.
+tried one at a time before they enter the game. There is no match to play yet.
+
+In the debug scene the player is a free-flying camera inside a sphere of
+radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
+stars all round help to find one's bearings. A panel shows the camera's
+position and gaze, the frame rate and the keys; the scene's time can be
+paused, slowed down or moved on one frame at a time.
+
+## Debug scene keys
+
+| Key | What it does |
+| --- | --- |
+| W / S | move forward / back |
+| A / D | move left / right |
+| E / Q | move up / down |
+| Mouse | look around |
+| Tab | capture or release the mouse |
+| Space | pause or resume the scene's time |
+| T | slow motion on or off |
+| N | one frame on, while paused |
+| 1 / 2 / 3 / 4 | show or hide the sphere / centre marker / panel / stars |
+| R | put the scene back as it started |
+| Backspace | back to the title |
+| Esc | quit the game |
 
 ## Building
 
