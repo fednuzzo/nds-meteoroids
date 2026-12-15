@@ -42,12 +42,27 @@ TEST_CASE("both lasers fly towards the point the reticle marks")
     }
 }
 
-TEST_CASE("while a pair is flying, the ship cannot fire again")
+TEST_CASE("the ship fires two shots a second at most, even with a pair still flying")
 {
     Lasers lasers = firedFromCentre();
+    const Vec3 aim = aimPoint(ship, atCentre);
+
+    // Too soon: nothing.
+    lasers.update(laser_shot::secondsBetweenShots - 0.05f, bounds);
     REQUIRE_FALSE(lasers.canFire());
-    REQUIRE_FALSE(lasers.fire(ship, atCentre, aimPoint(ship, atCentre)));
+    REQUIRE_FALSE(lasers.fire(ship, atCentre, aim));
     REQUIRE(lasers.inFlight().size() == 2);
+
+    // Paused, the half second does not pass.
+    lasers.update(0.0f, bounds);
+    REQUIRE_FALSE(lasers.canFire());
+
+    // Half a second on: a second pair, while the first still flies.
+    lasers.update(0.05f, bounds);
+    REQUIRE(lasers.canFire());
+    REQUIRE(lasers.fire(ship, atCentre, aim));
+    REQUIRE(lasers.inFlight().size() == 4);
+    REQUIRE_FALSE(lasers.canFire());
 }
 
 TEST_CASE("lasers fly straight at their speed, with the scene's time")
@@ -63,7 +78,7 @@ TEST_CASE("lasers fly straight at their speed, with the scene's time")
     REQUIRE(lasers.inFlight()[0].head == after.head);
 }
 
-TEST_CASE("lasers vanish only once they are wholly out of the sphere, then the ship fires again")
+TEST_CASE("lasers vanish only once they are wholly out of the sphere")
 {
     Lasers lasers = firedFromCentre();
     const float step = 1.0f / 60.0f;
@@ -86,8 +101,6 @@ TEST_CASE("lasers vanish only once they are wholly out of the sphere, then the s
     REQUIRE(flown > 0.55f);
     REQUIRE(flown < 0.7f);
 
-    REQUIRE(lasers.canFire());
-    REQUIRE(lasers.fire(ship, atCentre, aimPoint(ship, atCentre)));
 }
 
 TEST_CASE("a laser fired inwards from near the edge does not vanish at once")

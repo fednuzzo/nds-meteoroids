@@ -4,7 +4,7 @@
 
 bool Lasers::canFire() const
 {
-    return inFlight_.empty();
+    return secondsSinceShot_ >= laser_shot::secondsBetweenShots;
 }
 
 bool Lasers::fire(const ShipModel& model, const ShipPose& pose, Vec3 aim)

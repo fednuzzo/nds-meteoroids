@@ -302,21 +302,18 @@ TEST_CASE("with the mouse free, a click does not fire")
     REQUIRE(scene.lasers().inFlight().empty());
 }
 
-TEST_CASE("the ship fires again only once its lasers have left the sphere")
+TEST_CASE("the ship fires again after half a second, with its first pair still flying")
 {
     DebugScene scene;
     DebugSceneInput click;
     click.fire = true;
     scene.update(click, 1.0f / 60.0f);
-    const Vec3 first = scene.lasers().inFlight()[0].head;
     scene.update(click, 1.0f / 60.0f); // too soon: the same pair flies on
     REQUIRE(scene.lasers().inFlight().size() == 2);
-    REQUIRE(scene.lasers().inFlight()[0].head.z < first.z);
 
-    for (int frame = 0; frame < 60 && !scene.lasers().inFlight().empty(); ++frame) {
+    for (int frame = 0; frame < 30; ++frame) {
         scene.update(DebugSceneInput{}, 1.0f / 60.0f);
     }
-    REQUIRE(scene.lasers().inFlight().empty());
     scene.update(click, 1.0f / 60.0f);
-    REQUIRE(scene.lasers().inFlight().size() == 2);
+    REQUIRE(scene.lasers().inFlight().size() == 4);
 }
