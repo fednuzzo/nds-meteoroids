@@ -48,7 +48,17 @@ cmake --build build
 The first command prepares the build in the `build` folder, the second
 compiles, the third starts the game.
 
-Test instructions will be added together with the first tests.
+## Running the tests
+
+The tests check the game logic without opening a window. They use
+[Catch2](https://github.com/catchorg/Catch2) 3.16.1, which the build downloads
+like raylib. After building, one command runs them all:
+
+```sh
+ctest --test-dir build --output-on-failure
+```
+
+It prints how many tests passed, and the details of any that failed.
 
 ## Contributing
 
