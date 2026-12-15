@@ -18,6 +18,9 @@ void DebugScene::update(const DebugSceneInput& input, float seconds)
     if (input.toggleInfoPanel) {
         toggles_.infoPanel = !toggles_.infoPanel;
     }
+    if (input.toggleDistantStars) {
+        toggles_.distantStars = !toggles_.distantStars;
+    }
 
     if (input.toggleMouse) {
         mouseCaptured_ = !mouseCaptured_;
@@ -64,6 +67,11 @@ const SceneClock& DebugScene::clock() const
 const DebugToggles& DebugScene::toggles() const
 {
     return toggles_;
+}
+
+const std::vector<DistantStar>& DebugScene::distantStars() const
+{
+    return distantStars_;
 }
 
 const FreeCamera& DebugScene::camera() const

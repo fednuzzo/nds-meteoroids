@@ -9,4 +9,5 @@ struct DebugToggles {
     bool boundsSphere = true; // key 1
     bool centreMarker = true; // key 2
     bool infoPanel = true;    // key 3
+    bool distantStars = true; // key 4
 };

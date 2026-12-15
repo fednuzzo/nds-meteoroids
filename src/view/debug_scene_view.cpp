@@ -17,6 +17,9 @@ constexpr float fieldOfViewDegrees = 60.0f;
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
 
+constexpr float smallestDistantStar = 0.15f;
+constexpr float largestDistantStar = 0.4f;
+
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
 constexpr int panelPadding = 10;
@@ -67,6 +70,19 @@ void drawBoundsSphere(const BoundsSphere& sphere)
     drawCircle(sphere, Axis::Z, BLUE);
 }
 
+// The far-away stars: tiny white balls, bigger and brighter for the bright
+// ones, like the stars of the title screen.
+void drawDistantStars(const std::vector<DistantStar>& stars)
+{
+    for (const DistantStar& star : stars) {
+        const float size = smallestDistantStar
+            + star.brightness * (largestDistantStar - smallestDistantStar);
+        const auto level = static_cast<unsigned char>(255.0f * star.brightness);
+        const Color colour = {level, level, level, 255};
+        DrawSphereEx(toRaylib(star.position), size, 4, 4, colour);
+    }
+}
+
 // The info panel in the top-left corner: a dark, see-through box with the
 // lines of text composed by the game logic.
 void drawInfoPanel(const DebugScene& debugScene)
@@ -100,6 +116,9 @@ void drawDebugScene(const DebugScene& debugScene)
     const DebugToggles& toggles = debugScene.toggles();
 
     BeginMode3D(toRaylibCamera(debugScene.camera()));
+    if (toggles.distantStars) {
+        drawDistantStars(debugScene.distantStars());
+    }
     if (toggles.centreMarker) {
         drawCentreMarker();
     }

@@ -1,0 +1,20 @@
+#pragma once
+
+#include "vec3.h"
+
+#include <vector>
+
+// Far-away stars: fixed points of light all round the scene, all at the same
+// distance from its centre, to help the player find their bearings.
+// Plain C++: no raylib here, so it can be tested without a window.
+
+struct DistantStar {
+    Vec3 position;
+    float brightness; // 0.3 (faint) to 1 (bright)
+};
+
+// `count` stars on the sphere of `radius` round `centre`. They are spread
+// evenly, with no empty patches of sky and no crowded ones, yet not on a
+// visible grid: each star is nudged a little from an even layout. The same
+// seed always gives the same sky.
+std::vector<DistantStar> makeDistantStars(Vec3 centre, float radius, int count, unsigned int seed);

@@ -2,8 +2,11 @@
 
 #include "bounds_sphere.h"
 #include "debug_toggles.h"
+#include "distant_stars.h"
 #include "free_camera.h"
 #include "scene_clock.h"
+
+#include <vector>
 
 // What the player does in the debug scene in one frame.
 struct DebugSceneInput {
@@ -15,6 +18,7 @@ struct DebugSceneInput {
     bool toggleBoundsSphere = false; // 1: show or hide the boundary sphere
     bool toggleCentreMarker = false; // 2: show or hide the centre marker
     bool toggleInfoPanel = false;    // 3: show or hide the info panel
+    bool toggleDistantStars = false; // 4: show or hide the distant stars
     bool reset = false;              // R: put the scene back as it started
 };
 
@@ -30,6 +34,11 @@ class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
+    // The sky: stars far beyond the boundary sphere, always the same ones.
+    static constexpr float distantStarRadius = 100.0f;
+    static constexpr int distantStarCount = 500;
+    static constexpr unsigned int distantStarSeed = 2026;
+
     // Advances the scene by `seconds` of real time with this frame's input.
     void update(const DebugSceneInput& input, float seconds);
 
@@ -42,6 +51,7 @@ public:
     const BoundsSphere& bounds() const;
     const SceneClock& clock() const;
     const DebugToggles& toggles() const;
+    const std::vector<DistantStar>& distantStars() const;
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn.
@@ -52,5 +62,8 @@ private:
     BoundsSphere bounds_; // centred on the centre of the scene
     SceneClock clock_;
     DebugToggles toggles_;
+    // Made once, round the centre of the scene; they never move.
+    std::vector<DistantStar> distantStars_ = makeDistantStars(
+        bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
     bool mouseCaptured_ = true;
 };

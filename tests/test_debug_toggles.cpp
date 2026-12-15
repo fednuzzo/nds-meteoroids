@@ -17,7 +17,8 @@ void press(DebugScene& scene, bool DebugSceneInput::*key)
 bool everythingShown(const DebugScene& scene)
 {
     const DebugToggles& toggles = scene.toggles();
-    return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel;
+    return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
+        && toggles.distantStars;
 }
 
 } // namespace
@@ -121,4 +122,31 @@ TEST_CASE("R leaves the mouse as it is")
     press(scene, &DebugSceneInput::reset);
 
     REQUIRE_FALSE(scene.isMouseCaptured());
+}
+
+TEST_CASE("4 hides and shows the distant stars, and R brings them back")
+{
+    DebugScene scene;
+    REQUIRE(scene.toggles().distantStars);
+
+    press(scene, &DebugSceneInput::toggleDistantStars);
+    REQUIRE_FALSE(scene.toggles().distantStars);
+    REQUIRE(scene.toggles().boundsSphere);
+    REQUIRE(scene.toggles().centreMarker);
+    REQUIRE(scene.toggles().infoPanel);
+
+    press(scene, &DebugSceneInput::reset);
+    REQUIRE(scene.toggles().distantStars);
+}
+
+TEST_CASE("the debug scene's sky lies far beyond the boundary sphere")
+{
+    const DebugScene scene;
+
+    REQUIRE(scene.distantStars().size() == DebugScene::distantStarCount);
+    for (const DistantStar& star : scene.distantStars()) {
+        REQUIRE_THAT(length(star.position - scene.bounds().centre),
+            WithinAbs(DebugScene::distantStarRadius, 1e-3));
+    }
+    REQUIRE(DebugScene::distantStarRadius > scene.bounds().radius);
 }

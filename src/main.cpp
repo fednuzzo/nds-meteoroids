@@ -42,6 +42,7 @@ DebugSceneInput readDebugSceneInput()
     input.toggleBoundsSphere = IsKeyPressed(KEY_ONE);
     input.toggleCentreMarker = IsKeyPressed(KEY_TWO);
     input.toggleInfoPanel = IsKeyPressed(KEY_THREE);
+    input.toggleDistantStars = IsKeyPressed(KEY_FOUR);
     input.reset = IsKeyPressed(KEY_R);
     return input;
 }
