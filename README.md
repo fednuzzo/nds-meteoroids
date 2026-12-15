@@ -71,7 +71,8 @@ guns, glinting where it mirrors the sun. The view is a very close third person,
 from just above and behind the ship's top, with its tip and guns in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
-guns aim. A panel shows the camera's
+guns aim. The ship speeds up and slows down smoothly, gliding a little when the
+keys are let go. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
