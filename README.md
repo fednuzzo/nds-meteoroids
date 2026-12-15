@@ -29,15 +29,18 @@ one at a time before they enter the game; "Opzioni" opens the options;
 play yet.
 
 The options are reached from the title and from the pause menu. They have two
-parts: "Grafica" (how the game is shown, still to come) and "Interfaccia"
-(what the debug scene shows: the sphere, the centre marker, the panel and the
-stars, each ON or OFF). Esc goes back one level at a time. The options are
+parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
+1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
+"Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
+panel and the stars, each ON or OFF). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
 read back the next time the game starts; delete the file to go back to the
-defaults (everything ON).
+defaults (everything ON, full screen).
 
-The window opens at 1280×720 and can be resized by dragging its edge, down to
-640×360. Text, menus and the panel grow and shrink with the window's height;
+The game starts in full screen, at the screen's own resolution. In a window
+(see "Grafica" below) it opens at the size last chosen, 1280×720 at first,
+and can be resized by dragging its edge, down to 640×360; the size dragged to
+is remembered. Text, menus and the panel grow and shrink with the window's height;
 a wider window shows more of the scene at the sides.
 
 Background music plays over and over: "Retro Music" by kulakovka, from

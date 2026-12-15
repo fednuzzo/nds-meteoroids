@@ -1,5 +1,7 @@
 #include "settings.h"
 
+#include "ui_scale.h"
+
 #include <nlohmann/json.hpp>
 
 #include <array>
@@ -8,7 +10,7 @@
 
 namespace {
 
-// Each setting: its name in the file and the switch it stands for.
+// Each interface option: its name in the file and the switch it stands for.
 struct SettingKey {
     const char* name;
     bool DebugToggles::*toggle;
@@ -21,20 +23,28 @@ constexpr std::array<SettingKey, 4> settingKeys = {{
     {"stelle_lontane", &DebugToggles::distantStars},
 }};
 
+// The graphics settings' names in the file.
+constexpr const char* fullscreenKey = "schermo_intero";
+constexpr const char* windowWidthKey = "finestra_larghezza";
+constexpr const char* windowHeightKey = "finestra_altezza";
+
 } // namespace
 
-std::string settingsToJson(const DebugToggles& settings)
+std::string settingsToJson(const Settings& settings)
 {
     nlohmann::ordered_json json = nlohmann::ordered_json::object();
     for (const SettingKey& key : settingKeys) {
-        json[key.name] = settings.*key.toggle;
+        json[key.name] = settings.interfaceOptions.*key.toggle;
     }
+    json[fullscreenKey] = settings.graphics.fullscreen;
+    json[windowWidthKey] = settings.graphics.windowWidth;
+    json[windowHeightKey] = settings.graphics.windowHeight;
     return json.dump(2) + "\n";
 }
 
-DebugToggles settingsFromJson(std::string_view text)
+Settings settingsFromJson(std::string_view text)
 {
-    DebugToggles settings; // the defaults, for whatever the text lacks
+    Settings settings; // the defaults, for whatever the text lacks
 
     // Not JSON at all: no exception, just a "discarded" value.
     const nlohmann::json json = nlohmann::json::parse(text, nullptr, false);
@@ -45,23 +55,43 @@ DebugToggles settingsFromJson(std::string_view text)
     for (const SettingKey& key : settingKeys) {
         const auto found = json.find(key.name);
         if (found != json.end() && found->is_boolean()) {
-            settings.*key.toggle = found->get<bool>();
+            settings.interfaceOptions.*key.toggle = found->get<bool>();
+        }
+    }
+
+    const auto fullscreen = json.find(fullscreenKey);
+    if (fullscreen != json.end() && fullscreen->is_boolean()) {
+        settings.graphics.fullscreen = fullscreen->get<bool>();
+    }
+
+    // The window's size counts only as a pair of whole numbers, at least as
+    // big as the smallest window the game allows.
+    const auto width = json.find(windowWidthKey);
+    const auto height = json.find(windowHeightKey);
+    if (width != json.end() && height != json.end() && width->is_number_integer()
+        && height->is_number_integer()) {
+        const auto w = width->get<long long>();
+        const auto h = height->get<long long>();
+        if (w >= UiScale::minWindowWidth && h >= UiScale::minWindowHeight
+            && w <= 100000 && h <= 100000) {
+            settings.graphics.windowWidth = static_cast<int>(w);
+            settings.graphics.windowHeight = static_cast<int>(h);
         }
     }
     return settings;
 }
 
-DebugToggles loadSettings(const std::filesystem::path& path)
+Settings loadSettings(const std::filesystem::path& path)
 {
     std::ifstream file(path);
     if (!file) {
-        return DebugToggles{};
+        return Settings{};
     }
     const std::string text{std::istreambuf_iterator<char>(file), {}};
     return settingsFromJson(text);
 }
 
-bool saveSettings(const std::filesystem::path& path, const DebugToggles& settings)
+bool saveSettings(const std::filesystem::path& path, const Settings& settings)
 {
     std::ofstream file(path, std::ios::trunc);
     file << settingsToJson(settings);
