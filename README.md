@@ -22,8 +22,10 @@ This is a demonstration project, built on purpose. It is not a customer case.
 ## Status
 
 Early stage: the game opens on a title screen, with stars flying behind the
-name. Enter opens the debug scene, the test bench where game elements are
-tried one at a time before they enter the game. There is no match to play yet.
+name and a menu under it, moved with the arrow keys and confirmed with Enter.
+"Debug" opens the debug scene, the test bench where game elements are tried
+one at a time before they enter the game; "Esci" closes the game. Esc does
+not close the game. There is no match to play yet.
 
 In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
@@ -46,7 +48,6 @@ paused, slowed down or moved on one frame at a time.
 | 1 / 2 / 3 / 4 | show or hide the sphere / centre marker / panel / stars |
 | R | put the scene back as it started |
 | Backspace | back to the title |
-| Esc | quit the game |
 
 ## Building
 

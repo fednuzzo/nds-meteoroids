@@ -1,11 +1,12 @@
 #include "title_screen_view.h"
 
+#include "menu_view.h"
+
 #include "raylib.h"
 
 namespace {
 
 constexpr int titleFontSize = 96;
-constexpr int promptFontSize = 28;
 constexpr int gapBelowTitle = 40;
 
 constexpr float smallestStarRadius = 0.5f;
@@ -44,8 +45,6 @@ void drawTitleScreen(const TitleScreen& titleScreen)
     const int titleY = GetScreenHeight() / 2 - titleFontSize;
     drawCentredText(TitleScreen::titleText, titleFontSize, titleY);
 
-    if (titleScreen.isPromptVisible()) {
-        const int promptY = titleY + titleFontSize + gapBelowTitle;
-        drawCentredText(TitleScreen::promptText, promptFontSize, promptY);
-    }
+    const int menuTop = titleY + titleFontSize + gapBelowTitle;
+    drawMenu(titleScreen.menu(), GetScreenWidth() / 2, menuTop);
 }

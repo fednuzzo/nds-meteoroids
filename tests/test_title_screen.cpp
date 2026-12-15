@@ -3,31 +3,56 @@
 #include "game/title_screen.h"
 
 #include <string>
+#include <vector>
 
-TEST_CASE("the title screen shows the game's name and how to start")
+namespace {
+
+MenuInput down()
 {
+    MenuInput input;
+    input.down = true;
+    return input;
+}
+
+MenuInput confirm()
+{
+    MenuInput input;
+    input.confirm = true;
+    return input;
+}
+
+} // namespace
+
+TEST_CASE("the title screen shows the game's name and a menu with Debug and Esci")
+{
+    TitleScreen titleScreen(1);
+
     REQUIRE(std::string(TitleScreen::titleText) == "METEOROIDS");
-    REQUIRE(std::string(TitleScreen::promptText) == "Premi Invio per iniziare");
+    REQUIRE(titleScreen.menu().entries() == std::vector<std::string>{"Debug", "Esci"});
+    REQUIRE(titleScreen.menu().selectedIndex() == 0);
 }
 
-TEST_CASE("the prompt is visible as soon as the title screen appears")
+TEST_CASE("Enter on Debug asks for the debug scene")
 {
     TitleScreen titleScreen(1);
-    REQUIRE(titleScreen.isPromptVisible());
+    REQUIRE(titleScreen.update(0.0f, confirm()) == TitleChoice::OpenDebug);
 }
 
-TEST_CASE("the prompt blinks slowly: shown, hidden, then shown again")
+TEST_CASE("Enter on Esci asks to quit the game")
+{
+    TitleScreen titleScreen(1);
+    REQUIRE(titleScreen.update(0.0f, down()) == TitleChoice::None);
+    REQUIRE(titleScreen.update(0.0f, confirm()) == TitleChoice::Quit);
+}
+
+TEST_CASE("Esc and no key at all choose nothing on the title screen")
 {
     TitleScreen titleScreen(1);
 
-    titleScreen.update(0.5f); // 0.5 s: still in the shown part
-    REQUIRE(titleScreen.isPromptVisible());
-
-    titleScreen.update(0.5f); // 1.0 s: in the hidden part (0.8 s to 1.2 s)
-    REQUIRE_FALSE(titleScreen.isPromptVisible());
-
-    titleScreen.update(0.5f); // 1.5 s: shown again
-    REQUIRE(titleScreen.isPromptVisible());
+    MenuInput esc;
+    esc.back = true;
+    REQUIRE(titleScreen.update(0.5f, esc) == TitleChoice::None);
+    REQUIRE(titleScreen.update(0.5f, MenuInput{}) == TitleChoice::None);
 }
 
 TEST_CASE("the title screen has a field of stars behind it")

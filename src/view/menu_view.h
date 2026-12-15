@@ -1,0 +1,9 @@
+#pragma once
+
+#include "game/menu.h"
+
+// Draws a menu with raylib: a dark, see-through box, like the info panel,
+// with the entries centred on `centreX`, starting at `top`. The selected
+// entry is yellow with an arrow in front; the others are white.
+// Call it between BeginDrawing() and EndDrawing().
+void drawMenu(const Menu& menu, int centreX, int top);
