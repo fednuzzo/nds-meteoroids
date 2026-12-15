@@ -32,7 +32,7 @@ The options are reached from the title and from the pause menu. They have two
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel and the stars, each ON or OFF). Esc goes back one level at a time. The options are
+panel, the stars and the sun, each ON or OFF). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
 read back the next time the game starts; delete the file to go back to the
 defaults (everything ON, full screen).
@@ -56,7 +56,8 @@ rights reserved (see [CREDITS.md](CREDITS.md)).
 In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's
-clock, so they stand still while its time is paused. A panel shows the camera's
+clock, so they stand still while its time is paused. The sun, up and to the
+right of the first gaze, is the only light of the scene. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
