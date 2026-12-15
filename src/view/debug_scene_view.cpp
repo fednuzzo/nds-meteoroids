@@ -1,7 +1,11 @@
 #include "debug_scene_view.h"
 
+#include "game/debug_panel.h"
+
 #include "raylib.h"
 
+#include <algorithm>
+#include <string>
 #include <vector>
 
 namespace {
@@ -12,6 +16,12 @@ constexpr int labelTop = 16;
 constexpr float fieldOfViewDegrees = 60.0f;
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
+
+constexpr int panelLeft = 10;
+constexpr int panelTop = 10;
+constexpr int panelPadding = 10;
+constexpr int panelFontSize = 18;
+constexpr int panelLineHeight = 22;
 
 Vector3 toRaylib(Vec3 v)
 {
@@ -57,6 +67,29 @@ void drawBoundsSphere(const BoundsSphere& sphere)
     drawCircle(sphere, Axis::Z, BLUE);
 }
 
+// The info panel in the top-left corner: a dark, see-through box with the
+// lines of text composed by the game logic.
+void drawInfoPanel(const DebugScene& debugScene)
+{
+    const std::vector<std::string> lines =
+        debugPanelLines(debugPanelData(debugScene, GetFPS()));
+
+    int widest = 0;
+    for (const std::string& line : lines) {
+        widest = std::max(widest, MeasureText(line.c_str(), panelFontSize));
+    }
+    const int lineCount = static_cast<int>(lines.size());
+    const int width = widest + 2 * panelPadding;
+    const int height = lineCount * panelLineHeight + 2 * panelPadding;
+    DrawRectangle(panelLeft, panelTop, width, height, Fade(BLACK, 0.6f));
+
+    for (int i = 0; i < lineCount; ++i) {
+        const std::string& line = lines[static_cast<std::size_t>(i)];
+        DrawText(line.c_str(), panelLeft + panelPadding,
+            panelTop + panelPadding + i * panelLineHeight, panelFontSize, WHITE);
+    }
+}
+
 } // namespace
 
 void drawDebugScene(const DebugScene& debugScene)
@@ -71,4 +104,6 @@ void drawDebugScene(const DebugScene& debugScene)
     const int labelX =
         (GetScreenWidth() - MeasureText(DebugScene::labelText, labelFontSize)) / 2;
     DrawText(DebugScene::labelText, labelX, labelTop, labelFontSize, YELLOW);
+
+    drawInfoPanel(debugScene);
 }

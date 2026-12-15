@@ -1,0 +1,85 @@
+#include "debug_panel.h"
+
+#include <cmath>
+#include <format>
+
+namespace {
+
+constexpr float degreesPerRadian = 57.2957795f;
+
+// The keys of the debug scene and what they do, as the panel lists them.
+const std::vector<std::string> keyLines = {
+    "W / S        avanti / indietro",
+    "A / D        sinistra / destra",
+    "E / Q        su / giù",
+    "Mouse        guardarsi intorno",
+    "Tab          cattura o libera il mouse",
+    "Backspace    torna al titolo",
+    "Esc          esce dal gioco",
+};
+
+// A number with one decimal. A value that rounds to zero reads "0.0", never
+// "-0.0".
+std::string oneDecimal(float value)
+{
+    if (std::fabs(value) < 0.05f) {
+        value = 0.0f;
+    }
+    return std::format("{:.1f}", value);
+}
+
+// An angle in degrees, brought between -180 and 180 however many turns it
+// has made.
+float wrapDegrees(float degrees)
+{
+    float wrapped = std::fmod(degrees + 180.0f, 360.0f);
+    if (wrapped < 0.0f) {
+        wrapped += 360.0f;
+    }
+    return wrapped - 180.0f;
+}
+
+} // namespace
+
+DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
+{
+    const FreeCamera& camera = scene.camera();
+    const BoundsSphere& sphere = scene.bounds();
+
+    DebugPanelData data;
+    data.framesPerSecond = framesPerSecond;
+    data.cameraPosition = camera.position();
+    data.yawDegrees = camera.yaw() * degreesPerRadian;
+    data.pitchDegrees = camera.pitch() * degreesPerRadian;
+    data.distanceFromCentre = length(camera.position() - sphere.centre);
+    data.sphereRadius = sphere.radius;
+    data.mouseCaptured = scene.isMouseCaptured();
+    return data;
+}
+
+std::vector<std::string> debugPanelLines(const DebugPanelData& data)
+{
+    std::vector<std::string> lines;
+
+    lines.push_back(std::format("FPS {}", data.framesPerSecond));
+    lines.push_back(std::format(
+        "Posizione   x {}   y {}   z {}",
+        oneDecimal(data.cameraPosition.x),
+        oneDecimal(data.cameraPosition.y),
+        oneDecimal(data.cameraPosition.z)));
+    lines.push_back(std::format(
+        "Sguardo   imbardata {}°   beccheggio {}°",
+        oneDecimal(wrapDegrees(data.yawDegrees)),
+        oneDecimal(data.pitchDegrees)));
+    lines.push_back(std::format(
+        "Distanza dal centro {} su {}",
+        oneDecimal(data.distanceFromCentre),
+        oneDecimal(data.sphereRadius)));
+    lines.push_back(data.mouseCaptured
+            ? "Mouse catturato (Tab per liberarlo)"
+            : "Mouse libero (Tab per catturarlo)");
+
+    lines.push_back("");
+    lines.insert(lines.end(), keyLines.begin(), keyLines.end());
+    return lines;
+}

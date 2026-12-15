@@ -24,6 +24,7 @@ FetchContent_MakeAvailable(raylib)
 # Game logic: plain C++ with no raylib, shared by the game and the tests.
 add_library(meteoroids_logic STATIC
     src/game/bounds_sphere.cpp
+    src/game/debug_panel.cpp
     src/game/debug_scene.cpp
     src/game/free_camera.cpp
     src/game/screen_flow.cpp
@@ -62,6 +63,7 @@ enable_testing()
 
 add_executable(meteoroids_tests
     tests/test_bounds_sphere.cpp
+    tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_free_camera.cpp
     tests/test_screen_flow.cpp
