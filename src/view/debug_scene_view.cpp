@@ -96,14 +96,25 @@ void drawDebugScene(const DebugScene& debugScene)
 {
     ClearBackground(BLACK);
 
+    // Each thing is drawn only while its switch is on (keys 1, 2, 3).
+    const DebugToggles& toggles = debugScene.toggles();
+
     BeginMode3D(toRaylibCamera(debugScene.camera()));
-    drawCentreMarker();
-    drawBoundsSphere(debugScene.bounds());
+    if (toggles.centreMarker) {
+        drawCentreMarker();
+    }
+    if (toggles.boundsSphere) {
+        drawBoundsSphere(debugScene.bounds());
+    }
     EndMode3D();
 
     const int labelX =
         (GetScreenWidth() - MeasureText(DebugScene::labelText, labelFontSize)) / 2;
     DrawText(DebugScene::labelText, labelX, labelTop, labelFontSize, YELLOW);
 
-    drawInfoPanel(debugScene);
+    if (toggles.infoPanel) {
+        drawInfoPanel(debugScene);
+    } else {
+        DrawText(hiddenPanelHint, panelLeft, panelTop, panelFontSize, GRAY);
+    }
 }

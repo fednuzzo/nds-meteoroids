@@ -127,3 +127,16 @@ TEST_CASE("the panel lists the keys of the scene's time")
     REQUIRE(anyLineStartsWith(lines, "T "));
     REQUIRE(anyLineStartsWith(lines, "N "));
 }
+
+TEST_CASE("the panel lists the keys that show, hide and reset")
+{
+    const std::vector<std::string> lines = debugPanelLines(sampleData());
+
+    REQUIRE(anyLineStartsWith(lines, "1 / 2 / 3"));
+    REQUIRE(anyLineStartsWith(lines, "R "));
+}
+
+TEST_CASE("with the panel hidden, a hint says how to bring it back")
+{
+    REQUIRE(std::string(hiddenPanelHint) == "3: pannello");
+}

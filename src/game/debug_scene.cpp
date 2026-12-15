@@ -2,6 +2,23 @@
 
 void DebugScene::update(const DebugSceneInput& input, float seconds)
 {
+    if (input.reset) {
+        // Nothing else happens in this frame: the scene starts again clean.
+        reset();
+        return;
+    }
+
+    // Showing or hiding things changes only what is drawn.
+    if (input.toggleBoundsSphere) {
+        toggles_.boundsSphere = !toggles_.boundsSphere;
+    }
+    if (input.toggleCentreMarker) {
+        toggles_.centreMarker = !toggles_.centreMarker;
+    }
+    if (input.toggleInfoPanel) {
+        toggles_.infoPanel = !toggles_.infoPanel;
+    }
+
     if (input.toggleMouse) {
         mouseCaptured_ = !mouseCaptured_;
     }
@@ -32,9 +49,21 @@ void DebugScene::update(const DebugSceneInput& input, float seconds)
     clock_.advance(seconds);
 }
 
+void DebugScene::reset()
+{
+    camera_ = FreeCamera{};
+    clock_ = SceneClock{};
+    toggles_ = DebugToggles{};
+}
+
 const SceneClock& DebugScene::clock() const
 {
     return clock_;
+}
+
+const DebugToggles& DebugScene::toggles() const
+{
+    return toggles_;
 }
 
 const FreeCamera& DebugScene::camera() const

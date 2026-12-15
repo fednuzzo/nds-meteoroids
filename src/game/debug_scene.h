@@ -1,16 +1,21 @@
 #pragma once
 
 #include "bounds_sphere.h"
+#include "debug_toggles.h"
 #include "free_camera.h"
 #include "scene_clock.h"
 
 // What the player does in the debug scene in one frame.
 struct DebugSceneInput {
     CameraInput camera;
-    bool toggleMouse = false;      // Tab: capture or release the mouse
-    bool togglePause = false;      // Space: pause or resume the scene's time
-    bool toggleSlowMotion = false; // T: slow motion on or off
-    bool stepFrame = false;        // N: one frame on, while paused
+    bool toggleMouse = false;        // Tab: capture or release the mouse
+    bool togglePause = false;        // Space: pause or resume the scene's time
+    bool toggleSlowMotion = false;   // T: slow motion on or off
+    bool stepFrame = false;          // N: one frame on, while paused
+    bool toggleBoundsSphere = false; // 1: show or hide the boundary sphere
+    bool toggleCentreMarker = false; // 2: show or hide the centre marker
+    bool toggleInfoPanel = false;    // 3: show or hide the info panel
+    bool reset = false;              // R: put the scene back as it started
 };
 
 // The debug scene: the test bench where game elements are placed and tried
@@ -28,9 +33,15 @@ public:
     // Advances the scene by `seconds` of real time with this frame's input.
     void update(const DebugSceneInput& input, float seconds);
 
+    // Puts the scene back as it was on entering: camera at the centre with
+    // its first gaze, normal time from zero, everything shown. The mouse
+    // stays as it is.
+    void reset();
+
     const FreeCamera& camera() const;
     const BoundsSphere& bounds() const;
     const SceneClock& clock() const;
+    const DebugToggles& toggles() const;
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn.
@@ -40,5 +51,6 @@ private:
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
     SceneClock clock_;
+    DebugToggles toggles_;
     bool mouseCaptured_ = true;
 };

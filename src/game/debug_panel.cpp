@@ -17,6 +17,8 @@ const std::vector<std::string> keyLines = {
     "Spazio       pausa / ripresa del tempo",
     "T            rallentatore",
     "N            un fotogramma avanti (in pausa)",
+    "1 / 2 / 3    mostra o nasconde sfera / centro / pannello",
+    "R            rimette la scena com'era all'inizio",
     "Backspace    torna al titolo",
     "Esc          esce dal gioco",
 };

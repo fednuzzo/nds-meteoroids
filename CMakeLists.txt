@@ -66,6 +66,7 @@ add_executable(meteoroids_tests
     tests/test_bounds_sphere.cpp
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
+    tests/test_debug_toggles.cpp
     tests/test_free_camera.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp

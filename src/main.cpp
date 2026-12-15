@@ -39,6 +39,10 @@ DebugSceneInput readDebugSceneInput()
     input.togglePause = IsKeyPressed(KEY_SPACE);
     input.toggleSlowMotion = IsKeyPressed(KEY_T);
     input.stepFrame = IsKeyPressed(KEY_N);
+    input.toggleBoundsSphere = IsKeyPressed(KEY_ONE);
+    input.toggleCentreMarker = IsKeyPressed(KEY_TWO);
+    input.toggleInfoPanel = IsKeyPressed(KEY_THREE);
+    input.reset = IsKeyPressed(KEY_R);
     return input;
 }
 
