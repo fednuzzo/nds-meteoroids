@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "pause_menu.h"
 #include "scene_clock.h"
+#include "sun_light.h"
 
 #include <vector>
 
@@ -47,8 +48,13 @@ class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
-    // The sky: stars far beyond the boundary sphere, always the same ones.
-    static constexpr float distantStarRadius = 100.0f;
+    // The sky, from near to far: the boundary sphere (radius 50), the
+    // planets (between 120 and 300), the sun, and the stars beyond them all.
+    // The sun is the only light of the scene (ADR-12).
+    static constexpr float sunDistance = 450.0f;
+    static constexpr float sunRadius = 14.0f;
+    // Stars far beyond the sun, always the same ones.
+    static constexpr float distantStarRadius = 800.0f;
     static constexpr int distantStarCount = 700;
     static constexpr unsigned int distantStarSeed = 2026;
 
@@ -71,6 +77,8 @@ public:
     const SceneClock& clock() const;
     const DebugToggles& toggles() const;
     const std::vector<DistantStar>& distantStars() const;
+    // The light of the scene: where the sun is, its colour and strength.
+    const SceneLight& light() const;
     const PauseMenu& pauseMenu() const;
 
     // The options say what the scene shows; they belong to the game, which
@@ -83,6 +91,9 @@ public:
     bool isMouseCaptured() const;
 
 private:
+    // The scene's light, with the sun at its place round `centre`.
+    static SceneLight sceneLight(Vec3 centre);
+
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
     SceneClock clock_;
@@ -90,6 +101,7 @@ private:
     // Made once, round the centre of the scene; they never move.
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
+    SceneLight light_ = sceneLight(bounds_.centre);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

@@ -18,7 +18,7 @@ bool everythingShown(const DebugScene& scene)
 {
     const DebugToggles& toggles = scene.toggles();
     return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
-        && toggles.distantStars;
+        && toggles.distantStars && toggles.sun;
 }
 
 // What the options hand over when one of them is switched off.
@@ -53,13 +53,14 @@ TEST_CASE("the scene shows what the options handed over say, one thing at a time
         &DebugToggles::centreMarker,
         &DebugToggles::infoPanel,
         &DebugToggles::distantStars,
+        &DebugToggles::sun,
     };
 
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
         DebugScene scene;
 
         scene.setToggles(withOff(options[i]));
-        for (int j = 0; j < 4; ++j) {
+        for (int j = 0; j < 5; ++j) {
             REQUIRE(scene.toggles().*options[j] == (i != j));
         }
 
@@ -147,4 +148,34 @@ TEST_CASE("the debug scene's sky lies far beyond the boundary sphere")
             WithinAbs(DebugScene::distantStarRadius, 1e-3));
     }
     REQUIRE(DebugScene::distantStarRadius > scene.bounds().radius);
+}
+
+TEST_CASE("the sun stands beyond where the planets will be, and before the stars")
+{
+    const DebugScene scene;
+    const float sunDistance = length(scene.light().sunPosition - scene.bounds().centre);
+
+    REQUIRE_THAT(sunDistance, WithinAbs(DebugScene::sunDistance, 1e-2));
+    REQUIRE(sunDistance > 300.0f); // the farthest planets
+    REQUIRE(sunDistance + DebugScene::sunRadius < DebugScene::distantStarRadius);
+}
+
+TEST_CASE("the sun is up and to the right of where the player first looks")
+{
+    const DebugScene scene;
+    const Vec3 sun = scene.light().sunPosition;
+
+    REQUIRE(sun.x > 0.0f); // right
+    REQUIRE(sun.y > 0.0f); // up
+    REQUIRE(sun.z < 0.0f); // ahead: the camera first looks towards -Z
+}
+
+TEST_CASE("hiding the sun keeps its light")
+{
+    DebugScene scene;
+    const SceneLight before = scene.light();
+    scene.setToggles(withOff(&DebugToggles::sun));
+
+    REQUIRE(scene.light().sunPosition.x == before.sunPosition.x);
+    REQUIRE(scene.light().intensity == before.intensity);
 }

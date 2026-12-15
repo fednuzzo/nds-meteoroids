@@ -109,7 +109,7 @@ TEST_CASE("a window dragged while the options are open shows its new size")
     REQUIRE(options.level() == OptionsLevel::Graphics);
 }
 
-TEST_CASE("Interfaccia lists the four options of the debug scene, ON or OFF")
+TEST_CASE("Interfaccia lists the options of the debug scene, ON or OFF")
 {
     Settings settings;
     settings.interfaceOptions.distantStars = false;
@@ -125,6 +125,7 @@ TEST_CASE("Interfaccia lists the four options of the debug scene, ON or OFF")
         "Riferimento al centro: ON",
         "Pannello informazioni: ON",
         "Stelle lontane: OFF",
+        "Sole: ON",
     });
 }
 

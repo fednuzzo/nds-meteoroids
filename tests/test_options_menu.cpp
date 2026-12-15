@@ -40,6 +40,7 @@ TEST_CASE("the options menu has one entry for each thing of the scene")
         "Riferimento al centro: OFF",
         "Pannello informazioni: ON",
         "Stelle lontane: ON",
+        "Sole: ON",
     });
 }
 
@@ -55,6 +56,7 @@ TEST_CASE("Enter switches only the chosen option, and its entry follows")
     REQUIRE(toggles.boundsSphere);
     REQUIRE(toggles.centreMarker);
     REQUIRE(toggles.distantStars);
+    REQUIRE(toggles.sun);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
 
     REQUIRE(options.update(confirm(), toggles) == OptionsChoice::Changed);
@@ -77,6 +79,7 @@ TEST_CASE("Esc asks to go back and changes nothing")
     REQUIRE(toggles.centreMarker == untouched.centreMarker);
     REQUIRE(toggles.infoPanel == untouched.infoPanel);
     REQUIRE(toggles.distantStars == untouched.distantStars);
+    REQUIRE(toggles.sun == untouched.sun);
 }
 
 TEST_CASE("the options menu opens on its first entry, showing the options as they are")

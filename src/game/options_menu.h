@@ -22,6 +22,7 @@ public:
     static constexpr const char* centreMarkerLabel = "Riferimento al centro";
     static constexpr const char* infoPanelLabel = "Pannello informazioni";
     static constexpr const char* distantStarsLabel = "Stelle lontane";
+    static constexpr const char* sunLabel = "Sole";
 
     // The entries show the options as they are in `toggles`.
     explicit OptionsMenu(const DebugToggles& toggles);
