@@ -12,12 +12,15 @@ Starfield::Starfield(int starCount, unsigned int seed)
         star.depth = randomBetween(nearDepth, farDepth);
         star.x = randomBetween(-star.depth, star.depth);
         star.y = randomBetween(-star.depth, star.depth);
+        star.twinkle = randomTwinkle(random_);
+        star.tint = randomStarTint(random_);
         stars_.push_back(star);
     }
 }
 
 void Starfield::update(float seconds)
 {
+    elapsedSeconds_ += seconds;
     for (Star& star : stars_) {
         star.depth -= speed * seconds;
 
@@ -33,6 +36,11 @@ void Starfield::update(float seconds)
 const std::vector<Star>& Starfield::stars() const
 {
     return stars_;
+}
+
+float Starfield::elapsedSeconds() const
+{
+    return elapsedSeconds_;
 }
 
 StarInView Starfield::inView(const Star& star)

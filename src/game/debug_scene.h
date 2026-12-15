@@ -49,7 +49,7 @@ public:
 
     // The sky: stars far beyond the boundary sphere, always the same ones.
     static constexpr float distantStarRadius = 100.0f;
-    static constexpr int distantStarCount = 500;
+    static constexpr int distantStarCount = 700;
     static constexpr unsigned int distantStarSeed = 2026;
 
     // A scene with everything shown.

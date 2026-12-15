@@ -60,7 +60,30 @@ TEST_CASE("the same seed always gives the same sky")
         REQUIRE(first[i].position.y == second[i].position.y);
         REQUIRE(first[i].position.z == second[i].position.z);
         REQUIRE(first[i].brightness == second[i].brightness);
+        REQUIRE(first[i].twinkle.phase == second[i].twinkle.phase);
+        REQUIRE(first[i].twinkle.period == second[i].twinkle.period);
+        REQUIRE(first[i].tint.red == second[i].tint.red);
+        REQUIRE(first[i].tint.green == second[i].tint.green);
+        REQUIRE(first[i].tint.blue == second[i].tint.blue);
     }
+}
+
+TEST_CASE("every distant star twinkles with a rhythm of its own")
+{
+    const std::vector<DistantStar> stars = sky();
+
+    bool phasesDiffer = false;
+    bool periodsDiffer = false;
+    for (const DistantStar& star : stars) {
+        REQUIRE(star.twinkle.phase >= 0.0f);
+        REQUIRE(star.twinkle.phase <= 1.0f);
+        REQUIRE(star.twinkle.period >= shortestTwinklePeriod);
+        REQUIRE(star.twinkle.period <= longestTwinklePeriod);
+        phasesDiffer = phasesDiffer || star.twinkle.phase != stars[0].twinkle.phase;
+        periodsDiffer = periodsDiffer || star.twinkle.period != stars[0].twinkle.period;
+    }
+    REQUIRE(phasesDiffer);
+    REQUIRE(periodsDiffer);
 }
 
 TEST_CASE("no part of the sky is empty or crowded")

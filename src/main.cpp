@@ -11,6 +11,7 @@
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
+#include "view/star_glow.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
@@ -133,6 +134,8 @@ int main()
     }
     // By default the game starts in full screen.
     applyGraphics(settings.graphics);
+    // The stars' halo is made by code, once the window is open.
+    loadStarGlow();
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
@@ -258,6 +261,7 @@ int main()
         UnloadMusicStream(music);
     }
     CloseAudioDevice();
+    unloadStarGlow();
     CloseWindow();
     return 0;
 }

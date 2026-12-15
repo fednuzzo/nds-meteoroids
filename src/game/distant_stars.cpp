@@ -49,5 +49,12 @@ std::vector<DistantStar> makeDistantStars(Vec3 centre, float radius, int count, 
         star.brightness = brightness(random);
         stars.push_back(star);
     }
+
+    // Rhythms and colours are drawn only after every place and brightness,
+    // so adding them did not move any star.
+    for (DistantStar& star : stars) {
+        star.twinkle = randomTwinkle(random);
+        star.tint = randomStarTint(random);
+    }
     return stars;
 }

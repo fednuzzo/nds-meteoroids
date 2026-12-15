@@ -1,5 +1,8 @@
 #pragma once
 
+#include "star_tint.h"
+#include "twinkle.h"
+
 #include <random>
 #include <vector>
 
@@ -16,6 +19,8 @@ struct Star {
     float x;
     float y;
     float depth;
+    Twinkle twinkle; // its own rhythm of light, kept when it is born again
+    StarTint tint;   // the faint colour of its light, kept too
 };
 
 // Where and how a star appears in the view.
@@ -40,6 +45,9 @@ public:
 
     const std::vector<Star>& stars() const;
 
+    // All the seconds of flight so far: the clock of the stars' twinkle.
+    float elapsedSeconds() const;
+
     static StarInView inView(const Star& star);
 
 private:
@@ -48,4 +56,5 @@ private:
 
     std::vector<Star> stars_;
     std::mt19937 random_;
+    float elapsedSeconds_ = 0.0f;
 };

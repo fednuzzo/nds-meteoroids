@@ -47,8 +47,10 @@ add_library(meteoroids_logic STATIC
     src/game/scene_clock.cpp
     src/game/settings.cpp
     src/game/screen_flow.cpp
+    src/game/star_tint.cpp
     src/game/starfield.cpp
     src/game/title_screen.cpp
+    src/game/twinkle.cpp
     src/game/ui_scale.cpp
 )
 target_include_directories(meteoroids_logic PUBLIC src)
@@ -62,6 +64,7 @@ add_executable(meteoroids
     src/view/menu_view.cpp
     src/view/now_playing_view.cpp
     src/view/options_view.cpp
+    src/view/star_glow.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
@@ -110,8 +113,10 @@ add_executable(meteoroids_tests
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_settings.cpp
+    tests/test_star_tint.cpp
     tests/test_starfield.cpp
     tests/test_title_screen.cpp
+    tests/test_twinkle.cpp
     tests/test_ui_scale.cpp
     tests/test_vec3.cpp
 )
