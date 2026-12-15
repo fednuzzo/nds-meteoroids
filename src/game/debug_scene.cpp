@@ -83,6 +83,20 @@ const std::vector<DistantStar>& DebugScene::distantStars() const
     return distantStars_;
 }
 
+SceneLight DebugScene::sceneLight(Vec3 centre)
+{
+    // The sun stands still: up and to the right of where the player first
+    // looks (towards -Z), so that a small turn of the head finds it.
+    SceneLight light;
+    light.sunPosition = centre + normalized(Vec3{0.55f, 0.35f, -0.75f}) * sunDistance;
+    return light;
+}
+
+const SceneLight& DebugScene::light() const
+{
+    return light_;
+}
+
 const FreeCamera& DebugScene::camera() const
 {
     return camera_;

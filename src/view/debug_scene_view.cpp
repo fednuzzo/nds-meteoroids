@@ -4,6 +4,7 @@
 #include "game/ui_scale.h"
 #include "menu_view.h"
 #include "star_glow.h"
+#include "sun_view.h"
 
 #include "raylib.h"
 
@@ -22,8 +23,10 @@ constexpr float fieldOfViewDegrees = 60.0f;
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
 
-constexpr float smallestDistantStar = 0.15f;
-constexpr float largestDistantStar = 0.4f;
+// The stars' size grows with their distance, so that they look the same
+// wherever the sky is put: from 0.15 to 0.4 when they were 100 away.
+constexpr float smallestDistantStar = 0.0015f * DebugScene::distantStarRadius;
+constexpr float largestDistantStar = 0.004f * DebugScene::distantStarRadius;
 // The halo round each distant star: how wide it is, as many times the
 // star's own size, and how bright it is at its heart compared with the star.
 constexpr float distantGlowReach = 6.0f;
@@ -152,6 +155,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     BeginMode3D(camera);
     if (toggles.distantStars) {
         drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds(), camera);
+    }
+    if (toggles.sun) {
+        drawSun(debugScene.light(), DebugScene::sunRadius, camera);
     }
     if (toggles.centreMarker) {
         drawCentreMarker();
