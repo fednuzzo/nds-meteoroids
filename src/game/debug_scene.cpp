@@ -2,9 +2,21 @@
 
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
 {
+    if (optionsMenuOpen_) {
+        // The scene stands still: only the options menu listens to the keys.
+        if (optionsMenu_.update(input.menu, toggles_) == OptionsChoice::Back) {
+            optionsMenuOpen_ = false;
+        }
+        return DebugSceneRequest::None;
+    }
+
     if (pauseMenu_.isOpen()) {
         // The scene stands still: only the menu listens to the keys.
         const PauseChoice choice = pauseMenu_.update(input.menu);
+        if (choice == PauseChoice::OpenOptions) {
+            optionsMenu_.open(toggles_);
+            optionsMenuOpen_ = true;
+        }
         if (choice == PauseChoice::BackToTitle) {
             return DebugSceneRequest::BackToTitle;
         }
@@ -21,20 +33,6 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
         // Nothing else happens in this frame: the scene starts again clean.
         reset();
         return DebugSceneRequest::None;
-    }
-
-    // Showing or hiding things changes only what is drawn.
-    if (input.toggleBoundsSphere) {
-        toggles_.boundsSphere = !toggles_.boundsSphere;
-    }
-    if (input.toggleCentreMarker) {
-        toggles_.centreMarker = !toggles_.centreMarker;
-    }
-    if (input.toggleInfoPanel) {
-        toggles_.infoPanel = !toggles_.infoPanel;
-    }
-    if (input.toggleDistantStars) {
-        toggles_.distantStars = !toggles_.distantStars;
     }
 
     if (input.toggleMouse) {
@@ -72,7 +70,6 @@ void DebugScene::reset()
 {
     camera_ = FreeCamera{};
     clock_ = SceneClock{};
-    toggles_ = DebugToggles{};
 }
 
 const SceneClock& DebugScene::clock() const
@@ -103,6 +100,16 @@ const BoundsSphere& DebugScene::bounds() const
 const PauseMenu& DebugScene::pauseMenu() const
 {
     return pauseMenu_;
+}
+
+const OptionsMenu& DebugScene::optionsMenu() const
+{
+    return optionsMenu_;
+}
+
+bool DebugScene::isOptionsMenuOpen() const
+{
+    return optionsMenuOpen_;
 }
 
 bool DebugScene::isMouseCaptured() const

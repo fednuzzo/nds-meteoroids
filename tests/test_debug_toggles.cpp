@@ -7,11 +7,45 @@ using Catch::Matchers::WithinAbs;
 
 namespace {
 
+// The options menu's entries, in the order they are shown.
+constexpr int boundsSphereEntry = 0;
+constexpr int centreMarkerEntry = 1;
+constexpr int infoPanelEntry = 2;
+constexpr int distantStarsEntry = 3;
+
 void press(DebugScene& scene, bool DebugSceneInput::*key)
 {
     DebugSceneInput input;
     input.*key = true;
     scene.update(input, 0.0f);
+}
+
+void pressMenuKey(DebugScene& scene, bool MenuInput::*key)
+{
+    DebugSceneInput input;
+    input.menu.*key = true;
+    scene.update(input, 0.0f);
+}
+
+// Esc, down to "Opzioni", Enter: the options menu opens on its first entry.
+void openOptions(DebugScene& scene)
+{
+    pressMenuKey(scene, &MenuInput::back);
+    pressMenuKey(scene, &MenuInput::down);
+    pressMenuKey(scene, &MenuInput::confirm);
+}
+
+// Into the options, switch one entry, then Esc twice: back to the pause
+// menu, then back to the scene.
+void switchOption(DebugScene& scene, int entry)
+{
+    openOptions(scene);
+    for (int i = 0; i < entry; ++i) {
+        pressMenuKey(scene, &MenuInput::down);
+    }
+    pressMenuKey(scene, &MenuInput::confirm);
+    pressMenuKey(scene, &MenuInput::back); // back to the pause menu
+    pressMenuKey(scene, &MenuInput::back); // back to the scene
 }
 
 bool everythingShown(const DebugScene& scene)
@@ -29,49 +63,63 @@ TEST_CASE("everything is shown when the debug scene starts")
     REQUIRE(everythingShown(scene));
 }
 
-TEST_CASE("1 hides and shows the sphere, leaving the rest as it is")
+TEST_CASE("Opzioni in the pause menu opens the options, and Esc goes back to the pause")
 {
     DebugScene scene;
+    openOptions(scene);
+    REQUIRE(scene.isOptionsMenuOpen());
+    REQUIRE(scene.pauseMenu().isOpen());
+    REQUIRE(scene.optionsMenu().menu().selectedIndex() == 0);
 
-    press(scene, &DebugSceneInput::toggleBoundsSphere);
-    REQUIRE_FALSE(scene.toggles().boundsSphere);
-    REQUIRE(scene.toggles().centreMarker);
-    REQUIRE(scene.toggles().infoPanel);
-
-    press(scene, &DebugSceneInput::toggleBoundsSphere);
-    REQUIRE(everythingShown(scene));
+    pressMenuKey(scene, &MenuInput::back);
+    REQUIRE_FALSE(scene.isOptionsMenuOpen());
+    REQUIRE(scene.pauseMenu().isOpen());
 }
 
-TEST_CASE("2 hides and shows the centre marker, leaving the rest as it is")
+TEST_CASE("with the options open, the scene still stands still")
 {
     DebugScene scene;
+    openOptions(scene);
 
-    press(scene, &DebugSceneInput::toggleCentreMarker);
-    REQUIRE(scene.toggles().boundsSphere);
-    REQUIRE_FALSE(scene.toggles().centreMarker);
-    REQUIRE(scene.toggles().infoPanel);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    scene.update(forward, 1.0f);
 
-    press(scene, &DebugSceneInput::toggleCentreMarker);
-    REQUIRE(everythingShown(scene));
+    REQUIRE_THAT(scene.camera().position().z, WithinAbs(0.0, 1e-6));
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(0.0, 1e-6));
+    REQUIRE_FALSE(scene.isMouseCaptured());
 }
 
-TEST_CASE("3 hides and shows the info panel, leaving the rest as it is")
+TEST_CASE("each option hides and shows its own thing, leaving the rest as it is")
 {
-    DebugScene scene;
+    bool DebugToggles::*const options[] = {
+        &DebugToggles::boundsSphere,
+        &DebugToggles::centreMarker,
+        &DebugToggles::infoPanel,
+        &DebugToggles::distantStars,
+    };
+    const int entries[] = {
+        boundsSphereEntry, centreMarkerEntry, infoPanelEntry, distantStarsEntry,
+    };
 
-    press(scene, &DebugSceneInput::toggleInfoPanel);
-    REQUIRE(scene.toggles().boundsSphere);
-    REQUIRE(scene.toggles().centreMarker);
-    REQUIRE_FALSE(scene.toggles().infoPanel);
+    for (int i = 0; i < 4; ++i) {
+        DebugScene scene;
 
-    press(scene, &DebugSceneInput::toggleInfoPanel);
-    REQUIRE(everythingShown(scene));
+        switchOption(scene, entries[i]);
+        for (int j = 0; j < 4; ++j) {
+            REQUIRE(scene.toggles().*options[j] == (i != j));
+        }
+
+        switchOption(scene, entries[i]);
+        REQUIRE(everythingShown(scene));
+    }
 }
 
 TEST_CASE("a hidden sphere still keeps the player inside")
 {
     DebugScene scene;
-    press(scene, &DebugSceneInput::toggleBoundsSphere);
+    switchOption(scene, boundsSphereEntry);
+    REQUIRE_FALSE(scene.toggles().boundsSphere);
 
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
@@ -83,11 +131,11 @@ TEST_CASE("a hidden sphere still keeps the player inside")
     REQUIRE(length(scene.camera().position()) <= limit + 1e-3f);
 }
 
-TEST_CASE("R puts the scene back as it was on entering")
+TEST_CASE("R puts camera and time back as they were on entering")
 {
     DebugScene scene;
 
-    // Turn, fly to the edge, stop and slow the time, hide everything.
+    // Turn, fly to the edge, stop and slow the time.
     DebugSceneInput turnAndFly;
     turnAndFly.camera.lookRight = 300.0f;
     turnAndFly.camera.lookUp = 100.0f;
@@ -99,9 +147,6 @@ TEST_CASE("R puts the scene back as it was on entering")
     }
     press(scene, &DebugSceneInput::toggleSlowMotion);
     press(scene, &DebugSceneInput::togglePause);
-    press(scene, &DebugSceneInput::toggleBoundsSphere);
-    press(scene, &DebugSceneInput::toggleCentreMarker);
-    press(scene, &DebugSceneInput::toggleInfoPanel);
 
     press(scene, &DebugSceneInput::reset);
 
@@ -111,7 +156,20 @@ TEST_CASE("R puts the scene back as it was on entering")
     REQUIRE_FALSE(scene.clock().isPaused());
     REQUIRE_FALSE(scene.clock().isSlowMotion());
     REQUIRE(scene.clock().elapsedSeconds() == 0.0f);
-    REQUIRE(everythingShown(scene));
+}
+
+TEST_CASE("R leaves the options as they are")
+{
+    DebugScene scene;
+    switchOption(scene, centreMarkerEntry);
+    switchOption(scene, distantStarsEntry);
+
+    press(scene, &DebugSceneInput::reset);
+
+    REQUIRE(scene.toggles().boundsSphere);
+    REQUIRE_FALSE(scene.toggles().centreMarker);
+    REQUIRE(scene.toggles().infoPanel);
+    REQUIRE_FALSE(scene.toggles().distantStars);
 }
 
 TEST_CASE("R leaves the mouse as it is")
@@ -122,21 +180,6 @@ TEST_CASE("R leaves the mouse as it is")
     press(scene, &DebugSceneInput::reset);
 
     REQUIRE_FALSE(scene.isMouseCaptured());
-}
-
-TEST_CASE("4 hides and shows the distant stars, and R brings them back")
-{
-    DebugScene scene;
-    REQUIRE(scene.toggles().distantStars);
-
-    press(scene, &DebugSceneInput::toggleDistantStars);
-    REQUIRE_FALSE(scene.toggles().distantStars);
-    REQUIRE(scene.toggles().boundsSphere);
-    REQUIRE(scene.toggles().centreMarker);
-    REQUIRE(scene.toggles().infoPanel);
-
-    press(scene, &DebugSceneInput::reset);
-    REQUIRE(scene.toggles().distantStars);
 }
 
 TEST_CASE("the debug scene's sky lies far beyond the boundary sphere")
