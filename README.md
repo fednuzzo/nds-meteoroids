@@ -57,7 +57,9 @@ In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's
 clock, so they stand still while its time is paused. The sun, up and to the
-right of the first gaze, is the only light of the scene. A panel shows the camera's
+right of the first gaze, is the only light of the scene; it lights a planet
+like the Earth, made by code of two spheres: a smooth sea and an uneven land
+that rises above it. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
