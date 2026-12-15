@@ -33,6 +33,13 @@ constexpr float largestDistantStar = 0.004f * DebugScene::distantStarRadius;
 constexpr float distantGlowReach = 6.0f;
 constexpr float distantGlowStrength = 0.8f;
 
+// The reticle, for a window 720 high: a thin circle and four ticks pointing
+// in towards its middle, see-through white.
+constexpr int reticleRadius = 14;
+constexpr int reticleTickLength = 6;
+constexpr float reticleThickness = 1.5f;
+constexpr float reticleOpacity = 0.7f;
+
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
 constexpr int panelPadding = 10;
@@ -113,6 +120,27 @@ void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
     endStarGlows();
 }
 
+// The reticle where the guns are aiming, unless that point is behind the eye.
+void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const UiScale& scale)
+{
+    if (dot(aim - view.eye, view.forward) <= 0.0f) {
+        return;
+    }
+    const Vector2 middle = GetWorldToScreen(toRaylib(aim), camera);
+    const auto radius = static_cast<float>(scale.px(reticleRadius));
+    const auto tick = static_cast<float>(scale.px(reticleTickLength));
+    const float thickness = std::max(1.0f, reticleThickness * scale.factor());
+    const Color colour = Fade(WHITE, reticleOpacity);
+
+    DrawRing(middle, radius - thickness / 2.0f, radius + thickness / 2.0f, 0.0f, 360.0f, 48, colour);
+    const Vector2 ways[] = {{1.0f, 0.0f}, {-1.0f, 0.0f}, {0.0f, 1.0f}, {0.0f, -1.0f}};
+    for (const Vector2& way : ways) {
+        const Vector2 outer{middle.x + way.x * radius, middle.y + way.y * radius};
+        const Vector2 inner{middle.x + way.x * (radius - tick), middle.y + way.y * (radius - tick)};
+        DrawLineEx(outer, inner, thickness, colour);
+    }
+}
+
 // The info panel in the top-left corner: a dark, see-through box with the
 // lines of text composed by the game logic.
 void drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
@@ -178,6 +206,10 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawBoundsSphere(debugScene.bounds());
     }
     EndMode3D();
+
+    if (toggles.aim) {
+        drawReticle(camera, view, debugScene.aimPoint(), scale);
+    }
 
     const int labelSize = scale.px(labelFontSize);
     const int labelX = (GetScreenWidth() - MeasureText(DebugScene::labelText, labelSize)) / 2;

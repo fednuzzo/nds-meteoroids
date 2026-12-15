@@ -110,6 +110,11 @@ ShipPose DebugScene::shipPose() const
     return tiltedPose(shipPoseOf(camera_), bank_.roll(), bank_.pitch());
 }
 
+Vec3 DebugScene::aimPoint() const
+{
+    return ::aimPoint(ship_, shipPose());
+}
+
 ViewPoint DebugScene::viewPoint() const
 {
     // From the ship as if it did not lean: the eye stays upright.

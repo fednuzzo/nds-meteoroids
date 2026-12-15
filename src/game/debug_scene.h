@@ -1,5 +1,6 @@
 #pragma once
 
+#include "aim.h"
 #include "bounds_sphere.h"
 #include "debug_toggles.h"
 #include "distant_stars.h"
@@ -103,6 +104,8 @@ public:
     const ShipModel& ship() const;
     ShipPose shipPose() const;
     ViewPoint viewPoint() const;
+    // Where the ship's guns are aiming: the point the reticle marks.
+    Vec3 aimPoint() const;
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.

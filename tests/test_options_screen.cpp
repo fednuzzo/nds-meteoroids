@@ -128,6 +128,7 @@ TEST_CASE("Interfaccia lists the options of the debug scene, ON or OFF")
         "Sole: ON",
         "Pianeti: ON",
         "Navetta: ON",
+        "Mirino: ON",
     });
 }
 
