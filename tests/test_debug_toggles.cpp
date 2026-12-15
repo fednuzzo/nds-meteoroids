@@ -63,6 +63,17 @@ TEST_CASE("everything is shown when the debug scene starts")
     REQUIRE(everythingShown(scene));
 }
 
+TEST_CASE("a scene can start with the options given, such as the saved ones")
+{
+    DebugToggles saved;
+    saved.infoPanel = false;
+
+    const DebugScene scene(saved);
+    REQUIRE(scene.toggles() == saved);
+    REQUIRE(scene.optionsMenu().menu().entries()[infoPanelEntry]
+        == "Pannello informazioni: OFF");
+}
+
 TEST_CASE("Opzioni in the pause menu opens the options, and Esc goes back to the pause")
 {
     DebugScene scene;

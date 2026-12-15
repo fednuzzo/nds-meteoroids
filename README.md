@@ -34,7 +34,10 @@ position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
 stands still. "Opzioni" shows or hides the sphere, the centre marker, the
-panel and the stars, each ON or OFF.
+panel and the stars, each ON or OFF. The options are saved in
+`meteoroids-settings.json`, next to the executable (in `build/`), and read
+back the next time the game starts; delete the file to go back to the
+defaults (everything ON).
 
 ## Debug scene keys
 
