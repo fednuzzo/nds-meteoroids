@@ -1,6 +1,7 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
+#include "game/ui_scale.h"
 #include "menu_view.h"
 
 #include "raylib.h"
@@ -11,6 +12,8 @@
 
 namespace {
 
+// Interface sizes are for a window 720 high; drawn through UiScale (ADR-9).
+// Sizes in the 3D scene are in world units and need no scaling.
 constexpr int labelFontSize = 24;
 constexpr int labelTop = 16;
 
@@ -89,43 +92,52 @@ void drawDistantStars(const std::vector<DistantStar>& stars)
 
 // The info panel in the top-left corner: a dark, see-through box with the
 // lines of text composed by the game logic.
-void drawInfoPanel(const DebugScene& debugScene)
+void drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
 {
     const std::vector<std::string> lines =
         debugPanelLines(debugPanelData(debugScene, GetFPS()));
 
+    const int fontSize = scale.px(panelFontSize);
+    const int lineHeight = scale.px(panelLineHeight);
+    const int padding = scale.px(panelPadding);
+    const int left = scale.px(panelLeft);
+    const int top = scale.px(panelTop);
+
     int widest = 0;
     for (const std::string& line : lines) {
-        widest = std::max(widest, MeasureText(line.c_str(), panelFontSize));
+        widest = std::max(widest, MeasureText(line.c_str(), fontSize));
     }
     const int lineCount = static_cast<int>(lines.size());
-    const int width = widest + 2 * panelPadding;
-    const int height = lineCount * panelLineHeight + 2 * panelPadding;
-    DrawRectangle(panelLeft, panelTop, width, height, Fade(BLACK, 0.6f));
+    const int width = widest + 2 * padding;
+    const int height = lineCount * lineHeight + 2 * padding;
+    DrawRectangle(left, top, width, height, Fade(BLACK, 0.6f));
 
     for (int i = 0; i < lineCount; ++i) {
         const std::string& line = lines[static_cast<std::size_t>(i)];
-        DrawText(line.c_str(), panelLeft + panelPadding,
-            panelTop + panelPadding + i * panelLineHeight, panelFontSize, WHITE);
+        DrawText(line.c_str(), left + padding, top + padding + i * lineHeight,
+            fontSize, WHITE);
     }
 }
 
 // A menu over the scene ("PAUSA", "OPZIONI"): the heading big and yellow,
 // the menu under it, both in the middle of the screen.
-void drawMenuWithHeading(const char* heading, const Menu& menu)
+void drawMenuWithHeading(const char* heading, const Menu& menu, const UiScale& scale)
 {
+    const int fontSize = scale.px(pauseHeadingFontSize);
     const int centreX = GetScreenWidth() / 2;
-    const int headingY = GetScreenHeight() / 2 - pauseHeadingFontSize - gapBelowPauseHeading;
-    const int headingWidth = MeasureText(heading, pauseHeadingFontSize);
-    DrawText(heading, centreX - headingWidth / 2, headingY, pauseHeadingFontSize, YELLOW);
+    const int headingY = GetScreenHeight() / 2 - fontSize - scale.px(gapBelowPauseHeading);
+    const int headingWidth = MeasureText(heading, fontSize);
+    DrawText(heading, centreX - headingWidth / 2, headingY, fontSize, YELLOW);
 
-    drawMenu(menu, centreX, GetScreenHeight() / 2);
+    drawMenu(menu, centreX, GetScreenHeight() / 2, scale);
 }
 
 } // namespace
 
 void drawDebugScene(const DebugScene& debugScene)
 {
+    const UiScale scale(GetScreenHeight());
+
     ClearBackground(BLACK);
 
     // Each thing is drawn only while its option is on.
@@ -143,17 +155,17 @@ void drawDebugScene(const DebugScene& debugScene)
     }
     EndMode3D();
 
-    const int labelX =
-        (GetScreenWidth() - MeasureText(DebugScene::labelText, labelFontSize)) / 2;
-    DrawText(DebugScene::labelText, labelX, labelTop, labelFontSize, YELLOW);
+    const int labelSize = scale.px(labelFontSize);
+    const int labelX = (GetScreenWidth() - MeasureText(DebugScene::labelText, labelSize)) / 2;
+    DrawText(DebugScene::labelText, labelX, scale.px(labelTop), labelSize, YELLOW);
 
     if (toggles.infoPanel) {
-        drawInfoPanel(debugScene);
+        drawInfoPanel(debugScene, scale);
     }
 
     if (debugScene.isOptionsMenuOpen()) {
-        drawMenuWithHeading(OptionsMenu::headingText, debugScene.optionsMenu().menu());
+        drawMenuWithHeading(OptionsMenu::headingText, debugScene.optionsMenu().menu(), scale);
     } else if (debugScene.pauseMenu().isOpen()) {
-        drawMenuWithHeading(PauseMenu::headingText, debugScene.pauseMenu().menu());
+        drawMenuWithHeading(PauseMenu::headingText, debugScene.pauseMenu().menu(), scale);
     }
 }

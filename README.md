@@ -27,6 +27,10 @@ name and a menu under it, moved with the arrow keys and confirmed with Enter.
 one at a time before they enter the game; "Esci" closes the game. Esc does
 not close the game. There is no match to play yet.
 
+The window opens at 1280×720 and can be resized by dragging its edge, down to
+640×360. Text, menus and the panel grow and shrink with the window's height;
+a wider window shows more of the scene at the sides.
+
 In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings. A panel shows the camera's

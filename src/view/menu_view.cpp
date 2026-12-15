@@ -7,6 +7,7 @@
 
 namespace {
 
+// Sizes for a window 720 high; drawn through UiScale (ADR-9).
 constexpr int entryFontSize = 32;
 constexpr int entryLineHeight = 44;
 constexpr int boxPadding = 20;
@@ -20,26 +21,29 @@ std::string shownText(const Menu& menu, std::size_t index)
 
 } // namespace
 
-void drawMenu(const Menu& menu, int centreX, int top)
+void drawMenu(const Menu& menu, int centreX, int top, const UiScale& scale)
 {
     const std::size_t count = menu.entries().size();
+    const int fontSize = scale.px(entryFontSize);
+    const int lineHeight = scale.px(entryLineHeight);
+    const int padding = scale.px(boxPadding);
 
     // The box is as wide as the widest entry, arrow included, so it does not
     // change size while the selection moves.
     int widest = 0;
     for (const std::string& entry : menu.entries()) {
         const std::string withMarker = selectedMarker + entry;
-        widest = std::max(widest, MeasureText(withMarker.c_str(), entryFontSize));
+        widest = std::max(widest, MeasureText(withMarker.c_str(), fontSize));
     }
-    const int width = widest + 2 * boxPadding;
-    const int height = static_cast<int>(count) * entryLineHeight + 2 * boxPadding;
+    const int width = widest + 2 * padding;
+    const int height = static_cast<int>(count) * lineHeight + 2 * padding;
     DrawRectangle(centreX - width / 2, top, width, height, Fade(BLACK, 0.6f));
 
     for (std::size_t i = 0; i < count; ++i) {
         const std::string text = shownText(menu, i);
-        const int textWidth = MeasureText(text.c_str(), entryFontSize);
-        const int y = top + boxPadding + static_cast<int>(i) * entryLineHeight;
+        const int textWidth = MeasureText(text.c_str(), fontSize);
+        const int y = top + padding + static_cast<int>(i) * lineHeight;
         const Color colour = i == menu.selectedIndex() ? YELLOW : WHITE;
-        DrawText(text.c_str(), centreX - textWidth / 2, y, entryFontSize, colour);
+        DrawText(text.c_str(), centreX - textWidth / 2, y, fontSize, colour);
     }
 }
