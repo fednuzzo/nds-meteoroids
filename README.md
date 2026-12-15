@@ -48,6 +48,11 @@ Pixabay. When it starts, a small note with its title and author appears for a
 few seconds in the bottom-right corner. Its credits and licence are in
 [CREDITS.md](CREDITS.md).
 
+In the bottom-left corner of the title screen the studio's badge stays in
+view: the Nuzzo Dev Studio logo, the studio's name and its website. The logo
+is the only image in the repository; it is the studio's trademark, with all
+rights reserved (see [CREDITS.md](CREDITS.md)).
+
 In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's

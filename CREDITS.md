@@ -1,7 +1,8 @@
 # Credits
 
-Everything on screen in Meteoroids is made by code. The files below are the
-only ones that are not: each comes with its title, author, source and licence.
+Everything on screen in Meteoroids is made by code, except the studio's logo.
+The files below are the only ones that are not made by code: each comes with
+its title, author, source and licence.
 
 ## Music
 
@@ -18,3 +19,17 @@ The Pixabay Content License allows the track to be used in the game for free.
 It does not allow the file to be redistributed or sold on its own: please do
 not take the MP3 out of this repository to use or share it by itself; download
 it from Pixabay instead.
+
+## Images
+
+### Nuzzo Dev Studio logo
+
+- **File:** `assets/images/nds-monogram.png`
+- **Author:** Nuzzo Dev Studio
+- **Source:** the studio's "ND" monogram, dark-background version, converted
+  from its official vector file to a transparent PNG (15 December 2026)
+- **Licence:** all rights reserved. It is the studio's trademark.
+- **Used as:** the logo in the bottom-left corner of the title screen.
+
+The logo is not covered by any licence of this repository's code: please do
+not reuse it, alone or changed, outside this game.
