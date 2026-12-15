@@ -1,11 +1,13 @@
 #include "raylib.h"
 
 #include "game/debug_scene.h"
+#include "game/now_playing.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
 #include "view/debug_scene_view.h"
+#include "view/now_playing_view.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
@@ -88,10 +90,42 @@ int main()
     DebugScene debugScene(loadSettings(settingsPath));
     DebugToggles savedSettings = debugScene.toggles();
 
+    // The background music plays over and over, on every screen (ADR-10).
+    // Its file sits next to the executable; if it is missing or cannot be
+    // read, the game simply starts in silence.
+    InitAudioDevice();
+    const std::filesystem::path musicPath =
+        std::filesystem::path(GetApplicationDirectory()) / backgroundTrack.file;
+    Music music{};
+    bool musicPlaying = false;
+    if (IsAudioDeviceReady() && FileExists(musicPath.c_str())) {
+        music = LoadMusicStream(musicPath.c_str());
+        musicPlaying = IsMusicValid(music);
+    }
+    NowPlayingBanner nowPlaying;
+    float musicSeconds = 0.0f;
+    if (musicPlaying) {
+        music.looping = true;
+        SetMusicVolume(music, backgroundMusicVolume);
+        PlayMusicStream(music);
+        nowPlaying.show();
+    }
+
     bool quitChosen = false;
 
     // WindowShouldClose() turns true when the window is closed.
     while (!quitChosen && !WindowShouldClose()) {
+        if (musicPlaying) {
+            UpdateMusicStream(music);
+            // When the track wraps round, the note shows it again.
+            const float playedSeconds = GetMusicTimePlayed(music);
+            if (trackStartedAgain(musicSeconds, playedSeconds)) {
+                nowPlaying.show();
+            }
+            musicSeconds = playedSeconds;
+        }
+        nowPlaying.update(GetFrameTime());
+
         ScreenInput screenInput;
 
         switch (screen) {
@@ -136,9 +170,16 @@ int main()
             drawDebugScene(debugScene);
             break;
         }
+        if (musicPlaying) {
+            drawNowPlaying(backgroundTrack, nowPlaying.alpha(), UiScale(GetScreenHeight()));
+        }
         EndDrawing();
     }
 
+    if (musicPlaying) {
+        UnloadMusicStream(music);
+    }
+    CloseAudioDevice();
     CloseWindow();
     return 0;
 }
