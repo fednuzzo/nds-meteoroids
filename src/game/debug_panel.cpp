@@ -19,7 +19,7 @@ const std::vector<std::string> keyLines = {
     "N            un fotogramma avanti (in pausa)",
     "1 / 2 / 3 / 4    mostra o nasconde sfera / centro / pannello / stelle",
     "R            rimette la scena com'era all'inizio",
-    "Backspace    torna al titolo",
+    "Esc          menu di pausa",
 };
 
 // A number with one decimal. A value that rounds to zero reads "0.0", never

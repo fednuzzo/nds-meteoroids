@@ -31,7 +31,9 @@ In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
-paused, slowed down or moved on one frame at a time.
+paused, slowed down or moved on one frame at a time. Esc opens the pause
+menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
+stands still.
 
 ## Debug scene keys
 
@@ -47,7 +49,7 @@ paused, slowed down or moved on one frame at a time.
 | N | one frame on, while paused |
 | 1 / 2 / 3 / 4 | show or hide the sphere / centre marker / panel / stars |
 | R | put the scene back as it started |
-| Backspace | back to the title |
+| Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter) |
 
 ## Building
 

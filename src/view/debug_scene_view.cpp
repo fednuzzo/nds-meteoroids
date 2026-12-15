@@ -1,6 +1,7 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
+#include "menu_view.h"
 
 #include "raylib.h"
 
@@ -19,6 +20,9 @@ constexpr int sphereCircleSegments = 64;
 
 constexpr float smallestDistantStar = 0.15f;
 constexpr float largestDistantStar = 0.4f;
+
+constexpr int pauseHeadingFontSize = 72;
+constexpr int gapBelowPauseHeading = 24;
 
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
@@ -106,6 +110,19 @@ void drawInfoPanel(const DebugScene& debugScene)
     }
 }
 
+// The pause menu over the scene: "PAUSA" big and yellow, the menu under it,
+// both in the middle of the screen.
+void drawPauseMenu(const PauseMenu& pauseMenu)
+{
+    const int centreX = GetScreenWidth() / 2;
+    const int headingY = GetScreenHeight() / 2 - pauseHeadingFontSize - gapBelowPauseHeading;
+    const int headingWidth = MeasureText(PauseMenu::headingText, pauseHeadingFontSize);
+    DrawText(PauseMenu::headingText, centreX - headingWidth / 2, headingY,
+        pauseHeadingFontSize, YELLOW);
+
+    drawMenu(pauseMenu.menu(), centreX, GetScreenHeight() / 2);
+}
+
 } // namespace
 
 void drawDebugScene(const DebugScene& debugScene)
@@ -135,5 +152,9 @@ void drawDebugScene(const DebugScene& debugScene)
         drawInfoPanel(debugScene);
     } else {
         DrawText(hiddenPanelHint, panelLeft, panelTop, panelFontSize, GRAY);
+    }
+
+    if (debugScene.pauseMenu().isOpen()) {
+        drawPauseMenu(debugScene.pauseMenu());
     }
 }

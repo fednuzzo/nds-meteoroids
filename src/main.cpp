@@ -23,6 +23,17 @@ float keyAxis(int positiveKey, int negativeKey)
     return value;
 }
 
+// Reads the keys that move through a menu.
+MenuInput readMenuInput()
+{
+    MenuInput input;
+    input.up = IsKeyPressed(KEY_UP);
+    input.down = IsKeyPressed(KEY_DOWN);
+    input.confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
+    input.back = IsKeyPressed(KEY_ESCAPE);
+    return input;
+}
+
 // Reads the keys and the mouse used in the debug scene.
 DebugSceneInput readDebugSceneInput()
 {
@@ -44,17 +55,7 @@ DebugSceneInput readDebugSceneInput()
     input.toggleInfoPanel = IsKeyPressed(KEY_THREE);
     input.toggleDistantStars = IsKeyPressed(KEY_FOUR);
     input.reset = IsKeyPressed(KEY_R);
-    return input;
-}
-
-// Reads the keys that move through a menu.
-MenuInput readMenuInput()
-{
-    MenuInput input;
-    input.up = IsKeyPressed(KEY_UP);
-    input.down = IsKeyPressed(KEY_DOWN);
-    input.confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
-    input.back = IsKeyPressed(KEY_ESCAPE);
+    input.menu = readMenuInput();
     return input;
 }
 
@@ -83,7 +84,6 @@ int main()
     // WindowShouldClose() turns true when the window is closed.
     while (!quitChosen && !WindowShouldClose()) {
         ScreenInput screenInput;
-        screenInput.backPressed = IsKeyPressed(KEY_BACKSPACE);
 
         switch (screen) {
         case Screen::Title: {
@@ -93,14 +93,19 @@ int main()
             quitChosen = choice == TitleChoice::Quit;
             break;
         }
-        case Screen::Debug:
-            debugScene.update(readDebugSceneInput(), GetFrameTime());
+        case Screen::Debug: {
+            const DebugSceneRequest request =
+                debugScene.update(readDebugSceneInput(), GetFrameTime());
+            screenInput.backToTitleChosen =
+                request == DebugSceneRequest::BackToTitle;
             break;
+        }
         }
         screen = nextScreen(screen, screenInput);
 
         // The mouse cursor is hidden and held inside the window only while
-        // it turns the camera of the debug scene.
+        // it turns the camera of the debug scene (never with the pause menu
+        // open).
         const bool captureMouse =
             screen == Screen::Debug && debugScene.isMouseCaptured();
         if (captureMouse && !IsCursorHidden()) {

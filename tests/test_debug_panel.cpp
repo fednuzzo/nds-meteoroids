@@ -83,9 +83,9 @@ TEST_CASE("after the numbers, the panel lists every key of the scene")
     REQUIRE(anyLineStartsWith(lines, "E / Q"));
     REQUIRE(anyLineStartsWith(lines, "Mouse "));
     REQUIRE(anyLineStartsWith(lines, "Tab"));
-    REQUIRE(anyLineStartsWith(lines, "Backspace"));
-    // Esc no longer quits the game: the game is left from the title menu.
-    REQUIRE_FALSE(anyLineStartsWith(lines, "Esc"));
+    REQUIRE(anyLineStartsWith(lines, "Esc"));
+    // The pause menu has taken Backspace's place.
+    REQUIRE_FALSE(anyLineStartsWith(lines, "Backspace"));
 }
 
 TEST_CASE("the panel's numbers come from the scene")

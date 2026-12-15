@@ -11,10 +11,10 @@ ScreenInput debugChosen()
     return input;
 }
 
-ScreenInput backspace()
+ScreenInput backToTitleChosen()
 {
     ScreenInput input;
-    input.backPressed = true;
+    input.backToTitleChosen = true;
     return input;
 }
 
@@ -35,15 +35,15 @@ TEST_CASE("choosing Debug on the title screen opens the debug scene")
 TEST_CASE("the title screen stays until Debug is chosen")
 {
     REQUIRE(nextScreen(Screen::Title, nothingPressed) == Screen::Title);
-    REQUIRE(nextScreen(Screen::Title, backspace()) == Screen::Title);
+    REQUIRE(nextScreen(Screen::Title, backToTitleChosen()) == Screen::Title);
 }
 
-TEST_CASE("pressing Backspace in the debug scene goes back to the title")
+TEST_CASE("choosing Torna al titolo in the debug scene goes back to the title")
 {
-    REQUIRE(nextScreen(Screen::Debug, backspace()) == Screen::Title);
+    REQUIRE(nextScreen(Screen::Debug, backToTitleChosen()) == Screen::Title);
 }
 
-TEST_CASE("the debug scene stays until Backspace is pressed")
+TEST_CASE("the debug scene stays until Torna al titolo is chosen")
 {
     REQUIRE(nextScreen(Screen::Debug, nothingPressed) == Screen::Debug);
     REQUIRE(nextScreen(Screen::Debug, debugChosen()) == Screen::Debug);
