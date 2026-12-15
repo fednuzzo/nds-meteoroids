@@ -26,14 +26,25 @@ constexpr float halfHeight = halfSpan / 2.0f;
 constexpr float bodyLength = 2.6f;
 // How far the top and bottom corners are pushed towards the tip.
 constexpr float notch = 0.22f * bodyLength;
-// The guns: where along the side edge, from the tip, and how big.
+// The guns: where along the side edge, from the tip, and how big. Each
+// gun's base sits wholly inside the hull, so the barrel seems to come out
+// of it, and reaches ahead of the hull's side.
 constexpr float gunPlace = 0.35f;
-constexpr float gunRadius = 0.07f;
-constexpr float gunAhead = 0.55f;  // how far the barrel reaches ahead of its place
+constexpr float gunRadius = 0.05f;
+constexpr float gunAhead = 0.45f;  // how far the barrel reaches ahead of its place
 constexpr float gunBehind = 0.25f; // and behind it, into the hull
 constexpr int gunSides = 12;
 
 } // namespace ship_shape
+
+// The hull's cross-section at depth `z`, between the tip and the pushed
+// corners: a rhombus reaching `halfWidth` to the sides and `halfHeight` up
+// and down.
+struct HullSection {
+    float halfWidth;
+    float halfHeight;
+};
+HullSection hullSectionAt(float z);
 
 // A gun: a cylinder along the ship's length.
 struct ShipGun {

@@ -116,20 +116,36 @@ ShipModel makeShipModel()
     addFlatFace(model, right, top, bottom, hullWhite);
     model.hullTriangles = static_cast<int>(model.triangles.size());
 
-    // The guns sit on the side edges, from the tip to the wings, standing
-    // out from them by most of their width, pointing forward.
+    // The guns lie along the side edges, from the tip to the wings, pointing
+    // forward. Each is drawn in from its edge just enough for its base, a
+    // circle, to sit wholly inside the hull: the barrel comes out of the
+    // side and reaches ahead of it.
     for (int side = 0; side < 2; ++side) {
-        const Vec3 wing = side == 0 ? left : right;
         const float outwards = side == 0 ? -1.0f : 1.0f;
-        Vec3 place = tip + (wing - tip) * gunPlace;
-        place.x += outwards * gunRadius * 0.6f;
+        const float placeZ = -bodyLength * (1.0f - gunPlace);
+        const float breechZ = placeZ + gunBehind;
+        const HullSection section = hullSectionAt(breechZ);
+        // How far in from the edge a circle of the gun's size fits: the
+        // rhombus's side slopes, so it takes more than the radius.
+        const float slope = section.halfWidth / section.halfHeight;
+        const float inwards = 1.15f * gunRadius * std::sqrt(1.0f + slope * slope);
+        const float x = outwards * (section.halfWidth - inwards);
         ShipGun gun;
-        gun.breech = place + Vec3{0.0f, 0.0f, gunBehind};
-        gun.muzzle = place - Vec3{0.0f, 0.0f, gunAhead};
+        gun.breech = {x, 0.0f, breechZ};
+        gun.muzzle = {x, 0.0f, placeZ - gunAhead};
         model.guns[static_cast<std::size_t>(side)] = gun;
         addGun(model, gun);
     }
     return model;
+}
+
+HullSection hullSectionAt(float z)
+{
+    // From the tip (nothing) back: the wings widen it all the way to the
+    // back; the top and bottom corners stop growing at the pushed corners.
+    const float fromTip = std::clamp(z + bodyLength, 0.0f, bodyLength);
+    return {halfSpan * fromTip / bodyLength,
+        halfHeight * std::min(1.0f, fromTip / (bodyLength - notch))};
 }
 
 Vec3 ShipPose::turnedToScene(Vec3 own) const

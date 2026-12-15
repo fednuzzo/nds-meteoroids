@@ -146,14 +146,21 @@ TEST_CASE("two guns, one on each side edge, nearer the tip, pointing forward")
         REQUIRE_THAT(gun.muzzle.y, WithinAbs(gun.breech.y, 1e-6));
         // Nearer the tip than the wings.
         REQUIRE(gun.breech.z < -bodyLength / 2.0f);
-        // On the side edge, from the tip to the wing: at the gun's place
-        // the edge is within a gun's width of its axis.
-        const float placeZ = gun.breech.z - gunBehind;
-        const float edgeAtPlace = halfSpan * (1.0f + placeZ / bodyLength);
-        REQUIRE(std::abs(std::abs(gun.breech.x) - edgeAtPlace) < 2.0f * gun.radius);
+        // Along the side edge, level with it, close to it.
         REQUIRE_THAT(gun.breech.y, WithinAbs(0.0, 1e-6));
-        // Their barrels stand out ahead of the hull.
-        REQUIRE(std::abs(gun.muzzle.x) > halfSpan * (1.0f + gun.muzzle.z / bodyLength));
+        const HullSection atBreech = hullSectionAt(gun.breech.z);
+        REQUIRE(std::abs(gun.breech.x) < atBreech.halfWidth);
+        REQUIRE(atBreech.halfWidth - std::abs(gun.breech.x) < 6.0f * gun.radius);
+        // Its base, a circle, sits wholly inside the hull.
+        for (int i = 0; i < 36; ++i) {
+            const float angle = 6.2831853f * static_cast<float>(i) / 36.0f;
+            const float x = gun.breech.x + gun.radius * std::cos(angle);
+            const float y = gun.breech.y + gun.radius * std::sin(angle);
+            REQUIRE(std::abs(x) / atBreech.halfWidth + std::abs(y) / atBreech.halfHeight < 1.0f);
+        }
+        // The barrel comes out and reaches ahead of the hull's side.
+        const HullSection atMuzzle = hullSectionAt(gun.muzzle.z);
+        REQUIRE(std::abs(gun.muzzle.x) - gun.radius > atMuzzle.halfWidth);
     }
 }
 
