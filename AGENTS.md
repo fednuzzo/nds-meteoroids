@@ -67,8 +67,10 @@ title.
 
 ## Branches and versions
 
-- `main` holds the released versions, each with its tag (`v0.1`, `v0.2`…).
-  Nothing reaches `main` without a person's say.
+- `main` holds the released versions, each with its tag `release-<version>`
+  (for example `release-0.2`), the name Quasar's version flow uses. Version
+  0.1, released before this rule, is tagged `v0.1`. Nothing reaches `main`
+  without a person's say.
 - `develop` is the development branch, configured as such in Quasar.
 - Each version has its own branch, `develop-<version>` (for example
   `develop-0.2`), cut from `develop`.
@@ -76,6 +78,20 @@ title.
   proposes, and go back into it when the issue is finished.
 - One exception from the past: `develop-0.1` was cut from `main`, because
   `develop` did not exist yet.
+
+## Releasing a version
+
+`main` is a protected line in Quasar: it moves only to a commit a person has
+authorized.
+
+1. When the version is finished, `develop` moves forward to the version's
+   branch (`develop-<version>`).
+2. Ask Quasar to promote `develop` to `main` (`request_promotion`).
+3. A person authorizes the promotion in Quasar's web app. Never push to
+   `main` while the request is still waiting.
+4. Only then `main` moves forward to exactly the authorized commit, the
+   commit gets the tag `release-<version>`, and the version is marked as
+   released in Quasar.
 
 ## How work is done
 
