@@ -12,6 +12,7 @@
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
+#include "view/planet_view.h"
 #include "view/star_glow.h"
 #include "view/studio_badge_view.h"
 #include "view/title_screen_view.h"
@@ -145,6 +146,8 @@ int main()
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
     DebugScene debugScene(settings.interfaceOptions);
+    // The planets' meshes go to the graphics card once, lit by the sun.
+    loadPlanets(debugScene.planets(), debugScene.light());
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
 
@@ -271,6 +274,7 @@ int main()
         UnloadMusicStream(music);
     }
     CloseAudioDevice();
+    unloadPlanets();
     unloadStudioLogo();
     unloadStarGlow();
     CloseWindow();

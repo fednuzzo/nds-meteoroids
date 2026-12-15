@@ -92,6 +92,23 @@ SceneLight DebugScene::sceneLight(Vec3 centre)
     return light;
 }
 
+std::vector<Planet> DebugScene::scenePlanets(Vec3 centre)
+{
+    // For now one planet like the Earth, ahead, a little to the left and
+    // below where the player first looks: in view on entering, clear of the
+    // info panel in the top-left corner.
+    constexpr float distance = 200.0f;
+    constexpr float radius = 25.0f;
+    constexpr unsigned int seed = 7;
+    return {makeEarthLikePlanet(
+        centre + normalized(Vec3{-0.4f, -0.12f, -0.9f}) * distance, radius, seed)};
+}
+
+const std::vector<Planet>& DebugScene::planets() const
+{
+    return planets_;
+}
+
 const SceneLight& DebugScene::light() const
 {
     return light_;

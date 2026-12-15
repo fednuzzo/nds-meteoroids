@@ -39,14 +39,17 @@ add_library(meteoroids_logic STATIC
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
     src/game/menu.cpp
+    src/game/noise.cpp
     src/game/now_playing.cpp
     src/game/options_menu.cpp
     src/game/options_screen.cpp
     src/game/pause_menu.cpp
+    src/game/planet.cpp
     src/game/resolutions.cpp
     src/game/scene_clock.cpp
-    src/game/settings.cpp
     src/game/screen_flow.cpp
+    src/game/settings.cpp
+    src/game/sphere_mesh.cpp
     src/game/star_tint.cpp
     src/game/starfield.cpp
     src/game/studio_badge.cpp
@@ -66,6 +69,7 @@ add_executable(meteoroids
     src/view/menu_view.cpp
     src/view/now_playing_view.cpp
     src/view/options_view.cpp
+    src/view/planet_view.cpp
     src/view/star_glow.cpp
     src/view/studio_badge_view.cpp
     src/view/sun_view.cpp
@@ -109,14 +113,17 @@ add_executable(meteoroids_tests
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
     tests/test_menu.cpp
+    tests/test_noise.cpp
     tests/test_now_playing.cpp
     tests/test_options_menu.cpp
     tests/test_options_screen.cpp
     tests/test_pause_menu.cpp
+    tests/test_planet.cpp
     tests/test_resolutions.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_settings.cpp
+    tests/test_sphere_mesh.cpp
     tests/test_star_tint.cpp
     tests/test_starfield.cpp
     tests/test_studio_badge.cpp

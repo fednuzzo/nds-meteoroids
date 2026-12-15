@@ -6,6 +6,7 @@
 #include "free_camera.h"
 #include "menu.h"
 #include "pause_menu.h"
+#include "planet.h"
 #include "scene_clock.h"
 #include "sun_light.h"
 
@@ -79,6 +80,8 @@ public:
     const std::vector<DistantStar>& distantStars() const;
     // The light of the scene: where the sun is, its colour and strength.
     const SceneLight& light() const;
+    // The planets in the sky, between the boundary sphere and the sun.
+    const std::vector<Planet>& planets() const;
     const PauseMenu& pauseMenu() const;
 
     // The options say what the scene shows; they belong to the game, which
@@ -93,6 +96,8 @@ public:
 private:
     // The scene's light, with the sun at its place round `centre`.
     static SceneLight sceneLight(Vec3 centre);
+    // The planets of the sky round `centre`.
+    static std::vector<Planet> scenePlanets(Vec3 centre);
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
@@ -102,6 +107,7 @@ private:
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
     SceneLight light_ = sceneLight(bounds_.centre);
+    std::vector<Planet> planets_ = scenePlanets(bounds_.centre);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };
