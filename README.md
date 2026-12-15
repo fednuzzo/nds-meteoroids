@@ -53,7 +53,7 @@ view: the Nuzzo Dev Studio logo, the studio's name and its website. The logo
 is the only image in the repository; it is the studio's trademark, with all
 rights reserved (see [CREDITS.md](CREDITS.md)).
 
-In the debug scene the player is a free-flying camera inside a sphere of
+In the debug scene the player is a free-flying ship inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's
 clock, so they stand still while its time is paused. The sun, up and to the
@@ -66,8 +66,9 @@ slowly on itself and goes very slowly round the centre on an orbit of its own,
 and orbits never meet. Clouds, banks of soft puffs, veil the Earth and the
 gas giant and turn with them; one or two planets have a thin ring of dust,
 never wide enough to reach another planet. They follow the scene's clock too.
-A little ahead of the start stands the player's ship, made by code: a white
-metal arrowhead with two small guns, glinting where it mirrors the sun. A panel shows the camera's
+The player flies a ship, made by code: a white metal arrowhead with two small
+guns, glinting where it mirrors the sun. The view is a very close third person,
+from just above and behind the ship's top, with its tip and guns in sight. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
