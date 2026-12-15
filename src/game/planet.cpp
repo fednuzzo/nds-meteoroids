@@ -138,12 +138,46 @@ Planet makeEarthLikePlanet(Vec3 centre, float radius, unsigned int seed, int spl
     return makePlanet(recipeFor(PlanetKind::Earth), centre, radius, seed, splits);
 }
 
+namespace {
+
+// The turn that leans straight up onto `axis`: round which hinge, and how far.
+struct Lean {
+    Vec3 hinge;
+    float angle = 0.0f;
+};
+
+Lean leanOnto(Vec3 axis)
+{
+    const Vec3 up{0.0f, 1.0f, 0.0f};
+    const Vec3 hinge = cross(up, axis);
+    if (length(hinge) < 1e-6f) {
+        return {}; // already straight up (or straight down: not used)
+    }
+    return {normalized(hinge), std::acos(std::clamp(dot(up, axis), -1.0f, 1.0f))};
+}
+
+} // namespace
+
+Vec3 turnedToWorld(const PlanetPose& pose, Vec3 direction)
+{
+    const Lean lean = leanOnto(pose.spinAxis);
+    const Vec3 leant = lean.angle == 0.0f ? direction : rotated(direction, lean.hinge, lean.angle);
+    return rotated(leant, pose.spinAxis, pose.spinAngle);
+}
+
+Vec3 turnedToOwn(const PlanetPose& pose, Vec3 direction)
+{
+    const Lean lean = leanOnto(pose.spinAxis);
+    const Vec3 unturned = rotated(direction, pose.spinAxis, -pose.spinAngle);
+    return lean.angle == 0.0f ? unturned : rotated(unturned, lean.hinge, -lean.angle);
+}
+
 std::vector<Rgb> litColours(const PlanetSurface& surface, const PlanetPose& pose,
     const SceneLight& light)
 {
     // The sun as the planet sees it: moved and turned back into its frame.
     SceneLight seen = light;
-    seen.sunPosition = rotated(light.sunPosition - pose.centre, pose.spinAxis, -pose.spinAngle);
+    seen.sunPosition = turnedToOwn(pose, light.sunPosition - pose.centre);
 
     std::vector<Rgb> lit;
     lit.reserve(surface.points.size());

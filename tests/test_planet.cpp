@@ -166,3 +166,26 @@ TEST_CASE("the same seed gives the same planet")
         REQUIRE(again.land.points[i].z == earth().land.points[i].z);
     }
 }
+
+TEST_CASE("a planet's north lies on its spin axis, however far it has turned")
+{
+    PlanetPose pose;
+    pose.spinAxis = normalized(Vec3{0.3f, 0.9f, -0.2f});
+    for (float angle : {0.0f, 1.0f, 2.5f, 4.0f}) {
+        pose.spinAngle = angle;
+        const Vec3 north = turnedToWorld(pose, Vec3{0.0f, 1.0f, 0.0f});
+        REQUIRE_THAT(dot(north, pose.spinAxis), WithinAbs(1.0, 1e-5));
+    }
+}
+
+TEST_CASE("turning into the scene and back gives the same direction")
+{
+    PlanetPose pose;
+    pose.spinAxis = normalized(Vec3{-0.2f, 0.95f, 0.25f});
+    pose.spinAngle = 1.3f;
+    const Vec3 direction{0.4f, -0.7f, 0.5f};
+    const Vec3 back = turnedToOwn(pose, turnedToWorld(pose, direction));
+    REQUIRE_THAT(back.x, WithinAbs(direction.x, 1e-5));
+    REQUIRE_THAT(back.y, WithinAbs(direction.y, 1e-5));
+    REQUIRE_THAT(back.z, WithinAbs(direction.z, 1e-5));
+}

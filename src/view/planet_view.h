@@ -1,8 +1,11 @@
 #pragma once
 
 #include "game/planet.h"
+#include "game/planet_particles.h"
 #include "game/planet_system.h"
 #include "game/sun_light.h"
+
+#include "raylib.h"
 
 #include <vector>
 
@@ -23,3 +26,11 @@ void unloadPlanets();
 // the same order), lit by `light`. Call it inside BeginMode3D().
 void drawPlanets(const std::vector<SystemPlanet>& planets, const std::vector<PlanetPose>& poses,
     const SceneLight& light);
+
+// Draws the clouds and rings of the planets (one entry for each planet, in
+// the same order) as soft lights, each as bright as the sun makes it. Call
+// it inside BeginMode3D(), after drawPlanets(), so the planets hide what
+// lies behind them.
+void drawPlanetParticles(const std::vector<SystemPlanet>& planets,
+    const std::vector<PlanetPose>& poses, const std::vector<PlanetParticles>& particles,
+    const SceneLight& light, const Camera3D& camera);

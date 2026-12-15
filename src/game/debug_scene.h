@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "pause_menu.h"
 #include "planet.h"
+#include "planet_particles.h"
 #include "planet_system.h"
 #include "scene_clock.h"
 #include "sun_light.h"
@@ -90,6 +91,8 @@ public:
     // it has turned on itself: they stop when the time stops, and R takes
     // them back to the start.
     std::vector<PlanetPose> planetPoses() const;
+    // The clouds and rings of the planets, one entry for each planet.
+    const std::vector<PlanetParticles>& planetParticles() const;
     const PauseMenu& pauseMenu() const;
 
     // The options say what the scene shows; they belong to the game, which
@@ -108,6 +111,8 @@ private:
     // the Earth starts there, ahead and a little to the left and below,
     // clear of the info panel in the top-left corner.
     static Vec3 firstGaze();
+    // What each planet of the sky is, without its spheres.
+    std::vector<PlanetPlan> planetPlans() const;
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
@@ -119,6 +124,8 @@ private:
     SceneLight light_ = sceneLight(bounds_.centre);
     std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, planetSystemSeed,
         firstGaze());
+    std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
+        planetPlans(), planetSystemSeed);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

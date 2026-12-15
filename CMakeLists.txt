@@ -45,6 +45,7 @@ add_library(meteoroids_logic STATIC
     src/game/options_screen.cpp
     src/game/pause_menu.cpp
     src/game/planet.cpp
+    src/game/planet_particles.cpp
     src/game/planet_recipe.cpp
     src/game/planet_system.cpp
     src/game/resolutions.cpp
@@ -67,6 +68,7 @@ target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 # The game: the logic, plus the drawing and input done with raylib.
 add_executable(meteoroids
     src/main.cpp
+    src/view/cloud_puff.cpp
     src/view/debug_scene_view.cpp
     src/view/menu_view.cpp
     src/view/now_playing_view.cpp
@@ -121,6 +123,7 @@ add_executable(meteoroids_tests
     tests/test_options_screen.cpp
     tests/test_pause_menu.cpp
     tests/test_planet.cpp
+    tests/test_planet_particles.cpp
     tests/test_planet_recipe.cpp
     tests/test_planet_system.cpp
     tests/test_resolutions.cpp

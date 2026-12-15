@@ -161,7 +161,10 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawSun(debugScene.light(), DebugScene::sunRadius, camera);
     }
     if (toggles.planets) {
-        drawPlanets(debugScene.planets(), debugScene.planetPoses(), debugScene.light());
+        const std::vector<PlanetPose> poses = debugScene.planetPoses();
+        drawPlanets(debugScene.planets(), poses, debugScene.light());
+        drawPlanetParticles(debugScene.planets(), poses, debugScene.planetParticles(),
+            debugScene.light(), camera);
     }
     if (toggles.centreMarker) {
         drawCentreMarker();
