@@ -1,11 +1,19 @@
 #include "planet_view.h"
 
+#include "star_glow.h"
+
 #include "raylib.h"
+
+#include <algorithm>
 
 #include <cstring>
 #include <optional>
 
 namespace {
+
+// How bright clouds and dust are at their heart, when fully lit.
+constexpr float cloudStrength = 0.55f;
+constexpr float dustStrength = 0.45f;
 
 // Where raylib keeps a mesh's colours among its buffers on the graphics
 // card (RL_DEFAULT_SHADER_ATTRIB_LOCATION_COLOR in rlgl.h).
@@ -24,9 +32,9 @@ Material plain{};
 // the pose's centre. Its columns are where the three axes end up.
 Matrix placedAs(const PlanetPose& pose)
 {
-    const Vec3 x = rotated(Vec3{1.0f, 0.0f, 0.0f}, pose.spinAxis, pose.spinAngle);
-    const Vec3 y = rotated(Vec3{0.0f, 1.0f, 0.0f}, pose.spinAxis, pose.spinAngle);
-    const Vec3 z = rotated(Vec3{0.0f, 0.0f, 1.0f}, pose.spinAxis, pose.spinAngle);
+    const Vec3 x = turnedToWorld(pose, Vec3{1.0f, 0.0f, 0.0f});
+    const Vec3 y = turnedToWorld(pose, Vec3{0.0f, 1.0f, 0.0f});
+    const Vec3 z = turnedToWorld(pose, Vec3{0.0f, 0.0f, 1.0f});
 
     Matrix matrix{};
     matrix.m0 = x.x;
@@ -157,4 +165,25 @@ void drawPlanets(const std::vector<SystemPlanet>& planets, const std::vector<Pla
             DrawMesh(meshes.land, plain, place);
         }
     }
+}
+
+void drawPlanetParticles(const std::vector<SystemPlanet>& planets,
+    const std::vector<PlanetPose>& poses, const std::vector<PlanetParticles>& particles,
+    const SceneLight& light, const Camera3D& camera)
+{
+    auto clamp01 = [](float value) { return std::clamp(value, 0.0f, 1.0f); };
+
+    beginStarGlows();
+    for (std::size_t i = 0; i < planets.size() && i < poses.size() && i < particles.size(); ++i) {
+        for (const Particle& particle : particles[i].particles) {
+            const Rgb lit = particle.colour
+                * particleLight(particle, poses[i], planets[i].plan.radius, light);
+            const StarTint tint{clamp01(lit.red), clamp01(lit.green), clamp01(lit.blue)};
+            const Vec3 place = particleInScene(particle, poses[i]);
+            const float strength =
+                particle.kind == ParticleKind::Cloud ? cloudStrength : dustStrength;
+            drawStarGlow3D(camera, {place.x, place.y, place.z}, particle.size, tint, strength);
+        }
+    }
+    endStarGlows();
 }

@@ -102,6 +102,20 @@ const std::vector<SystemPlanet>& DebugScene::planets() const
     return planets_;
 }
 
+std::vector<PlanetPlan> DebugScene::planetPlans() const
+{
+    std::vector<PlanetPlan> plans;
+    for (const SystemPlanet& member : planets_) {
+        plans.push_back(member.plan);
+    }
+    return plans;
+}
+
+const std::vector<PlanetParticles>& DebugScene::planetParticles() const
+{
+    return planetParticles_;
+}
+
 std::vector<PlanetPose> DebugScene::planetPoses() const
 {
     std::vector<PlanetPose> poses;

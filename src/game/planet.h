@@ -47,9 +47,9 @@ Planet makePlanet(const PlanetRecipe& recipe, Vec3 centre, float radius, unsigne
 // hills, white peaks and polar caps.
 Planet makeEarthLikePlanet(Vec3 centre, float radius, unsigned int seed, int splits = 5);
 
-// Where a planet is at some moment, and how far it has turned on itself:
-// its own frame is turned by `spinAngle` radians round `spinAxis`, then
-// moved so that its centre is at `centre`.
+// Where a planet is at some moment, and how far it has turned on itself.
+// The planet's own north (its +Y) lies along `spinAxis`, and the planet has
+// turned `spinAngle` radians round it; its centre is at `centre`.
 struct PlanetPose {
     Vec3 centre;
     Vec3 spinAxis{0.0f, 1.0f, 0.0f}; // length 1
@@ -57,6 +57,13 @@ struct PlanetPose {
 
     bool operator==(const PlanetPose&) const = default;
 };
+
+// A direction of the planet's own frame as it points in the scene: first
+// the planet's north is leant onto its spin axis, then the planet turns
+// round that axis. The equator stays put while the planet turns.
+Vec3 turnedToWorld(const PlanetPose& pose, Vec3 direction);
+// The other way: a direction of the scene in the planet's own frame.
+Vec3 turnedToOwn(const PlanetPose& pose, Vec3 direction);
 
 // The colours of `surface` as the sun lights them, for a planet in `pose`:
 // its own colour times the light that reaches each point (ADR-12), never
