@@ -16,6 +16,7 @@ struct DebugToggles {
     bool sun = true;          // "Sole": the sun is hidden, its light stays
     bool planets = true;      // "Pianeti"
     bool ship = true;         // "Navetta"
+    bool aim = true;          // "Mirino": the reticle
 
     // Equal only if every switch is the same.
     bool operator==(const DebugToggles&) const = default;

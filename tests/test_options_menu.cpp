@@ -43,6 +43,7 @@ TEST_CASE("the options menu has one entry for each thing of the scene")
         "Sole: ON",
         "Pianeti: ON",
         "Navetta: ON",
+        "Mirino: ON",
     });
 }
 
@@ -61,6 +62,7 @@ TEST_CASE("Enter switches only the chosen option, and its entry follows")
     REQUIRE(toggles.sun);
     REQUIRE(toggles.planets);
     REQUIRE(toggles.ship);
+    REQUIRE(toggles.aim);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
 
     REQUIRE(options.update(confirm(), toggles) == OptionsChoice::Changed);
@@ -86,6 +88,7 @@ TEST_CASE("Esc asks to go back and changes nothing")
     REQUIRE(toggles.sun == untouched.sun);
     REQUIRE(toggles.planets == untouched.planets);
     REQUIRE(toggles.ship == untouched.ship);
+    REQUIRE(toggles.aim == untouched.aim);
 }
 
 TEST_CASE("the options menu opens on its first entry, showing the options as they are")
