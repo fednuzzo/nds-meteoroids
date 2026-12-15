@@ -47,3 +47,10 @@ Vec3 directionToSun(const SceneLight& light, Vec3 point);
 // plus the sun's light as strong as the surface faces it. A surface facing
 // the sun gets all of it; one turned away gets the ambient light only.
 Rgb lightAt(const SceneLight& light, Vec3 point, Vec3 normal);
+
+// How strong the sun's glint is at `point`, seen from `eye`, on a shiny
+// surface whose outward direction there is `normal` (of length 1): from 0
+// to 1, strongest where the surface mirrors the sun straight into the eye,
+// and sharper the higher `shininess` is. Nothing where the surface is
+// turned away from the sun. Computed on the vertices too (ADR-12).
+float shineAt(const SceneLight& light, Vec3 point, Vec3 normal, Vec3 eye, float shininess);

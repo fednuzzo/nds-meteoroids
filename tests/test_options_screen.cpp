@@ -127,6 +127,7 @@ TEST_CASE("Interfaccia lists the options of the debug scene, ON or OFF")
         "Stelle lontane: OFF",
         "Sole: ON",
         "Pianeti: ON",
+        "Navetta: ON",
     });
 }
 

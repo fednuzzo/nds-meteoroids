@@ -18,7 +18,7 @@ bool everythingShown(const DebugScene& scene)
 {
     const DebugToggles& toggles = scene.toggles();
     return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
-        && toggles.distantStars && toggles.sun && toggles.planets;
+        && toggles.distantStars && toggles.sun && toggles.planets && toggles.ship;
 }
 
 // What the options hand over when one of them is switched off.
@@ -55,13 +55,14 @@ TEST_CASE("the scene shows what the options handed over say, one thing at a time
         &DebugToggles::distantStars,
         &DebugToggles::sun,
         &DebugToggles::planets,
+        &DebugToggles::ship,
     };
 
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 7; ++i) {
         DebugScene scene;
 
         scene.setToggles(withOff(options[i]));
-        for (int j = 0; j < 6; ++j) {
+        for (int j = 0; j < 7; ++j) {
             REQUIRE(scene.toggles().*options[j] == (i != j));
         }
 
@@ -230,4 +231,16 @@ TEST_CASE("on entering, the Earth is ahead of the player")
         }
     }
     REQUIRE(earthAhead);
+}
+
+TEST_CASE("on entering, the ship stands ahead of the player, inside the sphere, its tip towards them")
+{
+    const DebugScene scene;
+    const ShipPose& pose = scene.shipPose();
+    const Vec3 toShip = normalized(pose.position - scene.camera().position());
+    REQUIRE(dot(toShip, scene.camera().forward()) > 0.9f);
+    REQUIRE(length(pose.position - scene.bounds().centre) < scene.bounds().radius);
+    REQUIRE(dot(pose.forward, toShip) < 0.0f); // pointing back at the player
+    REQUIRE_THAT(length(pose.forward), WithinAbs(1.0, 1e-5));
+    REQUIRE_THAT(dot(pose.forward, pose.up), WithinAbs(0.0, 1e-5));
 }
