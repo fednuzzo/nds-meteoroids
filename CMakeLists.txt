@@ -39,6 +39,7 @@ add_library(meteoroids_logic STATIC
     src/game/debug_scene.cpp
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
+    src/game/lasers.cpp
     src/game/menu.cpp
     src/game/noise.cpp
     src/game/now_playing.cpp
@@ -123,6 +124,7 @@ add_executable(meteoroids_tests
     tests/test_debug_toggles.cpp
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
+    tests/test_lasers.cpp
     tests/test_menu.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp

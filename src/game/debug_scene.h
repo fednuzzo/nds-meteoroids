@@ -5,6 +5,7 @@
 #include "debug_toggles.h"
 #include "distant_stars.h"
 #include "free_camera.h"
+#include "lasers.h"
 #include "menu.h"
 #include "pause_menu.h"
 #include "planet.h"
@@ -27,6 +28,7 @@ struct DebugSceneInput {
     bool toggleSlowMotion = false;   // T: slow motion on or off
     bool stepFrame = false;          // N: one frame on, while paused
     bool reset = false;              // R: camera and time as they started
+    bool fire = false;               // left click: a pair of lasers
     MenuInput menu;                  // Esc, arrows and Enter: the menus
 };
 
@@ -109,6 +111,8 @@ public:
     Vec3 shipVelocity() const;
     // Where the ship's guns are aiming: the point the reticle marks.
     Vec3 aimPoint() const;
+    // The lasers flying: they follow the scene's time, like the planets.
+    const Lasers& lasers() const;
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
@@ -144,6 +148,7 @@ private:
     ShipModel ship_ = makeShipModel();
     ShipBank bank_;       // follows real time, like the camera
     ShipMotion motion_;   // so does the ship's speed
+    Lasers lasers_;       // these follow the scene's time
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

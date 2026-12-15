@@ -13,6 +13,7 @@ const std::vector<std::string> keyLines = {
     "A / D        sinistra / destra",
     "E / Q        su / giù",
     "Mouse        guardarsi intorno",
+    "Clic         spara (tasto sinistro)",
     "Tab          cattura o libera il mouse",
     "Spazio       pausa / ripresa del tempo",
     "T            rallentatore",

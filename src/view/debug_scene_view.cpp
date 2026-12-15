@@ -196,6 +196,10 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawPlanetParticles(debugScene.planets(), poses, debugScene.planetParticles(),
             debugScene.light(), camera);
     }
+    // For now a laser is a red segment; NDS-METEOR-46 will make it glow.
+    for (const Laser& laser : debugScene.lasers().inFlight()) {
+        DrawLine3D(toRaylib(laser.tail()), toRaylib(laser.head), RED);
+    }
     if (toggles.ship) {
         drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(), view.eye);
     }

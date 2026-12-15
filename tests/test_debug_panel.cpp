@@ -84,6 +84,7 @@ TEST_CASE("after the numbers, the panel lists every key of the scene")
     REQUIRE(anyLineStartsWith(lines, "Mouse "));
     REQUIRE(anyLineStartsWith(lines, "Tab"));
     REQUIRE(anyLineStartsWith(lines, "Esc"));
+    REQUIRE(anyLineStartsWith(lines, "Clic"));
     // The pause menu has taken Backspace's place.
     REQUIRE_FALSE(anyLineStartsWith(lines, "Backspace"));
 }

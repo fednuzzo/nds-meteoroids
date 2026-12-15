@@ -265,3 +265,58 @@ TEST_CASE("without the pause menu, the scene never asks for the title")
     REQUIRE(scene.update(pressEnter(), 1.0f) == DebugSceneRequest::None);
     REQUIRE(scene.update(DebugSceneInput{}, 1.0f) == DebugSceneRequest::None);
 }
+
+TEST_CASE("a left click fires a pair of lasers, which follow the scene's time")
+{
+    DebugScene scene;
+    DebugSceneInput click;
+    click.fire = true;
+    scene.update(click, 1.0f / 60.0f);
+    REQUIRE(scene.lasers().inFlight().size() == 2);
+
+    // Paused, they stand still.
+    DebugSceneInput space;
+    space.togglePause = true;
+    scene.update(space, 0.0f);
+    const Vec3 before = scene.lasers().inFlight()[0].head;
+    scene.update(DebugSceneInput{}, 0.5f);
+    REQUIRE(scene.lasers().inFlight()[0].head == before);
+
+    // R takes them away.
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.lasers().inFlight().empty());
+}
+
+TEST_CASE("with the mouse free, a click does not fire")
+{
+    DebugScene scene;
+    DebugSceneInput tab;
+    tab.toggleMouse = true;
+    scene.update(tab, 0.0f);
+
+    DebugSceneInput click;
+    click.fire = true;
+    scene.update(click, 1.0f / 60.0f);
+    REQUIRE(scene.lasers().inFlight().empty());
+}
+
+TEST_CASE("the ship fires again only once its lasers have left the sphere")
+{
+    DebugScene scene;
+    DebugSceneInput click;
+    click.fire = true;
+    scene.update(click, 1.0f / 60.0f);
+    const Vec3 first = scene.lasers().inFlight()[0].head;
+    scene.update(click, 1.0f / 60.0f); // too soon: the same pair flies on
+    REQUIRE(scene.lasers().inFlight().size() == 2);
+    REQUIRE(scene.lasers().inFlight()[0].head.z < first.z);
+
+    for (int frame = 0; frame < 60 && !scene.lasers().inFlight().empty(); ++frame) {
+        scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    }
+    REQUIRE(scene.lasers().inFlight().empty());
+    scene.update(click, 1.0f / 60.0f);
+    REQUIRE(scene.lasers().inFlight().size() == 2);
+}

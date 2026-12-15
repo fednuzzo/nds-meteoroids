@@ -65,6 +65,7 @@ DebugSceneInput readDebugSceneInput()
     input.toggleSlowMotion = IsKeyPressed(KEY_T);
     input.stepFrame = IsKeyPressed(KEY_N);
     input.reset = IsKeyPressed(KEY_R);
+    input.fire = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     input.menu = readMenuInput();
     return input;
 }
