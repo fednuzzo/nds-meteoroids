@@ -41,13 +41,28 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
         cameraInput.lookRight = 0.0f;
         cameraInput.lookUp = 0.0f;
     }
+    // Turning is immediate; moving is eased by the ship's motion.
+    CameraInput turnOnly = cameraInput;
+    turnOnly.forward = 0.0f;
+    turnOnly.right = 0.0f;
+    turnOnly.up = 0.0f;
     const float yawBefore = camera_.yaw();
-    camera_.update(cameraInput, seconds);
-    bank_.update(camera_.yaw() - yawBefore, cameraInput.forward, seconds);
+    camera_.update(turnOnly, seconds);
+    motion_.update(camera_.moveDirection(cameraInput), seconds);
 
     // The player cannot leave the sphere: a step past its edge is brought
-    // back onto it, so pushing against the edge slides along it.
-    camera_.setPosition(keepInside(bounds_, camera_.position()));
+    // back onto it, and the ship stops pushing outwards, so it slides along
+    // the edge.
+    const Vec3 moved = camera_.position() + motion_.velocity() * seconds;
+    const Vec3 kept = keepInside(bounds_, moved);
+    if (!(kept == moved)) {
+        motion_.stopGoingAlong(normalized(moved - bounds_.centre));
+    }
+    camera_.setPosition(kept);
+
+    // It leans as it turns, and as it really moves forward or back.
+    const float goingForward = dot(motion_.velocity(), camera_.forward()) / ShipMotion::topSpeed;
+    bank_.update(camera_.yaw() - yawBefore, goingForward, seconds);
 
     // The scene's own time: the twinkle of the stars and the planets follow
     // it, and so will the elements under test.
@@ -69,6 +84,7 @@ void DebugScene::reset()
     camera_ = FreeCamera{};
     clock_ = SceneClock{};
     bank_.reset();
+    motion_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -113,6 +129,11 @@ ShipPose DebugScene::shipPose() const
 Vec3 DebugScene::aimPoint() const
 {
     return ::aimPoint(ship_, shipPose());
+}
+
+Vec3 DebugScene::shipVelocity() const
+{
+    return motion_.velocity();
 }
 
 ViewPoint DebugScene::viewPoint() const

@@ -12,6 +12,7 @@
 #include "planet_system.h"
 #include "scene_clock.h"
 #include "ship_bank.h"
+#include "ship_motion.h"
 #include "ship_model.h"
 #include "ship_view_point.h"
 #include "sun_light.h"
@@ -104,6 +105,8 @@ public:
     const ShipModel& ship() const;
     ShipPose shipPose() const;
     ViewPoint viewPoint() const;
+    // How fast and which way the ship is moving, in units per second.
+    Vec3 shipVelocity() const;
     // Where the ship's guns are aiming: the point the reticle marks.
     Vec3 aimPoint() const;
 
@@ -139,7 +142,8 @@ private:
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
         planetPlans(), planetSystemSeed);
     ShipModel ship_ = makeShipModel();
-    ShipBank bank_; // follows real time, like the camera
+    ShipBank bank_;       // follows real time, like the camera
+    ShipMotion motion_;   // so does the ship's speed
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

@@ -25,6 +25,10 @@ public:
     // Moves and turns the camera for `seconds` of time.
     void update(const CameraInput& input, float seconds);
 
+    // Where W/S, A/D and E/Q push, as the camera looks now: of length up to
+    // 1, never more, even with two keys pressed together.
+    Vec3 moveDirection(const CameraInput& input) const;
+
     Vec3 position() const;
     // Puts the camera somewhere else, keeping where it looks.
     void setPosition(Vec3 position);
