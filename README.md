@@ -63,7 +63,9 @@ it. Four kinds come from the same recipe: an Earth, a rocky planet full of
 craters, a gas giant in bands and an icy planet with cracks. Three to five
 of them, always the Earth among them, make a small system: each turns very
 slowly on itself and goes very slowly round the centre on an orbit of its own,
-and orbits never meet. They follow the scene's clock too. A panel shows the camera's
+and orbits never meet. Clouds, banks of soft puffs, veil the Earth and the
+gas giant and turn with them; one or two planets have a thin ring of dust,
+never wide enough to reach another planet. They follow the scene's clock too. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
