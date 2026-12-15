@@ -1,23 +1,36 @@
 #include "title_screen.h"
 
-#include <cmath>
+namespace {
+
+// The menu's entries, in the order they are shown.
+constexpr std::size_t debugIndex = 0;
+constexpr std::size_t quitIndex = 1;
+
+} // namespace
 
 TitleScreen::TitleScreen(unsigned int seed)
-    : starfield_(starCount, seed)
+    : menu_({debugEntry, quitEntry})
+    , starfield_(starCount, seed)
 {
 }
 
-void TitleScreen::update(float seconds)
+TitleChoice TitleScreen::update(float seconds, const MenuInput& input)
 {
-    elapsedSeconds_ += seconds;
     starfield_.update(seconds);
+
+    const std::optional<std::size_t> chosen = menu_.update(input);
+    if (chosen == debugIndex) {
+        return TitleChoice::OpenDebug;
+    }
+    if (chosen == quitIndex) {
+        return TitleChoice::Quit;
+    }
+    return TitleChoice::None;
 }
 
-bool TitleScreen::isPromptVisible() const
+const Menu& TitleScreen::menu() const
 {
-    const float blinkPeriod = promptShownSeconds + promptHiddenSeconds;
-    const float timeInPeriod = std::fmod(elapsedSeconds_, blinkPeriod);
-    return timeInPeriod < promptShownSeconds;
+    return menu_;
 }
 
 const Starfield& TitleScreen::starfield() const

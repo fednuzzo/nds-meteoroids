@@ -47,11 +47,23 @@ DebugSceneInput readDebugSceneInput()
     return input;
 }
 
+// Reads the keys that move through a menu.
+MenuInput readMenuInput()
+{
+    MenuInput input;
+    input.up = IsKeyPressed(KEY_UP);
+    input.down = IsKeyPressed(KEY_DOWN);
+    input.confirm = IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
+    input.back = IsKeyPressed(KEY_ESCAPE);
+    return input;
+}
+
 } // namespace
 
 // Opens the game window and shows the current screen until the player
-// presses Esc or closes the window. Each frame: read the input, update the
-// game logic, draw. The logic lives in src/game, the drawing in src/view.
+// chooses "Esci" on the title screen or closes the window. Each frame: read
+// the input, update the game logic, draw. The logic lives in src/game, the
+// drawing in src/view.
 int main()
 {
     constexpr int windowWidth = 1280;
@@ -59,27 +71,33 @@ int main()
 
     InitWindow(windowWidth, windowHeight, "Meteoroids");
     SetTargetFPS(60);
+    // Esc must not close the game: the game is left with "Esci".
+    SetExitKey(KEY_NULL);
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
     DebugScene debugScene;
 
-    // WindowShouldClose() turns true on Esc or when the window is closed.
-    while (!WindowShouldClose()) {
+    bool quitChosen = false;
+
+    // WindowShouldClose() turns true when the window is closed.
+    while (!quitChosen && !WindowShouldClose()) {
         ScreenInput screenInput;
-        screenInput.confirmPressed =
-            IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER);
         screenInput.backPressed = IsKeyPressed(KEY_BACKSPACE);
-        screen = nextScreen(screen, screenInput);
 
         switch (screen) {
-        case Screen::Title:
-            titleScreen.update(GetFrameTime());
+        case Screen::Title: {
+            const TitleChoice choice =
+                titleScreen.update(GetFrameTime(), readMenuInput());
+            screenInput.debugChosen = choice == TitleChoice::OpenDebug;
+            quitChosen = choice == TitleChoice::Quit;
             break;
+        }
         case Screen::Debug:
             debugScene.update(readDebugSceneInput(), GetFrameTime());
             break;
         }
+        screen = nextScreen(screen, screenInput);
 
         // The mouse cursor is hidden and held inside the window only while
         // it turns the camera of the debug scene.

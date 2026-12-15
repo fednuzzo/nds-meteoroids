@@ -20,7 +20,6 @@ const std::vector<std::string> keyLines = {
     "1 / 2 / 3 / 4    mostra o nasconde sfera / centro / pannello / stelle",
     "R            rimette la scena com'era all'inizio",
     "Backspace    torna al titolo",
-    "Esc          esce dal gioco",
 };
 
 // A number with one decimal. A value that rounds to zero reads "0.0", never

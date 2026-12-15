@@ -1,31 +1,37 @@
 #pragma once
 
+#include "menu.h"
 #include "starfield.h"
 
-// The state of the title screen: how long it has been shown, and the stars
-// flying behind the title. Plain C++: no raylib here, so it can be tested
-// without a window. How it looks is drawn in src/view/title_screen_view.
+// What the player chose on the title screen in one frame.
+enum class TitleChoice {
+    None,      // nothing chosen yet
+    OpenDebug, // "Debug": open the debug scene
+    Quit,      // "Esci": close the game
+};
 
+// The state of the title screen: the stars flying behind the title and the
+// menu under it. Plain C++: no raylib here, so it can be tested without a
+// window. How it looks is drawn in src/view/title_screen_view.
 class TitleScreen {
 public:
     static constexpr const char* titleText = "METEOROIDS";
-    static constexpr const char* promptText = "Premi Invio per iniziare";
-
-    // The prompt blinks slowly: shown, then hidden, then shown again.
-    static constexpr float promptShownSeconds = 0.8f;
-    static constexpr float promptHiddenSeconds = 0.4f;
+    static constexpr const char* debugEntry = "Debug";
+    static constexpr const char* quitEntry = "Esci";
 
     static constexpr int starCount = 300;
 
     explicit TitleScreen(unsigned int seed);
 
-    // Advances the screen by `seconds`: the stars move, the prompt blinks.
-    void update(float seconds);
+    // Advances the screen by `seconds` (the stars move) and passes this
+    // frame's keys to the menu. Returns what the player chose, if anything.
+    // Esc does nothing here: the game is left with "Esci".
+    TitleChoice update(float seconds, const MenuInput& input);
 
-    bool isPromptVisible() const;
+    const Menu& menu() const;
     const Starfield& starfield() const;
 
 private:
-    float elapsedSeconds_ = 0.0f;
+    Menu menu_;
     Starfield starfield_;
 };

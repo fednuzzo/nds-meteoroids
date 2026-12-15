@@ -4,10 +4,10 @@
 
 namespace {
 
-ScreenInput enter()
+ScreenInput debugChosen()
 {
     ScreenInput input;
-    input.confirmPressed = true;
+    input.debugChosen = true;
     return input;
 }
 
@@ -27,12 +27,12 @@ TEST_CASE("the game starts on the title screen")
     REQUIRE(firstScreen == Screen::Title);
 }
 
-TEST_CASE("pressing Enter on the title screen opens the debug scene")
+TEST_CASE("choosing Debug on the title screen opens the debug scene")
 {
-    REQUIRE(nextScreen(Screen::Title, enter()) == Screen::Debug);
+    REQUIRE(nextScreen(Screen::Title, debugChosen()) == Screen::Debug);
 }
 
-TEST_CASE("the title screen stays until Enter is pressed")
+TEST_CASE("the title screen stays until Debug is chosen")
 {
     REQUIRE(nextScreen(Screen::Title, nothingPressed) == Screen::Title);
     REQUIRE(nextScreen(Screen::Title, backspace()) == Screen::Title);
@@ -46,5 +46,5 @@ TEST_CASE("pressing Backspace in the debug scene goes back to the title")
 TEST_CASE("the debug scene stays until Backspace is pressed")
 {
     REQUIRE(nextScreen(Screen::Debug, nothingPressed) == Screen::Debug);
-    REQUIRE(nextScreen(Screen::Debug, enter()) == Screen::Debug);
+    REQUIRE(nextScreen(Screen::Debug, debugChosen()) == Screen::Debug);
 }

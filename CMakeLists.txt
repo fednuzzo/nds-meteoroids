@@ -28,6 +28,7 @@ add_library(meteoroids_logic STATIC
     src/game/debug_scene.cpp
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
+    src/game/menu.cpp
     src/game/scene_clock.cpp
     src/game/screen_flow.cpp
     src/game/starfield.cpp
@@ -39,6 +40,7 @@ target_include_directories(meteoroids_logic PUBLIC src)
 add_executable(meteoroids
     src/main.cpp
     src/view/debug_scene_view.cpp
+    src/view/menu_view.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
@@ -70,6 +72,7 @@ add_executable(meteoroids_tests
     tests/test_debug_toggles.cpp
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
+    tests/test_menu.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_starfield.cpp
