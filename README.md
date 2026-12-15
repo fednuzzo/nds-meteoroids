@@ -72,7 +72,9 @@ from just above and behind the ship's top, with its tip and guns in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
-keys are let go. A panel shows the camera's
+keys are let go. A left click fires a pair of lasers from its guns towards the
+reticle; they follow the scene's time, and the ship fires again once both have
+left the boundary sphere. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
@@ -86,11 +88,12 @@ stands still.
 | A / D | move left / right |
 | E / Q | move up / down |
 | Mouse | look around |
+| Left click | fire a pair of lasers, one from each gun; again once both have left the sphere |
 | Tab | capture or release the mouse |
 | Space | pause or resume the scene's time |
 | T | slow motion on or off |
 | N | one frame on, while paused |
-| R | put the camera and the time back as they started (not the options) |
+| R | put the camera and the time back as they started, and take the lasers away (not the options) |
 | Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter); in the options, back one level |
 
 ## Building
