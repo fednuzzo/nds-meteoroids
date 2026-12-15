@@ -21,8 +21,8 @@ This is a demonstration project, built on purpose. It is not a customer case.
 
 ## Status
 
-Early stage: the game opens a black window that closes with Esc. There is
-nothing to play yet.
+Early stage: the game opens on a title screen, with stars flying behind the
+name. Enter starts a match, which is still empty; Esc closes the game.
 
 ## Building
 

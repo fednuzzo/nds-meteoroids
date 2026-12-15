@@ -21,8 +21,20 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
-add_executable(meteoroids src/main.cpp)
-target_link_libraries(meteoroids PRIVATE raylib)
+# Game logic: plain C++ with no raylib, shared by the game and the tests.
+add_library(meteoroids_logic STATIC
+    src/game/screen_flow.cpp
+    src/game/starfield.cpp
+    src/game/title_screen.cpp
+)
+target_include_directories(meteoroids_logic PUBLIC src)
+
+# The game: the logic, plus the drawing and input done with raylib.
+add_executable(meteoroids
+    src/main.cpp
+    src/view/title_screen_view.cpp
+)
+target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
 
 if(APPLE)
     target_link_libraries(meteoroids PRIVATE
@@ -44,8 +56,12 @@ FetchContent_MakeAvailable(Catch2)
 
 enable_testing()
 
-add_executable(meteoroids_tests tests/test_example.cpp)
-target_link_libraries(meteoroids_tests PRIVATE Catch2::Catch2WithMain)
+add_executable(meteoroids_tests
+    tests/test_screen_flow.cpp
+    tests/test_starfield.cpp
+    tests/test_title_screen.cpp
+)
+target_link_libraries(meteoroids_tests PRIVATE meteoroids_logic Catch2::Catch2WithMain)
 
 # Registers every TEST_CASE with CTest, so `ctest` runs them all.
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
