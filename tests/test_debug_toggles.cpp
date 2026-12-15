@@ -3,6 +3,8 @@
 
 #include "game/debug_scene.h"
 
+#include <cmath>
+
 using Catch::Matchers::WithinAbs;
 
 namespace {
@@ -248,14 +250,38 @@ TEST_CASE("the ship flies with the player and stays inside the sphere")
 
     const ShipPose pose = scene.shipPose();
     REQUIRE(pose.position == scene.camera().position());
-    REQUIRE_THAT(dot(pose.forward, scene.camera().forward()), WithinAbs(1.0, 1e-5));
+    // Pointing where the player looks, give or take its lean (NDS-METEOR-41).
+    REQUIRE(dot(pose.forward, scene.camera().forward()) > std::cos(ShipBank::largestPitch) - 1e-4f);
     REQUIRE(length(pose.position - scene.bounds().centre) <= scene.bounds().radius);
 
     // The eye follows the ship.
     const ViewPoint view = scene.viewPoint();
-    REQUIRE_THAT(length(view.eye - viewPointOf(pose).eye), WithinAbs(0.0, 1e-5));
+    REQUIRE_THAT(length(view.eye - viewPointOf(shipPoseOf(scene.camera())).eye), WithinAbs(0.0, 1e-5));
 
     // R takes them back to the start.
     press(scene, &DebugSceneInput::reset);
     REQUIRE_THAT(length(scene.shipPose().position), WithinAbs(0.0, 1e-6));
+}
+
+TEST_CASE("the ship leans as it turns and flies forward, the eye stays upright, R levels it")
+{
+    DebugScene scene;
+    DebugSceneInput turnAndFly;
+    turnAndFly.camera.lookRight = 8.0f; // pixels each frame: turning right
+    turnAndFly.camera.forward = 1.0f;
+    for (int frame = 0; frame < 30; ++frame) {
+        scene.update(turnAndFly, 1.0f / 60.0f);
+    }
+
+    const ShipPose ship = scene.shipPose();
+    const ViewPoint view = scene.viewPoint();
+    const ShipPose level = shipPoseOf(scene.camera());
+    REQUIRE(dot(ship.right(), level.up) < -0.05f);     // right wing down
+    REQUIRE(dot(ship.forward, level.up) < -0.02f);     // tip down
+    REQUIRE_THAT(dot(view.up, level.right()), WithinAbs(0.0, 1e-5)); // eye upright
+    REQUIRE_THAT(dot(view.forward, level.forward), WithinAbs(1.0, 1e-5));
+
+    press(scene, &DebugSceneInput::reset);
+    const ShipPose afterReset = scene.shipPose();
+    REQUIRE_THAT(dot(afterReset.up, shipPoseOf(scene.camera()).up), WithinAbs(1.0, 1e-5));
 }

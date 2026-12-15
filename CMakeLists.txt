@@ -52,6 +52,7 @@ add_library(meteoroids_logic STATIC
     src/game/scene_clock.cpp
     src/game/screen_flow.cpp
     src/game/settings.cpp
+    src/game/ship_bank.cpp
     src/game/ship_model.cpp
     src/game/ship_view_point.cpp
     src/game/sphere_mesh.cpp
@@ -133,6 +134,7 @@ add_executable(meteoroids_tests
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_settings.cpp
+    tests/test_ship_bank.cpp
     tests/test_ship_model.cpp
     tests/test_ship_view_point.cpp
     tests/test_sphere_mesh.cpp
