@@ -64,8 +64,14 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     const float goingForward = dot(motion_.velocity(), camera_.forward()) / ShipMotion::topSpeed;
     bank_.update(camera_.yaw() - yawBefore, goingForward, seconds);
 
-    // The scene's own time: the twinkle of the stars and the planets follow
-    // it, and so will the elements under test.
+    // A left click fires, but only with the mouse captured: a free mouse
+    // clicks to leave the window.
+    if (input.fire && mouseCaptured_) {
+        lasers_.fire(ship_, shipPose(), aimPoint());
+    }
+
+    // The scene's own time: the twinkle of the stars, the planets and the
+    // lasers follow it.
     if (input.togglePause) {
         clock_.togglePause();
     }
@@ -75,7 +81,8 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     if (input.stepFrame) {
         clock_.requestStep();
     }
-    clock_.advance(seconds);
+    const float sceneSeconds = clock_.advance(seconds);
+    lasers_.update(sceneSeconds, bounds_);
     return DebugSceneRequest::None;
 }
 
@@ -85,6 +92,7 @@ void DebugScene::reset()
     clock_ = SceneClock{};
     bank_.reset();
     motion_.reset();
+    lasers_.clear();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -129,6 +137,11 @@ ShipPose DebugScene::shipPose() const
 Vec3 DebugScene::aimPoint() const
 {
     return ::aimPoint(ship_, shipPose());
+}
+
+const Lasers& DebugScene::lasers() const
+{
+    return lasers_;
 }
 
 Vec3 DebugScene::shipVelocity() const
