@@ -21,17 +21,34 @@ This is a demonstration project, built on purpose. It is not a customer case.
 
 ## Status
 
-Early stage: the repository is being set up. Nothing runs yet.
+Early stage: the game opens a black window that closes with Esc. There is
+nothing to play yet.
 
 ## Building
 
-Requirements (macOS): Xcode command line tools, CMake and raylib.
+Requirements (macOS on Apple Silicon): Xcode command line tools and CMake 3.25
+or newer.
 
 ```sh
-brew install cmake raylib
+brew install cmake
 ```
 
-Build and test instructions will be added together with the first code.
+raylib does not need to be installed: the build downloads raylib 6.2 and
+compiles it together with the game. The first build therefore needs an internet
+connection and takes a minute longer.
+
+From the repository folder:
+
+```sh
+cmake -S . -B build
+cmake --build build
+./build/meteoroids
+```
+
+The first command prepares the build in the `build` folder, the second
+compiles, the third starts the game.
+
+Test instructions will be added together with the first tests.
 
 ## Contributing
 
