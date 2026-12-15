@@ -3,6 +3,9 @@
 Guide for any coding agent working in this repository. One set of instructions,
 whichever agent reads it. `CLAUDE.md` only imports this file: rules go here.
 
+The same rules live in Quasar as the project constitution (`CST-1`), in
+Italian. The two must say the same thing: whoever changes one updates the other.
+
 ## What this is
 
 Meteoroids is a small first-person asteroid shooter in C++ for macOS. It is a
@@ -10,6 +13,38 @@ public demonstration of an agent and a person working together, tracked in
 Quasar as project `NDS-METEOR`. Keep it small and readable: someone who does
 not program should be able to follow what each change does from its issue
 title.
+
+## Game rules
+
+- **The baseline is the classic genre.** Unless an issue says otherwise, the
+  game follows, in concept, the rules of the classic arcade *Asteroids*. It is
+  a reference for the mechanics, not a copy: never reuse the original's name,
+  art, sounds or levels.
+- The baseline, as it applies here: the ship rotates, thrusts and keeps its
+  inertia, slowing down very gently on its own; shots fly straight, vanish
+  after a short time, and only a few are in flight at once; a large rock hit
+  splits into two medium ones, a medium one into two small ones, a small one
+  disappears; large 20 points, medium 50, small 100; 3 lives at the start and
+  one more every 10,000 points; touching a rock costs a life and the ship
+  comes back at the centre once the space around it is clear; a cleared field
+  brings a new, larger wave; whatever leaves one side comes back from the
+  opposite side; now and then an enemy saucer passes and shoots; hyperspace is
+  an emergency jump to a random place, with a risk.
+- **A rule changes only through an issue that says so.** Once that issue is
+  closed, the new rule is written in the constitution's list of deviations in
+  force, with the issue key. Whatever is not in that list follows the baseline.
+- Deviations in force (starting decisions of the project):
+  - First-person view from the cockpit: the play space is three-dimensional and
+    rocks come from every direction.
+  - Graphics made by code: see "Look" below.
+
+## Look
+
+- Everything on screen is built by code with simple maths: polygons, lines and
+  basic solids (polyhedra, irregular spheres and the like).
+- There is no art department: no 3D models, textures or images go into the
+  repository unless an issue decides so.
+- Sound is not decided yet.
 
 ## Stack
 
@@ -28,17 +63,24 @@ title.
 
 ## How work is done
 
+- **Every piece of work starts from an issue** of `NDS-METEOR`, unless a person
+  explicitly decides otherwise.
 - **One issue, one branch.** The branch name comes from Quasar's proposal for
   the issue. Never work directly on `main`.
 - Name the issue key (for example `NDS-METEOR-3`) in every commit subject.
-- Read the issue and its plan in Quasar before editing. Move the issue to
+- Before editing, read the constitution, the issue, its plan and its context
+  map in Quasar.
+- Record and verify a fresh `pre_analysis` for the issue, then move it to
   `IN_PROGRESS` before the first edit, as Quasar's own instructions say.
+- If the issue has a plan, carry it out one step at a time with `plan_step`.
+  Never improvise around a step that does not hold: report it as blocked.
 - Run the tests before asking for review. Report what you ran and what it printed.
 - Only a person can confirm a game feels right to play. Do not claim it does:
   say what you checked and what is left for a human to try.
+- An issue is closed as `DONE` only with a resolution.
 - Never rewrite the history of `main`. Never push to `main` without a person's say.
 
 ## What never goes in this repository
 
-No credentials, tokens or keys. No customer data. No internal notes of Nuzzo
-Dev Studio beyond what a public demonstration needs.
+This repository is public. No credentials, tokens or keys. No customer data.
+No internal notes of Nuzzo Dev Studio beyond what a public demonstration needs.
