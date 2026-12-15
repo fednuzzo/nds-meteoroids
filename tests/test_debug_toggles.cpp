@@ -233,14 +233,29 @@ TEST_CASE("on entering, the Earth is ahead of the player")
     REQUIRE(earthAhead);
 }
 
-TEST_CASE("on entering, the ship stands ahead of the player, inside the sphere, its tip towards them")
+TEST_CASE("the ship flies with the player and stays inside the sphere")
 {
-    const DebugScene scene;
-    const ShipPose& pose = scene.shipPose();
-    const Vec3 toShip = normalized(pose.position - scene.camera().position());
-    REQUIRE(dot(toShip, scene.camera().forward()) > 0.9f);
-    REQUIRE(length(pose.position - scene.bounds().centre) < scene.bounds().radius);
-    REQUIRE(dot(pose.forward, toShip) < 0.0f); // pointing back at the player
-    REQUIRE_THAT(length(pose.forward), WithinAbs(1.0, 1e-5));
-    REQUIRE_THAT(dot(pose.forward, pose.up), WithinAbs(0.0, 1e-5));
+    DebugScene scene;
+    DebugSceneInput turnAndFly;
+    turnAndFly.camera.lookRight = 400.0f;
+    turnAndFly.camera.lookUp = 120.0f;
+    scene.update(turnAndFly, 0.0f);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int frame = 0; frame < 60 * 10; ++frame) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+
+    const ShipPose pose = scene.shipPose();
+    REQUIRE(pose.position == scene.camera().position());
+    REQUIRE_THAT(dot(pose.forward, scene.camera().forward()), WithinAbs(1.0, 1e-5));
+    REQUIRE(length(pose.position - scene.bounds().centre) <= scene.bounds().radius);
+
+    // The eye follows the ship.
+    const ViewPoint view = scene.viewPoint();
+    REQUIRE_THAT(length(view.eye - viewPointOf(pose).eye), WithinAbs(0.0, 1e-5));
+
+    // R takes them back to the start.
+    press(scene, &DebugSceneInput::reset);
+    REQUIRE_THAT(length(scene.shipPose().position), WithinAbs(0.0, 1e-6));
 }
