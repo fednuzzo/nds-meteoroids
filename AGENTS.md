@@ -60,13 +60,30 @@ title.
   automated tests without opening a window. Drawing and input stay thin.
 - Code, identifiers and comments are in English. Issue texts are in Italian.
 - Prefer a few small files over one large one. No clever tricks: readable first.
+- **New elements go through the debug scene first.** Every new element of the
+  game (ship, rocks, shots…) is first placed and tried in the debug scene. It
+  enters the main flow of the game only through an issue that says so. The
+  debug scene arrives with `NDS-METEOR-5`.
+
+## Branches and versions
+
+- `main` holds the released versions, each with its tag (`v0.1`, `v0.2`…).
+  Nothing reaches `main` without a person's say.
+- `develop` is the development branch, configured as such in Quasar.
+- Each version has its own branch, `develop-<version>` (for example
+  `develop-0.2`), cut from `develop`.
+- Issue branches are cut from their version's branch, with the name Quasar
+  proposes, and go back into it when the issue is finished.
+- One exception from the past: `develop-0.1` was cut from `main`, because
+  `develop` did not exist yet.
 
 ## How work is done
 
 - **Every piece of work starts from an issue** of `NDS-METEOR`, unless a person
   explicitly decides otherwise.
 - **One issue, one branch.** The branch name comes from Quasar's proposal for
-  the issue. Never work directly on `main`.
+  the issue, and it is cut as "Branches and versions" says. Never work
+  directly on `main`.
 - Name the issue key (for example `NDS-METEOR-3`) in every commit subject.
 - Before editing, read the constitution, the issue, its plan and its context
   map in Quasar.
