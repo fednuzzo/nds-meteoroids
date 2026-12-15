@@ -14,26 +14,30 @@ MenuInput key(bool MenuInput::*which)
     return input;
 }
 
+const MenuInput up = key(&MenuInput::up);
 const MenuInput down = key(&MenuInput::down);
 const MenuInput enter = key(&MenuInput::confirm);
 const MenuInput esc = key(&MenuInput::back);
+
+// The window sizes that fit on a 2560x1440 screen.
+const std::vector<Resolution> choices = resolutionsThatFit(2560, 1440);
 
 } // namespace
 
 TEST_CASE("the options start closed, and closed they do nothing")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
+    Settings settings;
+    OptionsScreen options(settings);
     REQUIRE_FALSE(options.isOpen());
-    REQUIRE(options.update(enter, toggles) == OptionsScreenEvent::None);
-    REQUIRE(options.update(esc, toggles) == OptionsScreenEvent::None);
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::None);
+    REQUIRE(options.update(esc, settings) == OptionsScreenEvent::None);
 }
 
 TEST_CASE("the options open on OPZIONI, with Grafica and Interfaccia")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
-    options.open(toggles);
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
 
     REQUIRE(options.isOpen());
     REQUIRE(options.level() == OptionsLevel::Main);
@@ -42,31 +46,77 @@ TEST_CASE("the options open on OPZIONI, with Grafica and Interfaccia")
     REQUIRE(options.menu().selectedIndex() == 0);
 }
 
-TEST_CASE("Grafica opens a level that only says its options are coming")
+TEST_CASE("Grafica shows full screen and the window's size")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
-    options.open(toggles);
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
 
-    REQUIRE(options.update(enter, toggles) == OptionsScreenEvent::None);
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::None);
     REQUIRE(options.level() == OptionsLevel::Graphics);
     REQUIRE(std::string(options.heading()) == "GRAFICA");
-    REQUIRE(options.menu().entries() == std::vector<std::string>{"In arrivo"});
+    REQUIRE(options.menu().entries() == std::vector<std::string>{
+        "Schermo intero: ON", "Risoluzione: 1280x720"});
+}
 
-    // Enter on "In arrivo" does nothing.
-    REQUIRE(options.update(enter, toggles) == OptionsScreenEvent::None);
+TEST_CASE("Enter on Schermo intero switches it and says so")
+{
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(enter, settings); // Grafica
+
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::Changed);
+    REQUIRE_FALSE(settings.graphics.fullscreen);
+    REQUIRE(options.menu().entries()[0] == "Schermo intero: OFF");
+
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::Changed);
+    REQUIRE(settings.graphics.fullscreen);
+    REQUIRE(settings.interfaceOptions == DebugToggles{}); // untouched
+}
+
+TEST_CASE("Enter on Risoluzione goes through the sizes that fit on the screen")
+{
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(enter, settings); // Grafica
+    options.update(down, settings);  // Risoluzione
+
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::Changed);
+    REQUIRE(settings.graphics.windowWidth == 1600);
+    REQUIRE(settings.graphics.windowHeight == 900);
+    REQUIRE(options.menu().entries()[1] == "Risoluzione: 1600x900");
+
+    options.update(enter, settings); // 1920x1080
+    options.update(enter, settings); // back to 1280x720: 2560x1440 does not fit
+    REQUIRE(settings.graphics.windowWidth == 1280);
+    REQUIRE(settings.graphics.windowHeight == 720);
+    REQUIRE(settings.graphics.fullscreen); // untouched
+}
+
+TEST_CASE("a window dragged while the options are open shows its new size")
+{
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(enter, settings); // Grafica
+
+    settings.graphics.windowWidth = 1413;
+    settings.graphics.windowHeight = 802;
+    options.showSettings(settings);
+    REQUIRE(options.menu().entries()[1] == "Risoluzione: 1413x802");
     REQUIRE(options.level() == OptionsLevel::Graphics);
-    REQUIRE(toggles == DebugToggles{});
 }
 
 TEST_CASE("Interfaccia lists the four options of the debug scene, ON or OFF")
 {
-    DebugToggles toggles;
-    toggles.distantStars = false;
-    OptionsScreen options(toggles);
-    options.open(toggles);
-    options.update(down, toggles);
-    options.update(enter, toggles);
+    Settings settings;
+    settings.interfaceOptions.distantStars = false;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(down, settings);
+    options.update(enter, settings);
 
     REQUIRE(options.level() == OptionsLevel::Interface);
     REQUIRE(std::string(options.heading()) == "INTERFACCIA");
@@ -80,59 +130,60 @@ TEST_CASE("Interfaccia lists the four options of the debug scene, ON or OFF")
 
 TEST_CASE("Enter on an interface option switches it and says so")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
-    options.open(toggles);
-    options.update(down, toggles);
-    options.update(enter, toggles); // Interfaccia
-    options.update(down, toggles);  // Riferimento al centro
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(down, settings);
+    options.update(enter, settings); // Interfaccia
+    options.update(down, settings);  // Riferimento al centro
 
-    REQUIRE(options.update(enter, toggles) == OptionsScreenEvent::Changed);
-    REQUIRE_FALSE(toggles.centreMarker);
-    REQUIRE(toggles.boundsSphere);
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::Changed);
+    REQUIRE_FALSE(settings.interfaceOptions.centreMarker);
+    REQUIRE(settings.interfaceOptions.boundsSphere);
+    REQUIRE(settings.graphics == GraphicsSettings{}); // untouched
     REQUIRE(options.menu().entries()[1] == "Riferimento al centro: OFF");
 }
 
 TEST_CASE("Esc goes back one level at a time, then closes the options")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
-    options.open(toggles);
-    options.update(down, toggles);
-    options.update(enter, toggles); // Interfaccia
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(down, settings);
+    options.update(enter, settings); // Interfaccia
 
-    REQUIRE(options.update(esc, toggles) == OptionsScreenEvent::None);
+    REQUIRE(options.update(esc, settings) == OptionsScreenEvent::None);
     REQUIRE(options.level() == OptionsLevel::Main);
     REQUIRE(options.isOpen());
     // The first level still has Interfaccia selected.
     REQUIRE(options.menu().selectedIndex() == 1);
 
-    options.update(key(&MenuInput::up), toggles);
-    options.update(enter, toggles); // Grafica
-    REQUIRE(options.update(esc, toggles) == OptionsScreenEvent::None);
+    options.update(up, settings);
+    options.update(enter, settings); // Grafica
+    REQUIRE(options.update(esc, settings) == OptionsScreenEvent::None);
     REQUIRE(options.level() == OptionsLevel::Main);
 
-    REQUIRE(options.update(esc, toggles) == OptionsScreenEvent::Closed);
+    REQUIRE(options.update(esc, settings) == OptionsScreenEvent::Closed);
     REQUIRE_FALSE(options.isOpen());
 }
 
 TEST_CASE("the options open again on their first level and first entry")
 {
-    DebugToggles toggles;
-    OptionsScreen options(toggles);
-    options.open(toggles);
-    options.update(down, toggles);
-    options.update(enter, toggles); // Interfaccia
-    options.update(esc, toggles);
-    options.update(esc, toggles); // closed
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(down, settings);
+    options.update(enter, settings); // Interfaccia
+    options.update(esc, settings);
+    options.update(esc, settings); // closed
 
-    toggles.infoPanel = false; // changed elsewhere meanwhile
-    options.open(toggles);
+    settings.interfaceOptions.infoPanel = false; // changed elsewhere meanwhile
+    options.open(settings, choices);
     REQUIRE(options.level() == OptionsLevel::Main);
     REQUIRE(options.menu().selectedIndex() == 0);
 
-    options.update(down, toggles);
-    options.update(enter, toggles);
+    options.update(down, settings);
+    options.update(enter, settings);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
     REQUIRE(options.menu().selectedIndex() == 0);
 }

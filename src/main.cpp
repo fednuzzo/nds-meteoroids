@@ -3,6 +3,7 @@
 #include "game/debug_scene.h"
 #include "game/now_playing.h"
 #include "game/options_screen.h"
+#include "game/resolutions.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
 #include "game/title_screen.h"
@@ -62,6 +63,42 @@ DebugSceneInput readDebugSceneInput()
     return input;
 }
 
+// The size of the screen the window is on, in logical pixels.
+Resolution screenSize()
+{
+    const int monitor = GetCurrentMonitor();
+    return {GetMonitorWidth(monitor), GetMonitorHeight(monitor)};
+}
+
+bool isFullscreen()
+{
+    return IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
+}
+
+// Puts a window of the given size in the middle of the screen.
+void resizeWindow(int width, int height)
+{
+    SetWindowSize(width, height);
+    const Resolution screen = screenSize();
+    if (screen.width > width && screen.height > height) {
+        SetWindowPosition((screen.width - width) / 2, (screen.height - height) / 2);
+    }
+}
+
+// Makes the window match the graphics settings: full screen without
+// changing the screen's video mode, or a window of the size chosen.
+void applyGraphics(const GraphicsSettings& graphics)
+{
+    if (graphics.fullscreen != isFullscreen()) {
+        ToggleBorderlessWindowed();
+    }
+    if (!graphics.fullscreen
+        && (GetScreenWidth() != graphics.windowWidth
+            || GetScreenHeight() != graphics.windowHeight)) {
+        resizeWindow(graphics.windowWidth, graphics.windowHeight);
+    }
+}
+
 } // namespace
 
 // Opens the game window and shows the current screen until the player
@@ -70,27 +107,36 @@ DebugSceneInput readDebugSceneInput()
 // drawing in src/view.
 int main()
 {
-    constexpr int windowWidth = 1280;
-    constexpr int windowHeight = 720;
+    // The user's settings live in a file next to the executable: read now,
+    // written again whenever an option changes (ADR-8).
+    const std::filesystem::path settingsPath =
+        std::filesystem::path(GetApplicationDirectory()) / settingsFileName;
+    Settings settings = loadSettings(settingsPath);
 
     // The window can be resized by dragging its edge, down to the smallest
     // size the interface allows; everything is drawn in proportion to its
     // height (ADR-9). On Retina screens sizes are in macOS's logical pixels.
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI);
-    InitWindow(windowWidth, windowHeight, "Meteoroids");
+    InitWindow(settings.graphics.windowWidth, settings.graphics.windowHeight, "Meteoroids");
     SetWindowMinSize(UiScale::minWindowWidth, UiScale::minWindowHeight);
     SetTargetFPS(60);
     // Esc must not close the game: the game is left with "Esci".
     SetExitKey(KEY_NULL);
 
+    // A saved window that does not fit on this screen goes back to 1280x720.
+    const Resolution screenAtStart = screenSize();
+    if (!fitsOnScreen({settings.graphics.windowWidth, settings.graphics.windowHeight},
+            screenAtStart.width, screenAtStart.height)) {
+        settings.graphics.windowWidth = GraphicsSettings{}.windowWidth;
+        settings.graphics.windowHeight = GraphicsSettings{}.windowHeight;
+        resizeWindow(settings.graphics.windowWidth, settings.graphics.windowHeight);
+    }
+    // By default the game starts in full screen.
+    applyGraphics(settings.graphics);
+
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
-    // The user's settings live in a file next to the executable: read now,
-    // written again whenever an option changes.
-    const std::filesystem::path settingsPath =
-        std::filesystem::path(GetApplicationDirectory()) / settingsFileName;
-    DebugToggles settings = loadSettings(settingsPath);
-    DebugScene debugScene(settings);
+    DebugScene debugScene(settings.interfaceOptions);
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
 
@@ -130,6 +176,16 @@ int main()
         }
         nowPlaying.update(GetFrameTime());
 
+        // A window dragged to another size keeps that size next time.
+        if (IsWindowResized() && !isFullscreen()
+            && (GetScreenWidth() != settings.graphics.windowWidth
+                || GetScreenHeight() != settings.graphics.windowHeight)) {
+            settings.graphics.windowWidth = GetScreenWidth();
+            settings.graphics.windowHeight = GetScreenHeight();
+            saveSettings(settingsPath, settings);
+            options.showSettings(settings);
+        }
+
         ScreenInput screenInput;
 
         if (options.isOpen()) {
@@ -137,7 +193,8 @@ int main()
             // flying; the debug scene is paused under them anyway.
             if (options.update(readMenuInput(), settings) == OptionsScreenEvent::Changed) {
                 saveSettings(settingsPath, settings);
-                debugScene.setToggles(settings);
+                debugScene.setToggles(settings.interfaceOptions);
+                applyGraphics(settings.graphics);
             }
             if (screen == Screen::Title) {
                 titleScreen.update(GetFrameTime(), MenuInput{});
@@ -150,7 +207,8 @@ int main()
                 screenInput.debugChosen = choice == TitleChoice::OpenDebug;
                 quitChosen = choice == TitleChoice::Quit;
                 if (choice == TitleChoice::OpenOptions) {
-                    options.open(settings);
+                    const Resolution screenNow = screenSize();
+                    options.open(settings, resolutionsThatFit(screenNow.width, screenNow.height));
                 }
                 break;
             }
@@ -160,7 +218,8 @@ int main()
                 screenInput.backToTitleChosen =
                     request == DebugSceneRequest::BackToTitle;
                 if (request == DebugSceneRequest::OpenOptions) {
-                    options.open(settings);
+                    const Resolution screenNow = screenSize();
+                    options.open(settings, resolutionsThatFit(screenNow.width, screenNow.height));
                 }
                 break;
             }
