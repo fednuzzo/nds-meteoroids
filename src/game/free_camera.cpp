@@ -33,6 +33,11 @@ Vec3 FreeCamera::position() const
     return position_;
 }
 
+void FreeCamera::setPosition(Vec3 position)
+{
+    position_ = position;
+}
+
 float FreeCamera::yaw() const
 {
     return yaw_;

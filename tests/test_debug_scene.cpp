@@ -1,8 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "game/debug_scene.h"
 
 #include <string>
+
+using Catch::Matchers::WithinAbs;
 
 namespace {
 
@@ -62,4 +65,27 @@ TEST_CASE("with the mouse released, the camera does not turn but still moves")
     REQUIRE(scene.camera().yaw() == 0.0f);
     REQUIRE(scene.camera().pitch() == 0.0f);
     REQUIRE(scene.camera().position().z < 0.0f);
+}
+
+TEST_CASE("the player cannot fly out of the boundary sphere")
+{
+    DebugScene scene;
+    const float limit = scene.bounds().radius - BoundsSphere::edgeMargin;
+
+    // Fly forward, then diagonally up and right, for much longer than it
+    // takes to reach the edge, one frame at a time.
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    DebugSceneInput diagonal;
+    diagonal.camera.forward = 1.0f;
+    diagonal.camera.right = 1.0f;
+    diagonal.camera.up = 1.0f;
+
+    for (int frame = 0; frame < 60 * 20; ++frame) {
+        scene.update(frame < 60 * 10 ? forward : diagonal, 1.0f / 60.0f);
+        REQUIRE(length(scene.camera().position()) <= limit + 1e-3f);
+    }
+
+    // After all that pushing, the player is on the edge, not stuck inside.
+    REQUIRE_THAT(length(scene.camera().position()), WithinAbs(limit, 1e-2));
 }

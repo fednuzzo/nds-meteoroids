@@ -26,6 +26,8 @@ public:
     void update(const CameraInput& input, float seconds);
 
     Vec3 position() const;
+    // Puts the camera somewhere else, keeping where it looks.
+    void setPosition(Vec3 position);
     float yaw() const;
     float pitch() const;
 
