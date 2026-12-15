@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "pause_menu.h"
 #include "planet.h"
+#include "planet_system.h"
 #include "scene_clock.h"
 #include "sun_light.h"
 
@@ -50,7 +51,8 @@ public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
     // The sky, from near to far: the boundary sphere (radius 50), the
-    // planets (between 120 and 300), the sun, and the stars beyond them all.
+    // planets (their centres between 120 and 330, see
+    // src/game/planet_system), the sun, and the stars beyond them all.
     // The sun is the only light of the scene (ADR-12).
     static constexpr float sunDistance = 450.0f;
     static constexpr float sunRadius = 14.0f;
@@ -58,6 +60,8 @@ public:
     static constexpr float distantStarRadius = 800.0f;
     static constexpr int distantStarCount = 700;
     static constexpr unsigned int distantStarSeed = 2026;
+    // The small system of planets round the centre, always the same one.
+    static constexpr unsigned int planetSystemSeed = 2027;
 
     // A scene with everything shown.
     DebugScene() = default;
@@ -81,7 +85,11 @@ public:
     // The light of the scene: where the sun is, its colour and strength.
     const SceneLight& light() const;
     // The planets in the sky, between the boundary sphere and the sun.
-    const std::vector<Planet>& planets() const;
+    const std::vector<SystemPlanet>& planets() const;
+    // Where each planet is at this moment of the scene's time, and how far
+    // it has turned on itself: they stop when the time stops, and R takes
+    // them back to the start.
+    std::vector<PlanetPose> planetPoses() const;
     const PauseMenu& pauseMenu() const;
 
     // The options say what the scene shows; they belong to the game, which
@@ -96,8 +104,10 @@ public:
 private:
     // The scene's light, with the sun at its place round `centre`.
     static SceneLight sceneLight(Vec3 centre);
-    // The planets of the sky round `centre`.
-    static std::vector<Planet> scenePlanets(Vec3 centre);
+    // Where the player looks on entering, as a direction from the centre:
+    // the Earth starts there, ahead and a little to the left and below,
+    // clear of the info panel in the top-left corner.
+    static Vec3 firstGaze();
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
@@ -107,7 +117,8 @@ private:
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
     SceneLight light_ = sceneLight(bounds_.centre);
-    std::vector<Planet> planets_ = scenePlanets(bounds_.centre);
+    std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, planetSystemSeed,
+        firstGaze());
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

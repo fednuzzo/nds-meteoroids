@@ -138,14 +138,25 @@ Planet makeEarthLikePlanet(Vec3 centre, float radius, unsigned int seed, int spl
     return makePlanet(recipeFor(PlanetKind::Earth), centre, radius, seed, splits);
 }
 
-std::vector<Rgb> litColours(const PlanetSurface& surface, Vec3 centre, const SceneLight& light)
+std::vector<Rgb> litColours(const PlanetSurface& surface, const PlanetPose& pose,
+    const SceneLight& light)
 {
+    // The sun as the planet sees it: moved and turned back into its frame.
+    SceneLight seen = light;
+    seen.sunPosition = rotated(light.sunPosition - pose.centre, pose.spinAxis, -pose.spinAngle);
+
     std::vector<Rgb> lit;
     lit.reserve(surface.points.size());
     for (std::size_t i = 0; i < surface.points.size(); ++i) {
-        const Rgb seen = surface.colours[i]
-            * lightAt(light, centre + surface.points[i], surface.normals[i]);
-        lit.push_back({clamp01(seen.red), clamp01(seen.green), clamp01(seen.blue)});
+        const Rgb colour = surface.colours[i] * lightAt(seen, surface.points[i], surface.normals[i]);
+        lit.push_back({clamp01(colour.red), clamp01(colour.green), clamp01(colour.blue)});
     }
     return lit;
+}
+
+std::vector<Rgb> litColours(const PlanetSurface& surface, Vec3 centre, const SceneLight& light)
+{
+    PlanetPose pose;
+    pose.centre = centre;
+    return litColours(surface, pose, light);
 }

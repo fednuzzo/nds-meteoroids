@@ -160,7 +160,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     if (toggles.sun) {
         drawSun(debugScene.light(), DebugScene::sunRadius, camera);
     }
-    drawPlanets(debugScene.planets());
+    if (toggles.planets) {
+        drawPlanets(debugScene.planets(), debugScene.planetPoses(), debugScene.light());
+    }
     if (toggles.centreMarker) {
         drawCentreMarker();
     }

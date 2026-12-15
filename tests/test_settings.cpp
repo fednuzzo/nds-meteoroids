@@ -13,6 +13,7 @@ Settings someChanged()
     settings.interfaceOptions.centreMarker = false;
     settings.interfaceOptions.distantStars = false;
     settings.interfaceOptions.sun = false;
+    settings.interfaceOptions.planets = false;
     settings.graphics.fullscreen = false;
     settings.graphics.windowWidth = 1600;
     settings.graphics.windowHeight = 900;
@@ -73,6 +74,7 @@ TEST_CASE("the settings file names every setting")
     REQUIRE(json.find("\"pannello_informazioni\": true") != std::string::npos);
     REQUIRE(json.find("\"stelle_lontane\": false") != std::string::npos);
     REQUIRE(json.find("\"sole\": false") != std::string::npos);
+    REQUIRE(json.find("\"pianeti\": false") != std::string::npos);
     REQUIRE(json.find("\"schermo_intero\": false") != std::string::npos);
     REQUIRE(json.find("\"finestra_larghezza\": 1600") != std::string::npos);
     REQUIRE(json.find("\"finestra_altezza\": 900") != std::string::npos);
@@ -86,6 +88,7 @@ TEST_CASE("a setting missing from the file is ON")
     REQUIRE(options.infoPanel);
     REQUIRE_FALSE(options.distantStars);
     REQUIRE(options.sun);
+    REQUIRE(options.planets);
 }
 
 TEST_CASE("a file written before the graphics settings starts in full screen")

@@ -18,7 +18,7 @@ bool everythingShown(const DebugScene& scene)
 {
     const DebugToggles& toggles = scene.toggles();
     return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
-        && toggles.distantStars && toggles.sun;
+        && toggles.distantStars && toggles.sun && toggles.planets;
 }
 
 // What the options hand over when one of them is switched off.
@@ -54,13 +54,14 @@ TEST_CASE("the scene shows what the options handed over say, one thing at a time
         &DebugToggles::infoPanel,
         &DebugToggles::distantStars,
         &DebugToggles::sun,
+        &DebugToggles::planets,
     };
 
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
         DebugScene scene;
 
         scene.setToggles(withOff(options[i]));
-        for (int j = 0; j < 5; ++j) {
+        for (int j = 0; j < 6; ++j) {
             REQUIRE(scene.toggles().*options[j] == (i != j));
         }
 
@@ -156,7 +157,9 @@ TEST_CASE("the sun stands beyond where the planets will be, and before the stars
     const float sunDistance = length(scene.light().sunPosition - scene.bounds().centre);
 
     REQUIRE_THAT(sunDistance, WithinAbs(DebugScene::sunDistance, 1e-2));
-    REQUIRE(sunDistance > 300.0f); // the farthest planets
+    // Even the farthest and largest planet stays clear of the sun.
+    REQUIRE(sunDistance - DebugScene::sunRadius
+        > planet_system::outermostOrbit + planet_system::largestRadius);
     REQUIRE(sunDistance + DebugScene::sunRadius < DebugScene::distantStarRadius);
 }
 
@@ -180,14 +183,51 @@ TEST_CASE("hiding the sun keeps its light")
     REQUIRE(scene.light().intensity == before.intensity);
 }
 
-TEST_CASE("the scene's planets, one of each kind, lie between the boundary sphere and the sun")
+TEST_CASE("the scene's planets go round between the boundary sphere and the sun")
 {
     const DebugScene scene;
-    REQUIRE(scene.planets().size() == 4);
-    for (const Planet& planet : scene.planets()) {
-        const float distance = length(planet.centre - scene.bounds().centre);
-        REQUIRE(distance >= 120.0f);
-        REQUIRE(distance <= 300.0f);
-        REQUIRE(distance - planet.radius > scene.bounds().radius);
+    REQUIRE(scene.planets().size() >= planet_system::fewestPlanets);
+    REQUIRE(scene.planets().size() <= planet_system::mostPlanets);
+    for (const PlanetPose& pose : scene.planetPoses()) {
+        const float distance = length(pose.centre - scene.bounds().centre);
+        REQUIRE(distance >= planet_system::innermostOrbit - 1e-2f);
+        REQUIRE(distance - planet_system::largestRadius > scene.bounds().radius);
     }
+}
+
+TEST_CASE("the planets follow the scene's time: they stop with it, and R takes them back")
+{
+    DebugScene scene;
+    const std::vector<PlanetPose> start = scene.planetPoses();
+
+    DebugSceneInput nothing;
+    for (int frame = 0; frame < 60 * 5; ++frame) {
+        scene.update(nothing, 1.0f / 60.0f);
+    }
+    const std::vector<PlanetPose> later = scene.planetPoses();
+    REQUIRE(length(later[0].centre - start[0].centre) > 0.0f);
+    REQUIRE(later[0].spinAngle > start[0].spinAngle);
+
+    press(scene, &DebugSceneInput::togglePause);
+    for (int frame = 0; frame < 60; ++frame) {
+        scene.update(nothing, 1.0f / 60.0f);
+    }
+    REQUIRE(scene.planetPoses()[0] == later[0]);
+
+    press(scene, &DebugSceneInput::reset);
+    REQUIRE(scene.planetPoses()[0] == start[0]);
+}
+
+TEST_CASE("on entering, the Earth is ahead of the player")
+{
+    const DebugScene scene;
+    const std::vector<PlanetPose> poses = scene.planetPoses();
+    bool earthAhead = false;
+    for (std::size_t i = 0; i < poses.size(); ++i) {
+        if (scene.planets()[i].plan.kind == PlanetKind::Earth) {
+            const Vec3 direction = normalized(poses[i].centre - scene.camera().position());
+            earthAhead = earthAhead || dot(direction, scene.camera().forward()) > 0.85f;
+        }
+    }
+    REQUIRE(earthAhead);
 }

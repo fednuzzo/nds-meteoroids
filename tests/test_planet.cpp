@@ -119,6 +119,32 @@ TEST_CASE("the side facing the sun is lit, the far side is dark")
     REQUIRE(sunSide > 3.0f * farSide);
 }
 
+TEST_CASE("after half a turn on itself, the planet shows the sun its other side")
+{
+    SceneLight light;
+    light.sunPosition = centre + Vec3{450.0f, 0.0f, 0.0f};
+
+    PlanetPose turned;
+    turned.centre = centre;
+    turned.spinAxis = {0.0f, 1.0f, 0.0f};
+    turned.spinAngle = 3.14159265f;
+
+    const Planet& planet = earth();
+    const std::vector<Rgb> lit = litColours(planet.sea, turned, light);
+    float ownSunSide = 0.0f; // the side that faced the sun before turning
+    float ownFarSide = 0.0f;
+    for (std::size_t i = 0; i < planet.sea.points.size(); ++i) {
+        const float x = planet.sea.points[i].x / radius;
+        if (x > 0.9f) {
+            ownSunSide = std::max(ownSunSide, brightness(lit[i]));
+        }
+        if (x < -0.9f) {
+            ownFarSide = std::max(ownFarSide, brightness(lit[i]));
+        }
+    }
+    REQUIRE(ownFarSide > 3.0f * ownSunSide);
+}
+
 TEST_CASE("lit colours never go beyond full")
 {
     SceneLight light;
