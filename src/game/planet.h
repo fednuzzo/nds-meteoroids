@@ -1,5 +1,6 @@
 #pragma once
 
+#include "planet_recipe.h"
 #include "sphere_mesh.h"
 #include "sun_light.h"
 #include "vec3.h"
@@ -15,6 +16,7 @@
 // Plain C++: no raylib here, so it can be tested without a window.
 
 // One of the two spheres, in the planet's own frame: its centre is at 0.
+// A kind of planet may have only one of them: the other is then empty.
 struct PlanetSurface {
     std::vector<Vec3> points;
     std::vector<Vec3> normals; // outward, of length 1
@@ -23,23 +25,25 @@ struct PlanetSurface {
 };
 
 struct Planet {
+    PlanetKind kind = PlanetKind::Earth;
     Vec3 centre;
     float radius = 1.0f; // of the smooth sphere, the sea
     PlanetSurface land;  // the uneven sphere
     PlanetSurface sea;   // the smooth sphere
 };
 
-// How uneven the land is: at most this share of the radius above or below
-// the sea.
-constexpr float earthRelief = 0.06f;
-
 // Land and sea never come closer than this share of the radius, so that
 // from afar the screen never wavers between the two along the coasts.
 constexpr float coastGap = 0.004f;
 
+// A planet made from `recipe` (src/game/planet_recipe). The same seed always
+// gives the same planet. `splits` sets how fine its triangles are (see
+// makeSphereMesh).
+Planet makePlanet(const PlanetRecipe& recipe, Vec3 centre, float radius, unsigned int seed,
+    int splits = 5);
+
 // A planet like the Earth: blue seas, sandy coasts, green lowlands, brown
-// hills, white peaks and polar caps. The same seed always gives the same
-// planet. `splits` sets how fine its triangles are (see makeSphereMesh).
+// hills, white peaks and polar caps.
 Planet makeEarthLikePlanet(Vec3 centre, float radius, unsigned int seed, int splits = 5);
 
 // The colours of `surface` as the sun lights them, for a planet whose

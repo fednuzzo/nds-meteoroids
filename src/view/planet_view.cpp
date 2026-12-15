@@ -38,6 +38,9 @@ unsigned char channel(float value)
 Mesh toMesh(const PlanetSurface& surface, const std::vector<Rgb>& colours)
 {
     Mesh mesh{};
+    if (surface.points.empty()) {
+        return mesh; // this kind of planet has no such sphere
+    }
     mesh.vertexCount = static_cast<int>(surface.points.size());
     mesh.triangleCount = static_cast<int>(surface.triangles.size());
 
@@ -87,8 +90,12 @@ void loadPlanets(const std::vector<Planet>& planets, const SceneLight& light)
 void unloadPlanets()
 {
     for (PlanetMeshes& meshes : loaded) {
-        UnloadMesh(meshes.land);
-        UnloadMesh(meshes.sea);
+        if (meshes.land.vertexCount > 0) {
+            UnloadMesh(meshes.land);
+        }
+        if (meshes.sea.vertexCount > 0) {
+            UnloadMesh(meshes.sea);
+        }
     }
     loaded.clear();
     UnloadMaterial(plain);
@@ -99,7 +106,11 @@ void drawPlanets(const std::vector<Planet>& planets)
 {
     for (std::size_t i = 0; i < planets.size() && i < loaded.size(); ++i) {
         const Matrix place = movedTo(planets[i].centre);
-        DrawMesh(loaded[i].sea, plain, place);
-        DrawMesh(loaded[i].land, plain, place);
+        if (loaded[i].sea.vertexCount > 0) {
+            DrawMesh(loaded[i].sea, plain, place);
+        }
+        if (loaded[i].land.vertexCount > 0) {
+            DrawMesh(loaded[i].land, plain, place);
+        }
     }
 }
