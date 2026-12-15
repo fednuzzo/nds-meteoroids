@@ -72,8 +72,8 @@ from just above and behind the ship's top, with its tip and guns in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
-keys are let go. A left click fires a pair of lasers from its guns towards the
-reticle; they follow the scene's time, and the ship fires again once both have
+keys are let go. A left click fires a pair of red, glowing lasers from its guns towards the
+reticle, with a short flash at each muzzle; they follow the scene's time, and the ship fires again once both have
 left the boundary sphere. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
