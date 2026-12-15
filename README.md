@@ -68,7 +68,9 @@ gas giant and turn with them; one or two planets have a thin ring of dust,
 never wide enough to reach another planet. They follow the scene's clock too.
 The player flies a ship, made by code: a white metal arrowhead with two small
 guns, glinting where it mirrors the sun. The view is a very close third person,
-from just above and behind the ship's top, with its tip and guns in sight. A panel shows the camera's
+from just above and behind the ship's top, with its tip and guns in sight. The
+ship banks as it turns and dips or raises its tip as it goes forward or back,
+then settles level; the view stays upright. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
