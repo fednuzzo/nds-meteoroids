@@ -7,9 +7,10 @@
 
 #include <vector>
 
-// Clouds and dust round the planets of the system: small soft lights, few
-// enough not to slow the game. Clouds float just above the Earth and the
-// gas giant; a ring of dust lies on the equator of one or two planets.
+// Clouds and dust round the planets of the system, few enough not to slow
+// the game. Clouds float just above the Earth and the gas giant, in banks
+// of soft puffs that veil the ground; a ring of dust, small soft lights,
+// lies on the equator of one or two planets.
 // Plain C++: no raylib here, so it can be tested without a window.
 //
 // A ring never reaches another planet. Like the orbits, it is kept apart by
@@ -26,6 +27,7 @@ struct Particle {
     ParticleKind kind = ParticleKind::Cloud;
     Vec3 position;      // in the planet's own frame: centre at 0, north is +Y
     float size = 1.0f;  // across, in the scene's units
+    float turn = 0.0f;  // how a puff is turned on the screen, in degrees
     Rgb colour{1.0f, 1.0f, 1.0f};
 };
 
@@ -38,23 +40,29 @@ struct PlanetParticles {
 
 namespace planet_particles {
 
-constexpr int earthClouds = 160;
-constexpr int gasClouds = 80;
-constexpr int ringDust = 250;
+// A cloud is a bank of puffs gathered round one place.
+constexpr int earthCloudBanks = 35;
+constexpr int gasCloudBanks = 20;
+constexpr int puffsPerBank = 6;
+constexpr int ringDust = 200;
 constexpr int mostRings = 2;
 // The most particles a system can have: two Earths and a gas giant with
 // clouds, and two rings. Under a thousand.
-constexpr int mostParticles = 2 * earthClouds + gasClouds + mostRings * ringDust;
+constexpr int mostParticles =
+    (2 * earthCloudBanks + gasCloudBanks) * puffsPerBank + mostRings * ringDust;
 
 // A ring's edges, as many times the planet's radius.
 constexpr float ringInnerEdge = 1.4f;
 constexpr float smallestRingOuterEdge = 1.7f;
 constexpr float largestRingOuterEdge = 2.3f;
 // How high clouds float, as a share of the radius above the highest
-// ground (the sea, for a gas giant), and how big they are.
-constexpr float cloudHeight = 0.02f;
-constexpr float smallestCloud = 0.08f;
-constexpr float largestCloud = 0.14f;
+// ground (the sea, for a gas giant); how big a puff is across, and how far
+// the puffs of a bank spread, as shares of the radius. Puffs are kept small
+// enough that two planets' clouds never meet (see planet_system's margin).
+constexpr float cloudHeight = 0.01f;
+constexpr float smallestPuff = 0.12f;
+constexpr float largestPuff = 0.21f;
+constexpr float bankSpread = 0.16f;
 // Room kept between a ring and any other planet or ring.
 constexpr float ringMargin = 4.0f;
 // No ring comes nearer than this to the centre of the scene, where the

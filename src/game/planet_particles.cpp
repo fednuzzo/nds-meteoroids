@@ -53,14 +53,14 @@ float highestGround(PlanetKind kind)
     return recipe.relief * (1.0f + 0.35f * recipe.craterDepth) + coastGap;
 }
 
-// How many clouds a planet of `kind` has, and of what colour.
-int cloudCountOf(PlanetKind kind)
+// How many banks of clouds a planet of `kind` has.
+int cloudBanksOf(PlanetKind kind)
 {
     switch (kind) {
     case PlanetKind::Earth:
-        return earthClouds;
+        return earthCloudBanks;
     case PlanetKind::Gas:
-        return gasClouds;
+        return gasCloudBanks;
     case PlanetKind::Rocky:
     case PlanetKind::Ice:
         return 0;
@@ -68,10 +68,26 @@ int cloudCountOf(PlanetKind kind)
     return 0;
 }
 
+// A bank of puffs round `centre` (a direction), all at `height`.
+void addBank(std::mt19937& random, const PlanetPlan& plan, Vec3 centre, float height, Rgb colour,
+    std::vector<Particle>& particles)
+{
+    for (int i = 0; i < puffsPerBank; ++i) {
+        const Vec3 nudge = anyDirection(random) * (bankSpread * uniform(random, 0.0f, 1.0f));
+        Particle puff;
+        puff.kind = ParticleKind::Cloud;
+        puff.position = normalized(centre + nudge) * height;
+        puff.size = plan.radius * uniform(random, smallestPuff, largestPuff);
+        puff.turn = uniform(random, 0.0f, 360.0f);
+        puff.colour = colour;
+        particles.push_back(puff);
+    }
+}
+
 void addClouds(std::mt19937& random, const PlanetPlan& plan, std::vector<Particle>& particles)
 {
-    const int count = cloudCountOf(plan.kind);
-    if (count == 0) {
+    const int banks = cloudBanksOf(plan.kind);
+    if (banks == 0) {
         return;
     }
     const Noise patches(plan.surfaceSeed + 7u);
@@ -79,17 +95,12 @@ void addClouds(std::mt19937& random, const PlanetPlan& plan, std::vector<Particl
     const Rgb colour = plan.kind == PlanetKind::Gas ? gasCloud : earthCloud;
 
     int made = 0;
-    for (int tries = 0; made < count && tries < 100 * count; ++tries) {
+    for (int tries = 0; made < banks && tries < 100 * banks; ++tries) {
         const Vec3 direction = anyDirection(random);
         if (patches.fractal(direction * cloudNoiseFrequency, cloudNoiseOctaves) < cloudThreshold) {
             continue; // clear sky here
         }
-        Particle cloud;
-        cloud.kind = ParticleKind::Cloud;
-        cloud.position = direction * height;
-        cloud.size = plan.radius * uniform(random, smallestCloud, largestCloud);
-        cloud.colour = colour;
-        particles.push_back(cloud);
+        addBank(random, plan, direction, height, colour, particles);
         ++made;
     }
 }

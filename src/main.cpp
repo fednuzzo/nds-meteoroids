@@ -9,6 +9,7 @@
 #include "game/studio_badge.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
+#include "view/cloud_puff.h"
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
@@ -139,6 +140,7 @@ int main()
     applyGraphics(settings.graphics);
     // The stars' halo is made by code, once the window is open.
     loadStarGlow();
+    loadCloudPuff();
     // The studio's logo sits next to the executable (ADR-11); without it the
     // title screen shows the studio's name alone.
     loadStudioLogo(std::filesystem::path(GetApplicationDirectory()) / studio.logoFile);
@@ -278,6 +280,7 @@ int main()
     unloadPlanets();
     unloadStudioLogo();
     unloadStarGlow();
+    unloadCloudPuff();
     CloseWindow();
     return 0;
 }

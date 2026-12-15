@@ -1,5 +1,6 @@
 #include "planet_view.h"
 
+#include "cloud_puff.h"
 #include "star_glow.h"
 
 #include "raylib.h"
@@ -11,8 +12,9 @@
 
 namespace {
 
-// How bright clouds and dust are at their heart, when fully lit.
-constexpr float cloudStrength = 0.55f;
+// How much a puff of cloud covers what is behind it, and how bright the
+// dust is at its heart, when fully lit.
+constexpr float cloudCover = 0.55f;
 constexpr float dustStrength = 0.45f;
 
 // Where raylib keeps a mesh's colours among its buffers on the graphics
@@ -172,18 +174,38 @@ void drawPlanetParticles(const std::vector<SystemPlanet>& planets,
     const SceneLight& light, const Camera3D& camera)
 {
     auto clamp01 = [](float value) { return std::clamp(value, 0.0f, 1.0f); };
+    const std::size_t count = std::min({planets.size(), poses.size(), particles.size()});
 
-    beginStarGlows();
-    for (std::size_t i = 0; i < planets.size() && i < poses.size() && i < particles.size(); ++i) {
-        for (const Particle& particle : particles[i].particles) {
-            const Rgb lit = particle.colour
-                * particleLight(particle, poses[i], planets[i].plan.radius, light);
-            const StarTint tint{clamp01(lit.red), clamp01(lit.green), clamp01(lit.blue)};
-            const Vec3 place = particleInScene(particle, poses[i]);
-            const float strength =
-                particle.kind == ParticleKind::Cloud ? cloudStrength : dustStrength;
-            drawStarGlow3D(camera, {place.x, place.y, place.z}, particle.size, tint, strength);
+    // Each particle as the sun lights it, handed to `draw` with its place.
+    auto forEach = [&](ParticleKind kind, auto draw) {
+        for (std::size_t i = 0; i < count; ++i) {
+            for (const Particle& particle : particles[i].particles) {
+                if (particle.kind != kind) {
+                    continue;
+                }
+                const Rgb lit = particle.colour
+                    * particleLight(particle, poses[i], planets[i].plan.radius, light);
+                const Vec3 place = particleInScene(particle, poses[i]);
+                draw(particle, Rgb{clamp01(lit.red), clamp01(lit.green), clamp01(lit.blue)},
+                    Vector3{place.x, place.y, place.z});
+            }
         }
-    }
+    };
+
+    // The dust: small lights that add to what is behind them.
+    beginStarGlows();
+    forEach(ParticleKind::Dust, [&](const Particle& grain, Rgb lit, Vector3 place) {
+        drawStarGlow3D(camera, place, grain.size, StarTint{lit.red, lit.green, lit.blue},
+            dustStrength);
+    });
     endStarGlows();
+
+    // The clouds: puffs that veil the ground, white by day, dark by night.
+    beginCloudPuffs();
+    forEach(ParticleKind::Cloud, [&](const Particle& puff, Rgb lit, Vector3 place) {
+        auto level = [](float value) { return static_cast<unsigned char>(255.0f * value + 0.5f); };
+        const Color colour{level(lit.red), level(lit.green), level(lit.blue), level(cloudCover)};
+        drawCloudPuff3D(camera, place, puff.size, puff.turn, colour);
+    });
+    endCloudPuffs();
 }
