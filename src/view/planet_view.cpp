@@ -3,28 +3,45 @@
 #include "raylib.h"
 
 #include <cstring>
+#include <optional>
 
 namespace {
+
+// Where raylib keeps a mesh's colours among its buffers on the graphics
+// card (RL_DEFAULT_SHADER_ATTRIB_LOCATION_COLOR in rlgl.h).
+constexpr int colourBuffer = 3;
 
 struct PlanetMeshes {
     Mesh land{};
     Mesh sea{};
+    std::optional<PlanetPose> litFor; // the pose its colours were lit for
 };
 
 std::vector<PlanetMeshes> loaded;
 Material plain{};
 
-// The matrix that moves a mesh so that its centre is at `centre`.
-Matrix movedTo(Vec3 centre)
+// The matrix that turns a mesh as `pose` says, then moves its centre to
+// the pose's centre. Its columns are where the three axes end up.
+Matrix placedAs(const PlanetPose& pose)
 {
+    const Vec3 x = rotated(Vec3{1.0f, 0.0f, 0.0f}, pose.spinAxis, pose.spinAngle);
+    const Vec3 y = rotated(Vec3{0.0f, 1.0f, 0.0f}, pose.spinAxis, pose.spinAngle);
+    const Vec3 z = rotated(Vec3{0.0f, 0.0f, 1.0f}, pose.spinAxis, pose.spinAngle);
+
     Matrix matrix{};
-    matrix.m0 = 1.0f;
-    matrix.m5 = 1.0f;
-    matrix.m10 = 1.0f;
+    matrix.m0 = x.x;
+    matrix.m1 = x.y;
+    matrix.m2 = x.z;
+    matrix.m4 = y.x;
+    matrix.m5 = y.y;
+    matrix.m6 = y.z;
+    matrix.m8 = z.x;
+    matrix.m9 = z.y;
+    matrix.m10 = z.z;
+    matrix.m12 = pose.centre.x;
+    matrix.m13 = pose.centre.y;
+    matrix.m14 = pose.centre.z;
     matrix.m15 = 1.0f;
-    matrix.m12 = centre.x;
-    matrix.m13 = centre.y;
-    matrix.m14 = centre.z;
     return matrix;
 }
 
@@ -33,9 +50,20 @@ unsigned char channel(float value)
     return static_cast<unsigned char>(255.0f * value + 0.5f);
 }
 
-// One sphere of a planet as a raylib mesh: its points, normals, lit colours
-// and triangles.
-Mesh toMesh(const PlanetSurface& surface, const std::vector<Rgb>& colours)
+// Writes `colours` into the mesh's own copy of its colours.
+void setColours(Mesh& mesh, const std::vector<Rgb>& colours)
+{
+    for (std::size_t i = 0; i < colours.size(); ++i) {
+        mesh.colors[4 * i] = channel(colours[i].red);
+        mesh.colors[4 * i + 1] = channel(colours[i].green);
+        mesh.colors[4 * i + 2] = channel(colours[i].blue);
+        mesh.colors[4 * i + 3] = 255;
+    }
+}
+
+// One sphere of a planet as a raylib mesh: its points, normals, colours
+// (its own, not yet lit) and triangles.
+Mesh toMesh(const PlanetSurface& surface)
 {
     Mesh mesh{};
     if (surface.points.empty()) {
@@ -54,35 +82,42 @@ Mesh toMesh(const PlanetSurface& surface, const std::vector<Rgb>& colours)
     for (std::size_t i = 0; i < surface.points.size(); ++i) {
         const Vec3& point = surface.points[i];
         const Vec3& normal = surface.normals[i];
-        const Rgb& colour = colours[i];
         mesh.vertices[3 * i] = point.x;
         mesh.vertices[3 * i + 1] = point.y;
         mesh.vertices[3 * i + 2] = point.z;
         mesh.normals[3 * i] = normal.x;
         mesh.normals[3 * i + 1] = normal.y;
         mesh.normals[3 * i + 2] = normal.z;
-        mesh.colors[4 * i] = channel(colour.red);
-        mesh.colors[4 * i + 1] = channel(colour.green);
-        mesh.colors[4 * i + 2] = channel(colour.blue);
-        mesh.colors[4 * i + 3] = 255;
     }
+    setColours(mesh, surface.colours);
     std::memcpy(mesh.indices, surface.triangles.data(),
         surface.triangles.size() * 3 * sizeof(unsigned short));
 
-    // Dynamic: the colours will change when the planets spin.
+    // Dynamic: the colours change as the planets move and turn.
     UploadMesh(&mesh, true);
     return mesh;
 }
 
+// Lights `mesh` again for a planet in `pose`, and sends the new colours.
+void relight(Mesh& mesh, const PlanetSurface& surface, const PlanetPose& pose,
+    const SceneLight& light)
+{
+    if (mesh.vertexCount == 0) {
+        return;
+    }
+    setColours(mesh, litColours(surface, pose, light));
+    UpdateMeshBuffer(mesh, colourBuffer, mesh.colors, mesh.vertexCount * 4, 0);
+}
+
 } // namespace
 
-void loadPlanets(const std::vector<Planet>& planets, const SceneLight& light)
+void loadPlanets(const std::vector<SystemPlanet>& planets)
 {
     plain = LoadMaterialDefault();
-    for (const Planet& planet : planets) {
+    for (const SystemPlanet& member : planets) {
         PlanetMeshes meshes;
-        meshes.land = toMesh(planet.land, litColours(planet.land, planet.centre, light));
-        meshes.sea = toMesh(planet.sea, litColours(planet.sea, planet.centre, light));
+        meshes.land = toMesh(member.planet.land);
+        meshes.sea = toMesh(member.planet.sea);
         loaded.push_back(meshes);
     }
 }
@@ -102,15 +137,24 @@ void unloadPlanets()
     plain = Material{};
 }
 
-void drawPlanets(const std::vector<Planet>& planets)
+void drawPlanets(const std::vector<SystemPlanet>& planets, const std::vector<PlanetPose>& poses,
+    const SceneLight& light)
 {
-    for (std::size_t i = 0; i < planets.size() && i < loaded.size(); ++i) {
-        const Matrix place = movedTo(planets[i].centre);
-        if (loaded[i].sea.vertexCount > 0) {
-            DrawMesh(loaded[i].sea, plain, place);
+    for (std::size_t i = 0; i < planets.size() && i < poses.size() && i < loaded.size(); ++i) {
+        PlanetMeshes& meshes = loaded[i];
+        const PlanetPose& pose = poses[i];
+        if (meshes.litFor != pose) {
+            relight(meshes.land, planets[i].planet.land, pose, light);
+            relight(meshes.sea, planets[i].planet.sea, pose, light);
+            meshes.litFor = pose;
         }
-        if (loaded[i].land.vertexCount > 0) {
-            DrawMesh(loaded[i].land, plain, place);
+
+        const Matrix place = placedAs(pose);
+        if (meshes.sea.vertexCount > 0) {
+            DrawMesh(meshes.sea, plain, place);
+        }
+        if (meshes.land.vertexCount > 0) {
+            DrawMesh(meshes.land, plain, place);
         }
     }
 }

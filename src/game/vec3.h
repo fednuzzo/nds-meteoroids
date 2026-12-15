@@ -11,6 +11,9 @@ struct Vec3 {
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
+
+    // Equal only if every axis is exactly the same.
+    bool operator==(const Vec3&) const = default;
 };
 
 inline Vec3 operator+(Vec3 a, Vec3 b)
@@ -61,4 +64,14 @@ inline Vec3 normalized(Vec3 v)
         return {};
     }
     return v * (1.0f / size);
+}
+
+// `v` turned by `angle` radians round `axis` (Rodrigues' formula). Looking
+// from the tip of the axis towards its foot, the turn is anticlockwise.
+inline Vec3 rotated(Vec3 v, Vec3 axis, float angle)
+{
+    const Vec3 k = normalized(axis);
+    const float c = std::cos(angle);
+    const float s = std::sin(angle);
+    return v * c + cross(k, v) * s + k * (dot(k, v) * (1.0f - c));
 }

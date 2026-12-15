@@ -146,8 +146,9 @@ int main()
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
     DebugScene debugScene(settings.interfaceOptions);
-    // The planets' meshes go to the graphics card once, lit by the sun.
-    loadPlanets(debugScene.planets(), debugScene.light());
+    // The planets' meshes go to the graphics card once; their light is
+    // worked out again as they move (src/view/planet_view).
+    loadPlanets(debugScene.planets());
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
 

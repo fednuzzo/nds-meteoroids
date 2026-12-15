@@ -26,7 +26,8 @@ struct PlanetSurface {
 
 struct Planet {
     PlanetKind kind = PlanetKind::Earth;
-    Vec3 centre;
+    Vec3 centre; // where it was made; a planet that moves says where it is
+                 // with a PlanetPose
     float radius = 1.0f; // of the smooth sphere, the sea
     PlanetSurface land;  // the uneven sphere
     PlanetSurface sea;   // the smooth sphere
@@ -46,7 +47,23 @@ Planet makePlanet(const PlanetRecipe& recipe, Vec3 centre, float radius, unsigne
 // hills, white peaks and polar caps.
 Planet makeEarthLikePlanet(Vec3 centre, float radius, unsigned int seed, int splits = 5);
 
-// The colours of `surface` as the sun lights them, for a planet whose
-// centre is at `centre`: its own colour times the light that reaches each
-// point (ADR-12), never brighter than full.
+// Where a planet is at some moment, and how far it has turned on itself:
+// its own frame is turned by `spinAngle` radians round `spinAxis`, then
+// moved so that its centre is at `centre`.
+struct PlanetPose {
+    Vec3 centre;
+    Vec3 spinAxis{0.0f, 1.0f, 0.0f}; // length 1
+    float spinAngle = 0.0f;
+
+    bool operator==(const PlanetPose&) const = default;
+};
+
+// The colours of `surface` as the sun lights them, for a planet in `pose`:
+// its own colour times the light that reaches each point (ADR-12), never
+// brighter than full. The sun is brought into the planet's own frame, so
+// the surface itself never has to be turned.
+std::vector<Rgb> litColours(const PlanetSurface& surface, const PlanetPose& pose,
+    const SceneLight& light);
+
+// The same, for a planet that has not turned, with its centre at `centre`.
 std::vector<Rgb> litColours(const PlanetSurface& surface, Vec3 centre, const SceneLight& light);

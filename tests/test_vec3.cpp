@@ -51,3 +51,30 @@ TEST_CASE("the cross product of X and Y is Z")
     REQUIRE(z.y == 0.0f);
     REQUIRE(z.z == 1.0f);
 }
+
+TEST_CASE("a quarter turn round Y takes X to -Z")
+{
+    const Vec3 turned = rotated(Vec3{1.0f, 0.0f, 0.0f}, Vec3{0.0f, 1.0f, 0.0f}, 1.5707963f);
+    REQUIRE_THAT(turned.x, WithinAbs(0.0, 1e-6));
+    REQUIRE_THAT(turned.y, WithinAbs(0.0, 1e-6));
+    REQUIRE_THAT(turned.z, WithinAbs(-1.0, 1e-6));
+}
+
+TEST_CASE("a turn keeps the length, and the part along the axis")
+{
+    const Vec3 v{3.0f, -2.0f, 5.0f};
+    const Vec3 axis{1.0f, 2.0f, 0.5f};
+    const Vec3 turned = rotated(v, axis, 2.1f);
+    REQUIRE_THAT(length(turned), WithinAbs(length(v), 1e-4));
+    REQUIRE_THAT(dot(turned, normalized(axis)), WithinAbs(dot(v, normalized(axis)), 1e-4));
+}
+
+TEST_CASE("turning back undoes a turn")
+{
+    const Vec3 v{0.3f, 0.7f, -1.2f};
+    const Vec3 axis{-0.4f, 0.1f, 0.9f};
+    const Vec3 back = rotated(rotated(v, axis, 0.8f), axis, -0.8f);
+    REQUIRE_THAT(back.x, WithinAbs(v.x, 1e-5));
+    REQUIRE_THAT(back.y, WithinAbs(v.y, 1e-5));
+    REQUIRE_THAT(back.z, WithinAbs(v.z, 1e-5));
+}

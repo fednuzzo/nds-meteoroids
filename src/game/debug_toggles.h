@@ -14,6 +14,7 @@ struct DebugToggles {
     bool infoPanel = true;    // "Pannello informazioni"
     bool distantStars = true; // "Stelle lontane"
     bool sun = true;          // "Sole": the sun is hidden, its light stays
+    bool planets = true;      // "Pianeti"
 
     // Equal only if every switch is the same.
     bool operator==(const DebugToggles&) const = default;

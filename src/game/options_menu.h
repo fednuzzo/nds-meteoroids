@@ -23,6 +23,7 @@ public:
     static constexpr const char* infoPanelLabel = "Pannello informazioni";
     static constexpr const char* distantStarsLabel = "Stelle lontane";
     static constexpr const char* sunLabel = "Sole";
+    static constexpr const char* planetsLabel = "Pianeti";
 
     // The entries show the options as they are in `toggles`.
     explicit OptionsMenu(const DebugToggles& toggles);
