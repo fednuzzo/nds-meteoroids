@@ -39,6 +39,8 @@ title.
   - Graphics made by code: see "Look" below.
   - Background music from a file, with its credits (`NDS-METEOR-29`): see
     "Look" below.
+  - The studio's logo as an image on the title screen, with its credits
+    (`NDS-METEOR-31`): see "Look" below.
 
 ## Look
 
@@ -46,11 +48,15 @@ title.
   basic solids (polyhedra, irregular spheres and the like).
 - There is no art department: no 3D models, textures or images go into the
   repository unless an issue decides so.
+- One image only: the studio's logo, shown on the title screen, a transparent
+  PNG in `assets/images/` converted from the studio's official vector logo
+  (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out.
 - Sound: one background track plays over and over, an MP3 kept in
   `assets/music/` and read by streaming (decided in `NDS-METEOR-29`, ADR-10).
-  It is the only file in the repository not made by code. Every such file has
-  its title, author, source and licence in `CREDITS.md`. Other sounds are not
-  decided yet.
+  Other sounds are not decided yet.
+- The music and the logo are the only files in the repository not made by
+  code. Every such file has its title, author, source and licence in
+  `CREDITS.md`.
 
 ## Stack
 

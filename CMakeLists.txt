@@ -49,6 +49,7 @@ add_library(meteoroids_logic STATIC
     src/game/screen_flow.cpp
     src/game/star_tint.cpp
     src/game/starfield.cpp
+    src/game/studio_badge.cpp
     src/game/title_screen.cpp
     src/game/twinkle.cpp
     src/game/ui_scale.cpp
@@ -65,13 +66,14 @@ add_executable(meteoroids
     src/view/now_playing_view.cpp
     src/view/options_view.cpp
     src/view/star_glow.cpp
+    src/view/studio_badge_view.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
 
-# Files that are not made by code (the background music, ADR-10) are copied
-# next to the executable after every build, where the game looks for them.
-# Their credits are in CREDITS.md.
+# Files that are not made by code (the background music, ADR-10, and the
+# studio's logo, ADR-11) are copied next to the executable after every build,
+# where the game looks for them. Their credits are in CREDITS.md.
 add_custom_command(TARGET meteoroids POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:meteoroids>/assets
@@ -115,6 +117,7 @@ add_executable(meteoroids_tests
     tests/test_settings.cpp
     tests/test_star_tint.cpp
     tests/test_starfield.cpp
+    tests/test_studio_badge.cpp
     tests/test_title_screen.cpp
     tests/test_twinkle.cpp
     tests/test_ui_scale.cpp

@@ -6,12 +6,14 @@
 #include "game/resolutions.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
+#include "game/studio_badge.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
 #include "view/star_glow.h"
+#include "view/studio_badge_view.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
@@ -136,6 +138,9 @@ int main()
     applyGraphics(settings.graphics);
     // The stars' halo is made by code, once the window is open.
     loadStarGlow();
+    // The studio's logo sits next to the executable (ADR-11); without it the
+    // title screen shows the studio's name alone.
+    loadStudioLogo(std::filesystem::path(GetApplicationDirectory()) / studio.logoFile);
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
@@ -250,6 +255,11 @@ int main()
             drawDebugScene(debugScene, !options.isOpen());
             break;
         }
+        // The studio's badge stays on the title also while the options are
+        // open; the options are drawn over everything else.
+        if (showsStudioBadge(screen)) {
+            drawStudioBadge(UiScale(GetScreenHeight()));
+        }
         drawOptionsScreen(options, UiScale(GetScreenHeight()));
         if (musicPlaying) {
             drawNowPlaying(backgroundTrack, nowPlaying.alpha(), UiScale(GetScreenHeight()));
@@ -261,6 +271,7 @@ int main()
         UnloadMusicStream(music);
     }
     CloseAudioDevice();
+    unloadStudioLogo();
     unloadStarGlow();
     CloseWindow();
     return 0;
