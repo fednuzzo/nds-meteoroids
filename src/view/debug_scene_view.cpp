@@ -21,7 +21,6 @@ namespace {
 constexpr int labelFontSize = 24;
 constexpr int labelTop = 16;
 
-constexpr float fieldOfViewDegrees = 60.0f;
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
 
@@ -45,13 +44,14 @@ Vector3 toRaylib(Vec3 v)
     return {v.x, v.y, v.z};
 }
 
-Camera3D toRaylibCamera(const FreeCamera& freeCamera)
+// The view from just above and behind the ship (src/game/ship_view_point).
+Camera3D toRaylibCamera(const ViewPoint& view)
 {
     Camera3D camera{};
-    camera.position = toRaylib(freeCamera.position());
-    camera.target = toRaylib(freeCamera.position() + freeCamera.forward());
-    camera.up = {0.0f, 1.0f, 0.0f};
-    camera.fovy = fieldOfViewDegrees;
+    camera.position = toRaylib(view.eye);
+    camera.target = toRaylib(view.eye + view.forward);
+    camera.up = toRaylib(view.up);
+    camera.fovy = ship_view::verticalFieldOfViewDegrees;
     camera.projection = CAMERA_PERSPECTIVE;
     return camera;
 }
@@ -153,7 +153,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     // Each thing is drawn only while its option is on.
     const DebugToggles& toggles = debugScene.toggles();
 
-    const Camera3D camera = toRaylibCamera(debugScene.camera());
+    const ViewPoint view = debugScene.viewPoint();
+    const Camera3D camera = toRaylibCamera(view);
     BeginMode3D(camera);
     if (toggles.distantStars) {
         drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds(), camera);
@@ -168,8 +169,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
             debugScene.light(), camera);
     }
     if (toggles.ship) {
-        drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(),
-            debugScene.camera().position());
+        drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(), view.eye);
     }
     if (toggles.centreMarker) {
         drawCentreMarker();

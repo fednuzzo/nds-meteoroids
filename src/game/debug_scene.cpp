@@ -97,26 +97,19 @@ Vec3 DebugScene::firstGaze()
     return normalized(Vec3{-0.4f, -0.12f, -0.9f});
 }
 
-ShipPose DebugScene::standingShip(Vec3 centre)
-{
-    // Eight units ahead and a little below the first gaze, its tip turned
-    // towards the player and to the right: tip, guns and back in view.
-    ShipPose pose;
-    pose.position = centre + Vec3{0.0f, -1.0f, -8.0f};
-    pose.forward = normalized(Vec3{0.75f, 0.15f, 1.0f});
-    const Vec3 up{0.0f, 1.0f, 0.0f};
-    pose.up = normalized(up - pose.forward * dot(up, pose.forward));
-    return pose;
-}
-
 const ShipModel& DebugScene::ship() const
 {
     return ship_;
 }
 
-const ShipPose& DebugScene::shipPose() const
+ShipPose DebugScene::shipPose() const
 {
-    return shipPose_;
+    return shipPoseOf(camera_);
+}
+
+ViewPoint DebugScene::viewPoint() const
+{
+    return viewPointOf(shipPose());
 }
 
 const std::vector<SystemPlanet>& DebugScene::planets() const

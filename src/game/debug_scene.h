@@ -11,6 +11,7 @@
 #include "planet_system.h"
 #include "scene_clock.h"
 #include "ship_model.h"
+#include "ship_view_point.h"
 #include "sun_light.h"
 
 #include <vector>
@@ -95,10 +96,11 @@ public:
     // The clouds and rings of the planets, one entry for each planet.
     const std::vector<PlanetParticles>& planetParticles() const;
     const PauseMenu& pauseMenu() const;
-    // The player's ship, and where it stands: for now still, a little ahead
-    // of the start, so it can be looked at from every side.
+    // The player's ship: where the player is, pointing where the player
+    // looks. The view is from just above and behind its top.
     const ShipModel& ship() const;
-    const ShipPose& shipPose() const;
+    ShipPose shipPose() const;
+    ViewPoint viewPoint() const;
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
@@ -116,9 +118,6 @@ private:
     // the Earth starts there, ahead and a little to the left and below,
     // clear of the info panel in the top-left corner.
     static Vec3 firstGaze();
-    // Where the ship stands round `centre`, turned three-quarters towards
-    // the player's first gaze.
-    static ShipPose standingShip(Vec3 centre);
     // What each planet of the sky is, without its spheres.
     std::vector<PlanetPlan> planetPlans() const;
 
@@ -135,7 +134,6 @@ private:
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
         planetPlans(), planetSystemSeed);
     ShipModel ship_ = makeShipModel();
-    ShipPose shipPose_ = standingShip(bounds_.centre);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };
