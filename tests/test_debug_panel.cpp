@@ -103,3 +103,27 @@ TEST_CASE("the panel's numbers come from the scene")
     REQUIRE(data.sphereRadius == 50.0f);
     REQUIRE(data.mouseCaptured);
 }
+
+TEST_CASE("the panel shows the state of the scene's time")
+{
+    DebugPanelData data = sampleData();
+    data.sceneSeconds = 12.34f;
+
+    REQUIRE(debugPanelLines(data)[5] == "Tempo: normale");
+    REQUIRE(debugPanelLines(data)[6] == "Tempo della scena 12.3 s");
+
+    data.timeSlowMotion = true;
+    REQUIRE(debugPanelLines(data)[5] == "Tempo: rallentato ×0,25");
+
+    data.timePaused = true; // paused wins over slow motion
+    REQUIRE(debugPanelLines(data)[5] == "Tempo: in pausa");
+}
+
+TEST_CASE("the panel lists the keys of the scene's time")
+{
+    const std::vector<std::string> lines = debugPanelLines(sampleData());
+
+    REQUIRE(anyLineStartsWith(lines, "Spazio"));
+    REQUIRE(anyLineStartsWith(lines, "T "));
+    REQUIRE(anyLineStartsWith(lines, "N "));
+}

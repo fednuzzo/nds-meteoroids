@@ -89,3 +89,38 @@ TEST_CASE("the player cannot fly out of the boundary sphere")
     // After all that pushing, the player is on the edge, not stuck inside.
     REQUIRE_THAT(length(scene.camera().position()), WithinAbs(limit, 1e-2));
 }
+
+TEST_CASE("Space, T and N control the scene's time")
+{
+    DebugScene scene;
+
+    DebugSceneInput space;
+    space.togglePause = true;
+    scene.update(space, 0.0f);
+    REQUIRE(scene.clock().isPaused());
+
+    DebugSceneInput t;
+    t.toggleSlowMotion = true;
+    scene.update(t, 0.0f);
+    REQUIRE(scene.clock().isSlowMotion());
+
+    DebugSceneInput n;
+    n.stepFrame = true;
+    scene.update(n, 1.0f);
+    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(SceneClock::stepSeconds, 1e-6));
+}
+
+TEST_CASE("the camera still moves while the scene's time is paused")
+{
+    DebugScene scene;
+    DebugSceneInput space;
+    space.togglePause = true;
+    scene.update(space, 0.0f);
+
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    scene.update(forward, 1.0f);
+
+    REQUIRE(scene.camera().position().z < -9.9f);
+    REQUIRE(scene.clock().elapsedSeconds() == 0.0f);
+}

@@ -27,6 +27,7 @@ add_library(meteoroids_logic STATIC
     src/game/debug_panel.cpp
     src/game/debug_scene.cpp
     src/game/free_camera.cpp
+    src/game/scene_clock.cpp
     src/game/screen_flow.cpp
     src/game/starfield.cpp
     src/game/title_screen.cpp
@@ -66,6 +67,7 @@ add_executable(meteoroids_tests
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_free_camera.cpp
+    tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
     tests/test_starfield.cpp
     tests/test_title_screen.cpp

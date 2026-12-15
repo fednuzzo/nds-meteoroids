@@ -14,6 +14,9 @@ const std::vector<std::string> keyLines = {
     "E / Q        su / giù",
     "Mouse        guardarsi intorno",
     "Tab          cattura o libera il mouse",
+    "Spazio       pausa / ripresa del tempo",
+    "T            rallentatore",
+    "N            un fotogramma avanti (in pausa)",
     "Backspace    torna al titolo",
     "Esc          esce dal gioco",
 };
@@ -54,6 +57,9 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.distanceFromCentre = length(camera.position() - sphere.centre);
     data.sphereRadius = sphere.radius;
     data.mouseCaptured = scene.isMouseCaptured();
+    data.timePaused = scene.clock().isPaused();
+    data.timeSlowMotion = scene.clock().isSlowMotion();
+    data.sceneSeconds = scene.clock().elapsedSeconds();
     return data;
 }
 
@@ -78,6 +84,15 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
     lines.push_back(data.mouseCaptured
             ? "Mouse catturato (Tab per liberarlo)"
             : "Mouse libero (Tab per catturarlo)");
+
+    if (data.timePaused) {
+        lines.push_back("Tempo: in pausa");
+    } else if (data.timeSlowMotion) {
+        lines.push_back("Tempo: rallentato ×0,25");
+    } else {
+        lines.push_back("Tempo: normale");
+    }
+    lines.push_back(std::format("Tempo della scena {} s", oneDecimal(data.sceneSeconds)));
 
     lines.push_back("");
     lines.insert(lines.end(), keyLines.begin(), keyLines.end());

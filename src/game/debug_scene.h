@@ -2,11 +2,15 @@
 
 #include "bounds_sphere.h"
 #include "free_camera.h"
+#include "scene_clock.h"
 
 // What the player does in the debug scene in one frame.
 struct DebugSceneInput {
     CameraInput camera;
-    bool toggleMouse = false; // Tab: capture or release the mouse
+    bool toggleMouse = false;      // Tab: capture or release the mouse
+    bool togglePause = false;      // Space: pause or resume the scene's time
+    bool toggleSlowMotion = false; // T: slow motion on or off
+    bool stepFrame = false;        // N: one frame on, while paused
 };
 
 // The debug scene: the test bench where game elements are placed and tried
@@ -14,17 +18,19 @@ struct DebugSceneInput {
 // Plain C++: no raylib here, so it can be tested without a window.
 // How it looks is drawn in src/view/debug_scene_view.
 //
-// The player is a free camera that cannot leave the boundary sphere. The info
-// panel and the time controls are added here one issue at a time.
+// The player is a free camera that cannot leave the boundary sphere. The
+// scene has its own clock, which the elements under test will follow; the
+// camera follows real time, so it moves even while the scene is paused.
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
-    // Advances the scene by `seconds` with this frame's input.
+    // Advances the scene by `seconds` of real time with this frame's input.
     void update(const DebugSceneInput& input, float seconds);
 
     const FreeCamera& camera() const;
     const BoundsSphere& bounds() const;
+    const SceneClock& clock() const;
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn.
@@ -33,5 +39,6 @@ public:
 private:
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
+    SceneClock clock_;
     bool mouseCaptured_ = true;
 };

@@ -36,6 +36,9 @@ DebugSceneInput readDebugSceneInput()
     input.camera.lookUp = -mouseMovement.y; // on screen, y grows downwards
 
     input.toggleMouse = IsKeyPressed(KEY_TAB);
+    input.togglePause = IsKeyPressed(KEY_SPACE);
+    input.toggleSlowMotion = IsKeyPressed(KEY_T);
+    input.stepFrame = IsKeyPressed(KEY_N);
     return input;
 }
 

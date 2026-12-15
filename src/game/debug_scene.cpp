@@ -17,6 +17,24 @@ void DebugScene::update(const DebugSceneInput& input, float seconds)
     // The player cannot leave the sphere: a step past its edge is brought
     // back onto it, so pushing against the edge slides along it.
     camera_.setPosition(keepInside(bounds_, camera_.position()));
+
+    // The scene's own time. Nothing follows it yet: the elements under test
+    // will move by the seconds it returns.
+    if (input.togglePause) {
+        clock_.togglePause();
+    }
+    if (input.toggleSlowMotion) {
+        clock_.toggleSlowMotion();
+    }
+    if (input.stepFrame) {
+        clock_.requestStep();
+    }
+    clock_.advance(seconds);
+}
+
+const SceneClock& DebugScene::clock() const
+{
+    return clock_;
 }
 
 const FreeCamera& DebugScene::camera() const

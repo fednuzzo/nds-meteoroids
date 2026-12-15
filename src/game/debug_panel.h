@@ -19,6 +19,9 @@ struct DebugPanelData {
     float distanceFromCentre = 0.0f;
     float sphereRadius = 0.0f;
     bool mouseCaptured = true;
+    bool timePaused = false;
+    bool timeSlowMotion = false;
+    float sceneSeconds = 0.0f; // scene time passed so far
 };
 
 // Gathers the panel's numbers from the scene and the frame rate.
