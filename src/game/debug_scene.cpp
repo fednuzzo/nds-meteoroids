@@ -94,14 +94,29 @@ SceneLight DebugScene::sceneLight(Vec3 centre)
 
 std::vector<Planet> DebugScene::scenePlanets(Vec3 centre)
 {
-    // For now one planet like the Earth, ahead, a little to the left and
+    // For now one planet of each kind, in fixed places round the player
+    // and away from the sun. The Earth is ahead, a little to the left and
     // below where the player first looks: in view on entering, clear of the
     // info panel in the top-left corner.
-    constexpr float distance = 200.0f;
-    constexpr float radius = 25.0f;
-    constexpr unsigned int seed = 7;
-    return {makeEarthLikePlanet(
-        centre + normalized(Vec3{-0.4f, -0.12f, -0.9f}) * distance, radius, seed)};
+    struct Place {
+        PlanetKind kind;
+        Vec3 direction;
+        float distance;
+        float radius;
+        unsigned int seed;
+    };
+    const Place places[] = {
+        {PlanetKind::Earth, {-0.4f, -0.12f, -0.9f}, 200.0f, 25.0f, 7},
+        {PlanetKind::Rocky, {0.45f, -0.3f, -0.85f}, 160.0f, 14.0f, 11},
+        {PlanetKind::Gas, {-0.9f, 0.25f, 0.15f}, 270.0f, 32.0f, 23},
+        {PlanetKind::Ice, {0.8f, 0.05f, 0.55f}, 190.0f, 18.0f, 31},
+    };
+    std::vector<Planet> planets;
+    for (const Place& place : places) {
+        planets.push_back(makePlanet(recipeFor(place.kind),
+            centre + normalized(place.direction) * place.distance, place.radius, place.seed));
+    }
+    return planets;
 }
 
 const std::vector<Planet>& DebugScene::planets() const
