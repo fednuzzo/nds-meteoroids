@@ -37,6 +37,8 @@ title.
   - First-person view from the cockpit: the play space is three-dimensional and
     rocks come from every direction.
   - Graphics made by code: see "Look" below.
+  - Background music from a file, with its credits (`NDS-METEOR-29`): see
+    "Look" below.
 
 ## Look
 
@@ -44,7 +46,11 @@ title.
   basic solids (polyhedra, irregular spheres and the like).
 - There is no art department: no 3D models, textures or images go into the
   repository unless an issue decides so.
-- Sound is not decided yet.
+- Sound: one background track plays over and over, an MP3 kept in
+  `assets/music/` and read by streaming (decided in `NDS-METEOR-29`, ADR-10).
+  It is the only file in the repository not made by code. Every such file has
+  its title, author, source and licence in `CREDITS.md`. Other sounds are not
+  decided yet.
 
 ## Stack
 

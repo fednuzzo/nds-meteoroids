@@ -39,6 +39,7 @@ add_library(meteoroids_logic STATIC
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
     src/game/menu.cpp
+    src/game/now_playing.cpp
     src/game/options_menu.cpp
     src/game/pause_menu.cpp
     src/game/scene_clock.cpp
@@ -57,9 +58,18 @@ add_executable(meteoroids
     src/main.cpp
     src/view/debug_scene_view.cpp
     src/view/menu_view.cpp
+    src/view/now_playing_view.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
+
+# Files that are not made by code (the background music, ADR-10) are copied
+# next to the executable after every build, where the game looks for them.
+# Their credits are in CREDITS.md.
+add_custom_command(TARGET meteoroids POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:meteoroids>/assets
+)
 
 if(APPLE)
     target_link_libraries(meteoroids PRIVATE
@@ -89,6 +99,7 @@ add_executable(meteoroids_tests
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
     tests/test_menu.cpp
+    tests/test_now_playing.cpp
     tests/test_options_menu.cpp
     tests/test_pause_menu.cpp
     tests/test_scene_clock.cpp
