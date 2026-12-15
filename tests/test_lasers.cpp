@@ -108,3 +108,17 @@ TEST_CASE("clear takes every laser away")
     REQUIRE(lasers.inFlight().empty());
     REQUIRE(lasers.canFire());
 }
+
+TEST_CASE("the time since the shot starts at a shot, follows the scene's time, and clear forgets it")
+{
+    Lasers lasers;
+    REQUIRE(lasers.secondsSinceShot() > 1.0f); // never fired: no flash
+    lasers.fire(ship, atCentre, aimPoint(ship, atCentre));
+    REQUIRE(lasers.secondsSinceShot() == 0.0f);
+    lasers.update(0.05f, bounds);
+    REQUIRE_THAT(lasers.secondsSinceShot(), WithinAbs(0.05, 1e-6));
+    lasers.update(0.0f, bounds); // paused
+    REQUIRE_THAT(lasers.secondsSinceShot(), WithinAbs(0.05, 1e-6));
+    lasers.clear();
+    REQUIRE(lasers.secondsSinceShot() > 1.0f);
+}
