@@ -1,10 +1,13 @@
 #include "title_screen_view.h"
 
 #include "menu_view.h"
+#include "star_glow.h"
 
 #include "game/ui_scale.h"
 
 #include "raylib.h"
+
+#include <vector>
 
 namespace {
 
@@ -15,11 +18,25 @@ constexpr int gapBelowTitle = 40;
 constexpr float smallestStarRadius = 0.5f;
 constexpr float largestStarRadius = 2.5f;
 
+// The halo round each star: how far it reaches, as many times the star's
+// own radius, and how bright it is at its heart compared with the star.
+constexpr float glowReach = 4.0f;
+constexpr float glowStrength = 0.8f;
+
 void drawStars(const Starfield& starfield, const UiScale& scale)
 {
     const float halfWidth = static_cast<float>(GetScreenWidth()) / 2.0f;
     const float halfHeight = static_cast<float>(GetScreenHeight()) / 2.0f;
 
+    // Where, how big and how bright each star is in this frame. Near stars
+    // are bigger; each one's light also rises and falls with its own rhythm.
+    struct Seen {
+        Vector2 position;
+        float radius;
+        float light;
+    };
+    std::vector<Seen> seen;
+    seen.reserve(starfield.stars().size());
     for (const Star& star : starfield.stars()) {
         const StarInView view = Starfield::inView(star);
         const Vector2 position = {
@@ -28,11 +45,20 @@ void drawStars(const Starfield& starfield, const UiScale& scale)
         };
         const float radius = scale.factor()
             * (smallestStarRadius + view.brightness * (largestStarRadius - smallestStarRadius));
-        // Near stars are bigger; each one's light also rises and falls
-        // with its own rhythm.
         const float light = view.brightness * twinkleLight(star.twinkle, starfield.elapsedSeconds());
-        DrawCircleV(position, radius, Fade(WHITE, light));
+        seen.push_back({position, radius, light});
     }
+
+    for (const Seen& star : seen) {
+        DrawCircleV(star.position, star.radius, Fade(WHITE, star.light));
+    }
+
+    // Then the halos, over the stars, which soften their edges.
+    beginStarGlows();
+    for (const Seen& star : seen) {
+        drawStarGlow(star.position, glowReach * star.radius, glowStrength * star.light);
+    }
+    endStarGlows();
 }
 
 void drawCentredText(const char* text, int fontSize, int y)

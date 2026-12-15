@@ -11,9 +11,9 @@ struct Twinkle {
     float period = 3.0f; // seconds for its light to fall and rise again
 };
 
-// The light never falls below this share of a star's own brightness: a soft
-// glow, not a blink.
-constexpr float dimmestTwinkle = 0.6f;
+// The light never falls below this share of a star's own brightness: it
+// breathes clearly, yet smoothly, never a blink.
+constexpr float dimmestTwinkle = 0.35f;
 
 constexpr float shortestTwinklePeriod = 1.5f;
 constexpr float longestTwinklePeriod = 4.0f;

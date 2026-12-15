@@ -63,6 +63,7 @@ add_executable(meteoroids
     src/view/menu_view.cpp
     src/view/now_playing_view.cpp
     src/view/options_view.cpp
+    src/view/star_glow.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)

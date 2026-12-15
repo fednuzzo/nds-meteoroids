@@ -3,6 +3,7 @@
 #include "game/debug_panel.h"
 #include "game/ui_scale.h"
 #include "menu_view.h"
+#include "star_glow.h"
 
 #include "raylib.h"
 
@@ -23,6 +24,10 @@ constexpr int sphereCircleSegments = 64;
 
 constexpr float smallestDistantStar = 0.15f;
 constexpr float largestDistantStar = 0.4f;
+// The halo round each distant star: how wide it is, as many times the
+// star's own size, and how bright it is at its heart compared with the star.
+constexpr float distantGlowReach = 6.0f;
+constexpr float distantGlowStrength = 0.8f;
 
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
@@ -77,16 +82,29 @@ void drawBoundsSphere(const BoundsSphere& sphere)
 // The far-away stars: tiny white balls, bigger and brighter for the bright
 // ones, like the stars of the title screen. Their light rises and falls on
 // the scene's clock, so the twinkle stops while the scene's time is paused.
-void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds)
+void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
+    const Camera3D& camera)
 {
+    auto sizeOf = [](const DistantStar& star) {
+        return smallestDistantStar + star.brightness * (largestDistantStar - smallestDistantStar);
+    };
+    auto lightOf = [sceneSeconds](const DistantStar& star) {
+        return star.brightness * twinkleLight(star.twinkle, sceneSeconds);
+    };
+
     for (const DistantStar& star : stars) {
-        const float size = smallestDistantStar
-            + star.brightness * (largestDistantStar - smallestDistantStar);
-        const float light = star.brightness * twinkleLight(star.twinkle, sceneSeconds);
-        const auto level = static_cast<unsigned char>(255.0f * light);
+        const auto level = static_cast<unsigned char>(255.0f * lightOf(star));
         const Color colour = {level, level, level, 255};
-        DrawSphereEx(toRaylib(star.position), size, 4, 4, colour);
+        DrawSphereEx(toRaylib(star.position), sizeOf(star), 4, 4, colour);
     }
+
+    // Then the halos, which soften each star and make it radiant.
+    beginStarGlows();
+    for (const DistantStar& star : stars) {
+        drawStarGlow3D(camera, toRaylib(star.position), distantGlowReach * sizeOf(star),
+            distantGlowStrength * lightOf(star));
+    }
+    endStarGlows();
 }
 
 // The info panel in the top-left corner: a dark, see-through box with the
@@ -129,9 +147,10 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     // Each thing is drawn only while its option is on.
     const DebugToggles& toggles = debugScene.toggles();
 
-    BeginMode3D(toRaylibCamera(debugScene.camera()));
+    const Camera3D camera = toRaylibCamera(debugScene.camera());
+    BeginMode3D(camera);
     if (toggles.distantStars) {
-        drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds());
+        drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds(), camera);
     }
     if (toggles.centreMarker) {
         drawCentreMarker();
