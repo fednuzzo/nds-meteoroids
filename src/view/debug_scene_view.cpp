@@ -24,9 +24,6 @@ constexpr int sphereCircleSegments = 64;
 constexpr float smallestDistantStar = 0.15f;
 constexpr float largestDistantStar = 0.4f;
 
-constexpr int pauseHeadingFontSize = 72;
-constexpr int gapBelowPauseHeading = 24;
-
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
 constexpr int panelPadding = 10;
@@ -119,22 +116,9 @@ void drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
     }
 }
 
-// A menu over the scene ("PAUSA", "OPZIONI"): the heading big and yellow,
-// the menu under it, both in the middle of the screen.
-void drawMenuWithHeading(const char* heading, const Menu& menu, const UiScale& scale)
-{
-    const int fontSize = scale.px(pauseHeadingFontSize);
-    const int centreX = GetScreenWidth() / 2;
-    const int headingY = GetScreenHeight() / 2 - fontSize - scale.px(gapBelowPauseHeading);
-    const int headingWidth = MeasureText(heading, fontSize);
-    DrawText(heading, centreX - headingWidth / 2, headingY, fontSize, YELLOW);
-
-    drawMenu(menu, centreX, GetScreenHeight() / 2, scale);
-}
-
 } // namespace
 
-void drawDebugScene(const DebugScene& debugScene)
+void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
 {
     const UiScale scale(GetScreenHeight());
 
@@ -163,9 +147,7 @@ void drawDebugScene(const DebugScene& debugScene)
         drawInfoPanel(debugScene, scale);
     }
 
-    if (debugScene.isOptionsMenuOpen()) {
-        drawMenuWithHeading(OptionsMenu::headingText, debugScene.optionsMenu().menu(), scale);
-    } else if (debugScene.pauseMenu().isOpen()) {
+    if (showPauseMenu && debugScene.pauseMenu().isOpen()) {
         drawMenuWithHeading(PauseMenu::headingText, debugScene.pauseMenu().menu(), scale);
     }
 }

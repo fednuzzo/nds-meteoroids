@@ -7,20 +7,11 @@ DebugScene::DebugScene(const DebugToggles& options)
 
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
 {
-    if (optionsMenuOpen_) {
-        // The scene stands still: only the options menu listens to the keys.
-        if (optionsMenu_.update(input.menu, toggles_) == OptionsChoice::Back) {
-            optionsMenuOpen_ = false;
-        }
-        return DebugSceneRequest::None;
-    }
-
     if (pauseMenu_.isOpen()) {
         // The scene stands still: only the menu listens to the keys.
         const PauseChoice choice = pauseMenu_.update(input.menu);
         if (choice == PauseChoice::OpenOptions) {
-            optionsMenu_.open(toggles_);
-            optionsMenuOpen_ = true;
+            return DebugSceneRequest::OpenOptions;
         }
         if (choice == PauseChoice::BackToTitle) {
             return DebugSceneRequest::BackToTitle;
@@ -107,14 +98,9 @@ const PauseMenu& DebugScene::pauseMenu() const
     return pauseMenu_;
 }
 
-const OptionsMenu& DebugScene::optionsMenu() const
+void DebugScene::setToggles(const DebugToggles& toggles)
 {
-    return optionsMenu_;
-}
-
-bool DebugScene::isOptionsMenuOpen() const
-{
-    return optionsMenuOpen_;
+    toggles_ = toggles;
 }
 
 bool DebugScene::isMouseCaptured() const

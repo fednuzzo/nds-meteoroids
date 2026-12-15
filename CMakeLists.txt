@@ -41,6 +41,7 @@ add_library(meteoroids_logic STATIC
     src/game/menu.cpp
     src/game/now_playing.cpp
     src/game/options_menu.cpp
+    src/game/options_screen.cpp
     src/game/pause_menu.cpp
     src/game/scene_clock.cpp
     src/game/settings.cpp
@@ -59,6 +60,7 @@ add_executable(meteoroids
     src/view/debug_scene_view.cpp
     src/view/menu_view.cpp
     src/view/now_playing_view.cpp
+    src/view/options_view.cpp
     src/view/title_screen_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
@@ -101,6 +103,7 @@ add_executable(meteoroids_tests
     tests/test_menu.cpp
     tests/test_now_playing.cpp
     tests/test_options_menu.cpp
+    tests/test_options_screen.cpp
     tests/test_pause_menu.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp

@@ -9,15 +9,15 @@
 enum class OptionsChoice {
     None,    // nothing chosen
     Changed, // Enter switched an option on or off
-    Back,    // Esc: back to the pause menu
+    Back,    // Esc: back to the first level of the options
 };
 
-// The options menu: one entry for each thing of the debug scene that can be
-// shown or hidden, each saying whether it is ON or OFF.
+// The interface options ("INTERFACCIA" in src/game/options_screen): one entry
+// for each thing of the debug scene that can be shown or hidden, each saying
+// whether it is ON or OFF.
 // Plain C++: no raylib here, so it can be tested without a window.
 class OptionsMenu {
 public:
-    static constexpr const char* headingText = "OPZIONI";
     static constexpr const char* boundsSphereLabel = "Sfera dei confini";
     static constexpr const char* centreMarkerLabel = "Riferimento al centro";
     static constexpr const char* infoPanelLabel = "Pannello informazioni";

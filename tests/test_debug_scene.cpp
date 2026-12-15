@@ -246,14 +246,15 @@ TEST_CASE("in the debug scene, Torna al titolo asks the game for the title")
     REQUIRE_FALSE(scene.pauseMenu().isOpen());
 }
 
-TEST_CASE("Opzioni does nothing yet, and the pause menu stays open")
+TEST_CASE("Opzioni asks the game for the options, and the pause menu stays open under them")
 {
     DebugScene scene;
     scene.update(pressEsc(), 0.0f);
     scene.update(pressDown(), 0.0f);
 
-    REQUIRE(scene.update(pressEnter(), 0.0f) == DebugSceneRequest::None);
+    REQUIRE(scene.update(pressEnter(), 0.0f) == DebugSceneRequest::OpenOptions);
     REQUIRE(scene.pauseMenu().isOpen());
+    REQUIRE_FALSE(scene.isMouseCaptured());
 }
 
 TEST_CASE("without the pause menu, the scene never asks for the title")

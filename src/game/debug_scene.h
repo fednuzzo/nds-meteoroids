@@ -5,7 +5,6 @@
 #include "distant_stars.h"
 #include "free_camera.h"
 #include "menu.h"
-#include "options_menu.h"
 #include "pause_menu.h"
 #include "scene_clock.h"
 
@@ -26,6 +25,8 @@ struct DebugSceneInput {
 enum class DebugSceneRequest {
     None,        // stay in the debug scene
     BackToTitle, // "Torna al titolo" was chosen in the pause menu
+    OpenOptions, // "Opzioni" was chosen: the game opens the options over
+                 // the scene, and the pause menu stays open under them
 };
 
 // The debug scene: the test bench where game elements are placed and tried
@@ -40,8 +41,8 @@ enum class DebugSceneRequest {
 // Esc opens the pause menu. While it is open the scene stands still: its
 // time does not run, the camera does not move and the keys of the test
 // tools do nothing. The pause of Space is a separate thing: closing the menu
-// leaves it as it was. "Opzioni" in the pause menu opens the options menu,
-// where the things of the scene are shown or hidden; Esc goes back.
+// leaves it as it was. "Opzioni" in the pause menu asks the game to open
+// its options (src/game/options_screen); the scene shows what they say.
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
@@ -71,8 +72,10 @@ public:
     const DebugToggles& toggles() const;
     const std::vector<DistantStar>& distantStars() const;
     const PauseMenu& pauseMenu() const;
-    const OptionsMenu& optionsMenu() const;
-    bool isOptionsMenuOpen() const;
+
+    // The options say what the scene shows; they belong to the game, which
+    // hands them over whenever they change.
+    void setToggles(const DebugToggles& toggles);
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn. The mouse is
@@ -89,6 +92,4 @@ private:
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
-    OptionsMenu optionsMenu_{toggles_};
-    bool optionsMenuOpen_ = false; // over the pause menu, which stays open
 };
