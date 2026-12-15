@@ -287,3 +287,37 @@ TEST_CASE("the ship leans as it turns and flies forward, the eye stays upright, 
     const ShipPose afterReset = scene.shipPose();
     REQUIRE_THAT(dot(afterReset.up, shipPoseOf(scene.camera()).up), WithinAbs(1.0, 1e-5));
 }
+
+TEST_CASE("against the edge the ship stays inside without pushing outwards, and R stops it")
+{
+    DebugScene scene;
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int frame = 0; frame < 60 * 10; ++frame) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+
+    const Vec3 outward = normalized(scene.camera().position() - scene.bounds().centre);
+    REQUIRE(length(scene.camera().position() - scene.bounds().centre) <= scene.bounds().radius);
+    REQUIRE(dot(scene.shipVelocity(), outward) <= 1e-4f);
+
+    press(scene, &DebugSceneInput::reset);
+    REQUIRE(length(scene.shipVelocity()) == 0.0f);
+}
+
+TEST_CASE("letting go of the keys, the ship glides on a little in the scene")
+{
+    DebugScene scene;
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int frame = 0; frame < 60; ++frame) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+    const float before = scene.camera().position().z;
+
+    DebugSceneInput nothing;
+    for (int frame = 0; frame < 30; ++frame) {
+        scene.update(nothing, 1.0f / 60.0f);
+    }
+    REQUIRE(scene.camera().position().z < before - 1.0f); // still went on
+}

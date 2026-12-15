@@ -119,9 +119,11 @@ TEST_CASE("the camera still moves while the scene's time is paused")
 
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
-    scene.update(forward, 1.0f);
+    for (int frame = 0; frame < 60; ++frame) {
+        scene.update(forward, 1.0f / 60.0f); // a second, speeding up
+    }
 
-    REQUIRE(scene.camera().position().z < -9.9f);
+    REQUIRE(scene.camera().position().z < -5.0f);
     REQUIRE(scene.clock().elapsedSeconds() == 0.0f);
 }
 

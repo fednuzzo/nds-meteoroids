@@ -16,6 +16,11 @@ void FreeCamera::update(const CameraInput& input, float seconds)
     pitch_ += input.lookUp * lookSensitivity;
     pitch_ = std::clamp(pitch_, -maxPitch, maxPitch);
 
+    position_ = position_ + moveDirection(input) * (moveSpeed * seconds);
+}
+
+Vec3 FreeCamera::moveDirection(const CameraInput& input) const
+{
     Vec3 direction = forward() * input.forward
         + right() * input.right
         + worldUp * input.up;
@@ -24,8 +29,7 @@ void FreeCamera::update(const CameraInput& input, float seconds)
     if (length(direction) > 1.0f) {
         direction = normalized(direction);
     }
-
-    position_ = position_ + direction * (moveSpeed * seconds);
+    return direction;
 }
 
 Vec3 FreeCamera::position() const

@@ -93,14 +93,18 @@ TEST_CASE("the panel's numbers come from the scene")
     DebugScene scene;
     DebugSceneInput input;
     input.camera.forward = 1.0f;
-    scene.update(input, 1.0f); // 10 units towards -Z
+    for (int frame = 0; frame < 60; ++frame) {
+        scene.update(input, 1.0f / 60.0f); // a second towards -Z
+    }
 
     const DebugPanelData data = debugPanelData(scene, 58);
+    const float travelled = -scene.camera().position().z;
 
     REQUIRE(data.framesPerSecond == 58);
-    REQUIRE(data.cameraPosition.z < -9.9f);
-    REQUIRE(data.distanceFromCentre > 9.9f);
-    REQUIRE(data.distanceFromCentre < 10.1f);
+    REQUIRE(travelled > 5.0f);
+    REQUIRE(data.cameraPosition.z == scene.camera().position().z);
+    REQUIRE(data.distanceFromCentre > travelled - 1e-3f);
+    REQUIRE(data.distanceFromCentre < travelled + 1e-3f);
     REQUIRE(data.sphereRadius == 50.0f);
     REQUIRE(data.mouseCaptured);
 }
