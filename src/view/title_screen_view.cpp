@@ -28,7 +28,10 @@ void drawStars(const Starfield& starfield, const UiScale& scale)
         };
         const float radius = scale.factor()
             * (smallestStarRadius + view.brightness * (largestStarRadius - smallestStarRadius));
-        DrawCircleV(position, radius, Fade(WHITE, view.brightness));
+        // Near stars are bigger; each one's light also rises and falls
+        // with its own rhythm.
+        const float light = view.brightness * twinkleLight(star.twinkle, starfield.elapsedSeconds());
+        DrawCircleV(position, radius, Fade(WHITE, light));
     }
 }
 

@@ -70,8 +70,8 @@ TEST_CASE("after a long flight every star is still in view")
 
 TEST_CASE("near stars look brighter than far stars")
 {
-    const Star far{0.0f, 0.0f, Starfield::farDepth};
-    const Star near{0.0f, 0.0f, Starfield::nearDepth};
+    const Star far{0.0f, 0.0f, Starfield::farDepth, {}};
+    const Star near{0.0f, 0.0f, Starfield::nearDepth, {}};
 
     REQUIRE(Starfield::inView(far).brightness < Starfield::inView(near).brightness);
     REQUIRE(Starfield::inView(near).brightness == 1.0f);
@@ -80,9 +80,36 @@ TEST_CASE("near stars look brighter than far stars")
 
 TEST_CASE("a star drifts away from the centre as it comes closer")
 {
-    const Star far{0.2f, -0.1f, 1.0f};
-    const Star near{0.2f, -0.1f, 0.5f};
+    const Star far{0.2f, -0.1f, 1.0f, {}};
+    const Star near{0.2f, -0.1f, 0.5f, {}};
 
     REQUIRE(Starfield::inView(near).x == 2.0f * Starfield::inView(far).x);
     REQUIRE(Starfield::inView(near).y == 2.0f * Starfield::inView(far).y);
+}
+
+TEST_CASE("the starfield counts the seconds of flight")
+{
+    Starfield starfield(10, 5);
+    REQUIRE(starfield.elapsedSeconds() == 0.0f);
+
+    starfield.update(0.5f);
+    starfield.update(0.25f);
+
+    REQUIRE(starfield.elapsedSeconds() == 0.75f);
+}
+
+TEST_CASE("every star of the title twinkles with a rhythm of its own")
+{
+    Starfield starfield(100, 9);
+
+    bool phasesDiffer = false;
+    const float firstPhase = starfield.stars()[0].twinkle.phase;
+    for (const Star& star : starfield.stars()) {
+        REQUIRE(star.twinkle.period >= shortestTwinklePeriod);
+        REQUIRE(star.twinkle.period <= longestTwinklePeriod);
+        if (star.twinkle.phase != firstPhase) {
+            phasesDiffer = true;
+        }
+    }
+    REQUIRE(phasesDiffer);
 }

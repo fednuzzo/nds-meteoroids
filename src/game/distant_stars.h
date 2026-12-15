@@ -1,5 +1,6 @@
 #pragma once
 
+#include "twinkle.h"
 #include "vec3.h"
 
 #include <vector>
@@ -11,10 +12,11 @@
 struct DistantStar {
     Vec3 position;
     float brightness; // 0.3 (faint) to 1 (bright)
+    Twinkle twinkle;  // its own rhythm of light, on the scene's clock
 };
 
 // `count` stars on the sphere of `radius` round `centre`. They are spread
 // evenly, with no empty patches of sky and no crowded ones, yet not on a
-// visible grid: each star is nudged a little from an even layout. The same
-// seed always gives the same sky.
+// visible grid: each star is nudged a little from an even layout. Each star
+// twinkles with its own rhythm. The same seed always gives the same sky.
 std::vector<DistantStar> makeDistantStars(Vec3 centre, float radius, int count, unsigned int seed);

@@ -75,13 +75,15 @@ void drawBoundsSphere(const BoundsSphere& sphere)
 }
 
 // The far-away stars: tiny white balls, bigger and brighter for the bright
-// ones, like the stars of the title screen.
-void drawDistantStars(const std::vector<DistantStar>& stars)
+// ones, like the stars of the title screen. Their light rises and falls on
+// the scene's clock, so the twinkle stops while the scene's time is paused.
+void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds)
 {
     for (const DistantStar& star : stars) {
         const float size = smallestDistantStar
             + star.brightness * (largestDistantStar - smallestDistantStar);
-        const auto level = static_cast<unsigned char>(255.0f * star.brightness);
+        const float light = star.brightness * twinkleLight(star.twinkle, sceneSeconds);
+        const auto level = static_cast<unsigned char>(255.0f * light);
         const Color colour = {level, level, level, 255};
         DrawSphereEx(toRaylib(star.position), size, 4, 4, colour);
     }
@@ -129,7 +131,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
 
     BeginMode3D(toRaylibCamera(debugScene.camera()));
     if (toggles.distantStars) {
-        drawDistantStars(debugScene.distantStars());
+        drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds());
     }
     if (toggles.centreMarker) {
         drawCentreMarker();

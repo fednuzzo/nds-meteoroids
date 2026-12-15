@@ -21,8 +21,8 @@ This is a demonstration project, built on purpose. It is not a customer case.
 
 ## Status
 
-Early stage: the game opens on a title screen, with stars flying behind the
-name and a menu under it, moved with the arrow keys and confirmed with Enter.
+Early stage: the game opens on a title screen, with twinkling stars flying
+behind the name and a menu under it, moved with the arrow keys and confirmed with Enter.
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game. There is no match to
@@ -50,7 +50,8 @@ few seconds in the bottom-right corner. Its credits and licence are in
 
 In the debug scene the player is a free-flying camera inside a sphere of
 radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
-stars all round help to find one's bearings. A panel shows the camera's
+stars all round help to find one's bearings; they twinkle on the scene's
+clock, so they stand still while its time is paused. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
