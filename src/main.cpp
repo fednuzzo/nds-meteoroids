@@ -2,12 +2,14 @@
 
 #include "game/debug_scene.h"
 #include "game/now_playing.h"
+#include "game/options_screen.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
+#include "view/options_view.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
@@ -87,8 +89,10 @@ int main()
     // written again whenever an option changes.
     const std::filesystem::path settingsPath =
         std::filesystem::path(GetApplicationDirectory()) / settingsFileName;
-    DebugScene debugScene(loadSettings(settingsPath));
-    DebugToggles savedSettings = debugScene.toggles();
+    DebugToggles settings = loadSettings(settingsPath);
+    DebugScene debugScene(settings);
+    // The options, opened over the title or over the paused debug scene.
+    OptionsScreen options(settings);
 
     // The background music plays over and over, on every screen (ADR-10).
     // Its file sits next to the executable; if it is missing or cannot be
@@ -128,25 +132,39 @@ int main()
 
         ScreenInput screenInput;
 
-        switch (screen) {
-        case Screen::Title: {
-            const TitleChoice choice =
-                titleScreen.update(GetFrameTime(), readMenuInput());
-            screenInput.debugChosen = choice == TitleChoice::OpenDebug;
-            quitChosen = choice == TitleChoice::Quit;
-            break;
-        }
-        case Screen::Debug: {
-            const DebugSceneRequest request =
-                debugScene.update(readDebugSceneInput(), GetFrameTime());
-            screenInput.backToTitleChosen =
-                request == DebugSceneRequest::BackToTitle;
-            if (debugScene.toggles() != savedSettings) {
-                saveSettings(settingsPath, debugScene.toggles());
-                savedSettings = debugScene.toggles();
+        if (options.isOpen()) {
+            // Only the options listen to the keys. The title's stars keep
+            // flying; the debug scene is paused under them anyway.
+            if (options.update(readMenuInput(), settings) == OptionsScreenEvent::Changed) {
+                saveSettings(settingsPath, settings);
+                debugScene.setToggles(settings);
             }
-            break;
-        }
+            if (screen == Screen::Title) {
+                titleScreen.update(GetFrameTime(), MenuInput{});
+            }
+        } else {
+            switch (screen) {
+            case Screen::Title: {
+                const TitleChoice choice =
+                    titleScreen.update(GetFrameTime(), readMenuInput());
+                screenInput.debugChosen = choice == TitleChoice::OpenDebug;
+                quitChosen = choice == TitleChoice::Quit;
+                if (choice == TitleChoice::OpenOptions) {
+                    options.open(settings);
+                }
+                break;
+            }
+            case Screen::Debug: {
+                const DebugSceneRequest request =
+                    debugScene.update(readDebugSceneInput(), GetFrameTime());
+                screenInput.backToTitleChosen =
+                    request == DebugSceneRequest::BackToTitle;
+                if (request == DebugSceneRequest::OpenOptions) {
+                    options.open(settings);
+                }
+                break;
+            }
+            }
         }
         screen = nextScreen(screen, screenInput);
 
@@ -164,12 +182,13 @@ int main()
         BeginDrawing();
         switch (screen) {
         case Screen::Title:
-            drawTitleScreen(titleScreen);
+            drawTitleScreen(titleScreen, !options.isOpen());
             break;
         case Screen::Debug:
-            drawDebugScene(debugScene);
+            drawDebugScene(debugScene, !options.isOpen());
             break;
         }
+        drawOptionsScreen(options, UiScale(GetScreenHeight()));
         if (musicPlaying) {
             drawNowPlaying(backgroundTrack, nowPlaying.alpha(), UiScale(GetScreenHeight()));
         }

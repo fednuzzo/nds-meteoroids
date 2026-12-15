@@ -23,12 +23,12 @@ MenuInput confirm()
 
 } // namespace
 
-TEST_CASE("the title screen shows the game's name and a menu with Debug and Esci")
+TEST_CASE("the title screen shows the game's name and a menu with Debug, Opzioni and Esci")
 {
     TitleScreen titleScreen(1);
 
     REQUIRE(std::string(TitleScreen::titleText) == "METEOROIDS");
-    REQUIRE(titleScreen.menu().entries() == std::vector<std::string>{"Debug", "Esci"});
+    REQUIRE(titleScreen.menu().entries() == std::vector<std::string>{"Debug", "Opzioni", "Esci"});
     REQUIRE(titleScreen.menu().selectedIndex() == 0);
 }
 
@@ -38,9 +38,17 @@ TEST_CASE("Enter on Debug asks for the debug scene")
     REQUIRE(titleScreen.update(0.0f, confirm()) == TitleChoice::OpenDebug);
 }
 
+TEST_CASE("Enter on Opzioni asks for the options")
+{
+    TitleScreen titleScreen(1);
+    REQUIRE(titleScreen.update(0.0f, down()) == TitleChoice::None);
+    REQUIRE(titleScreen.update(0.0f, confirm()) == TitleChoice::OpenOptions);
+}
+
 TEST_CASE("Enter on Esci asks to quit the game")
 {
     TitleScreen titleScreen(1);
+    titleScreen.update(0.0f, down());
     REQUIRE(titleScreen.update(0.0f, down()) == TitleChoice::None);
     REQUIRE(titleScreen.update(0.0f, confirm()) == TitleChoice::Quit);
 }

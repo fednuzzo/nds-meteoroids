@@ -40,12 +40,15 @@ void drawCentredText(const char* text, int fontSize, int y)
 
 } // namespace
 
-void drawTitleScreen(const TitleScreen& titleScreen)
+void drawTitleScreen(const TitleScreen& titleScreen, bool showTitleAndMenu)
 {
     const UiScale scale(GetScreenHeight());
 
     ClearBackground(BLACK);
     drawStars(titleScreen.starfield(), scale);
+    if (!showTitleAndMenu) {
+        return;
+    }
 
     const int fontSize = scale.px(titleFontSize);
     const int titleY = GetScreenHeight() / 2 - fontSize;

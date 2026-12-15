@@ -35,7 +35,6 @@ TEST_CASE("the options menu has one entry for each thing of the scene")
     toggles.centreMarker = false;
     const OptionsMenu options(toggles);
 
-    REQUIRE(std::string(OptionsMenu::headingText) == "OPZIONI");
     REQUIRE(options.menu().entries() == std::vector<std::string>{
         "Sfera dei confini: ON",
         "Riferimento al centro: OFF",

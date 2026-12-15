@@ -8,6 +8,8 @@
 namespace {
 
 // Sizes for a window 720 high; drawn through UiScale (ADR-9).
+constexpr int headingFontSize = 72;
+constexpr int gapBelowHeading = 24;
 constexpr int entryFontSize = 32;
 constexpr int entryLineHeight = 44;
 constexpr int boxPadding = 20;
@@ -46,4 +48,15 @@ void drawMenu(const Menu& menu, int centreX, int top, const UiScale& scale)
         const Color colour = i == menu.selectedIndex() ? YELLOW : WHITE;
         DrawText(text.c_str(), centreX - textWidth / 2, y, fontSize, colour);
     }
+}
+
+void drawMenuWithHeading(const char* heading, const Menu& menu, const UiScale& scale)
+{
+    const int fontSize = scale.px(headingFontSize);
+    const int centreX = GetScreenWidth() / 2;
+    const int headingY = GetScreenHeight() / 2 - fontSize - scale.px(gapBelowHeading);
+    const int headingWidth = MeasureText(heading, fontSize);
+    DrawText(heading, centreX - headingWidth / 2, headingY, fontSize, YELLOW);
+
+    drawMenu(menu, centreX, GetScreenHeight() / 2, scale);
 }

@@ -4,12 +4,13 @@ namespace {
 
 // The menu's entries, in the order they are shown.
 constexpr std::size_t debugIndex = 0;
-constexpr std::size_t quitIndex = 1;
+constexpr std::size_t optionsIndex = 1;
+constexpr std::size_t quitIndex = 2;
 
 } // namespace
 
 TitleScreen::TitleScreen(unsigned int seed)
-    : menu_({debugEntry, quitEntry})
+    : menu_({debugEntry, optionsEntry, quitEntry})
     , starfield_(starCount, seed)
 {
 }
@@ -21,6 +22,9 @@ TitleChoice TitleScreen::update(float seconds, const MenuInput& input)
     const std::optional<std::size_t> chosen = menu_.update(input);
     if (chosen == debugIndex) {
         return TitleChoice::OpenDebug;
+    }
+    if (chosen == optionsIndex) {
+        return TitleChoice::OpenOptions;
     }
     if (chosen == quitIndex) {
         return TitleChoice::Quit;

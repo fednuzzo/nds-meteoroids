@@ -24,8 +24,17 @@ This is a demonstration project, built on purpose. It is not a customer case.
 Early stage: the game opens on a title screen, with stars flying behind the
 name and a menu under it, moved with the arrow keys and confirmed with Enter.
 "Debug" opens the debug scene, the test bench where game elements are tried
-one at a time before they enter the game; "Esci" closes the game. Esc does
-not close the game. There is no match to play yet.
+one at a time before they enter the game; "Opzioni" opens the options;
+"Esci" closes the game. Esc does not close the game. There is no match to
+play yet.
+
+The options are reached from the title and from the pause menu. They have two
+parts: "Grafica" (how the game is shown, still to come) and "Interfaccia"
+(what the debug scene shows: the sphere, the centre marker, the panel and the
+stars, each ON or OFF). Esc goes back one level at a time. The options are
+saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
+read back the next time the game starts; delete the file to go back to the
+defaults (everything ON).
 
 The window opens at 1280×720 and can be resized by dragging its edge, down to
 640×360. Text, menus and the panel grow and shrink with the window's height;
@@ -42,11 +51,7 @@ stars all round help to find one's bearings. A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
 menu ("Continua", "Opzioni", "Torna al titolo"): while it is open the scene
-stands still. "Opzioni" shows or hides the sphere, the centre marker, the
-panel and the stars, each ON or OFF. The options are saved in
-`meteoroids-settings.json`, next to the executable (in `build/`), and read
-back the next time the game starts; delete the file to go back to the
-defaults (everything ON).
+stands still.
 
 ## Debug scene keys
 
@@ -61,7 +66,7 @@ defaults (everything ON).
 | T | slow motion on or off |
 | N | one frame on, while paused |
 | R | put the camera and the time back as they started (not the options) |
-| Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter); in the options, back to the pause menu |
+| Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter); in the options, back one level |
 
 ## Building
 

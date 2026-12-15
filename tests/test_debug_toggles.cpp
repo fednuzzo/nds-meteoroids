@@ -7,12 +7,6 @@ using Catch::Matchers::WithinAbs;
 
 namespace {
 
-// The options menu's entries, in the order they are shown.
-constexpr int boundsSphereEntry = 0;
-constexpr int centreMarkerEntry = 1;
-constexpr int infoPanelEntry = 2;
-constexpr int distantStarsEntry = 3;
-
 void press(DebugScene& scene, bool DebugSceneInput::*key)
 {
     DebugSceneInput input;
@@ -20,39 +14,19 @@ void press(DebugScene& scene, bool DebugSceneInput::*key)
     scene.update(input, 0.0f);
 }
 
-void pressMenuKey(DebugScene& scene, bool MenuInput::*key)
-{
-    DebugSceneInput input;
-    input.menu.*key = true;
-    scene.update(input, 0.0f);
-}
-
-// Esc, down to "Opzioni", Enter: the options menu opens on its first entry.
-void openOptions(DebugScene& scene)
-{
-    pressMenuKey(scene, &MenuInput::back);
-    pressMenuKey(scene, &MenuInput::down);
-    pressMenuKey(scene, &MenuInput::confirm);
-}
-
-// Into the options, switch one entry, then Esc twice: back to the pause
-// menu, then back to the scene.
-void switchOption(DebugScene& scene, int entry)
-{
-    openOptions(scene);
-    for (int i = 0; i < entry; ++i) {
-        pressMenuKey(scene, &MenuInput::down);
-    }
-    pressMenuKey(scene, &MenuInput::confirm);
-    pressMenuKey(scene, &MenuInput::back); // back to the pause menu
-    pressMenuKey(scene, &MenuInput::back); // back to the scene
-}
-
 bool everythingShown(const DebugScene& scene)
 {
     const DebugToggles& toggles = scene.toggles();
     return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
         && toggles.distantStars;
+}
+
+// What the options hand over when one of them is switched off.
+DebugToggles withOff(bool DebugToggles::*option)
+{
+    DebugToggles toggles;
+    toggles.*option = false;
+    return toggles;
 }
 
 } // namespace
@@ -70,38 +44,9 @@ TEST_CASE("a scene can start with the options given, such as the saved ones")
 
     const DebugScene scene(saved);
     REQUIRE(scene.toggles() == saved);
-    REQUIRE(scene.optionsMenu().menu().entries()[infoPanelEntry]
-        == "Pannello informazioni: OFF");
 }
 
-TEST_CASE("Opzioni in the pause menu opens the options, and Esc goes back to the pause")
-{
-    DebugScene scene;
-    openOptions(scene);
-    REQUIRE(scene.isOptionsMenuOpen());
-    REQUIRE(scene.pauseMenu().isOpen());
-    REQUIRE(scene.optionsMenu().menu().selectedIndex() == 0);
-
-    pressMenuKey(scene, &MenuInput::back);
-    REQUIRE_FALSE(scene.isOptionsMenuOpen());
-    REQUIRE(scene.pauseMenu().isOpen());
-}
-
-TEST_CASE("with the options open, the scene still stands still")
-{
-    DebugScene scene;
-    openOptions(scene);
-
-    DebugSceneInput forward;
-    forward.camera.forward = 1.0f;
-    scene.update(forward, 1.0f);
-
-    REQUIRE_THAT(scene.camera().position().z, WithinAbs(0.0, 1e-6));
-    REQUIRE_THAT(scene.clock().elapsedSeconds(), WithinAbs(0.0, 1e-6));
-    REQUIRE_FALSE(scene.isMouseCaptured());
-}
-
-TEST_CASE("each option hides and shows its own thing, leaving the rest as it is")
+TEST_CASE("the scene shows what the options handed over say, one thing at a time")
 {
     bool DebugToggles::*const options[] = {
         &DebugToggles::boundsSphere,
@@ -109,19 +54,16 @@ TEST_CASE("each option hides and shows its own thing, leaving the rest as it is"
         &DebugToggles::infoPanel,
         &DebugToggles::distantStars,
     };
-    const int entries[] = {
-        boundsSphereEntry, centreMarkerEntry, infoPanelEntry, distantStarsEntry,
-    };
 
     for (int i = 0; i < 4; ++i) {
         DebugScene scene;
 
-        switchOption(scene, entries[i]);
+        scene.setToggles(withOff(options[i]));
         for (int j = 0; j < 4; ++j) {
             REQUIRE(scene.toggles().*options[j] == (i != j));
         }
 
-        switchOption(scene, entries[i]);
+        scene.setToggles(DebugToggles{});
         REQUIRE(everythingShown(scene));
     }
 }
@@ -129,7 +71,7 @@ TEST_CASE("each option hides and shows its own thing, leaving the rest as it is"
 TEST_CASE("a hidden sphere still keeps the player inside")
 {
     DebugScene scene;
-    switchOption(scene, boundsSphereEntry);
+    scene.setToggles(withOff(&DebugToggles::boundsSphere));
     REQUIRE_FALSE(scene.toggles().boundsSphere);
 
     DebugSceneInput forward;
@@ -172,8 +114,10 @@ TEST_CASE("R puts camera and time back as they were on entering")
 TEST_CASE("R leaves the options as they are")
 {
     DebugScene scene;
-    switchOption(scene, centreMarkerEntry);
-    switchOption(scene, distantStarsEntry);
+    DebugToggles options;
+    options.centreMarker = false;
+    options.distantStars = false;
+    scene.setToggles(options);
 
     press(scene, &DebugSceneInput::reset);
 
