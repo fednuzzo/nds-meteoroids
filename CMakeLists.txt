@@ -21,6 +21,16 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(raylib)
 
+# nlohmann/json reads and writes the settings file. It is downloaded the
+# same way, at a fixed version, and checked against its SHA-256.
+FetchContent_Declare(
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+    URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 # Game logic: plain C++ with no raylib, shared by the game and the tests.
 add_library(meteoroids_logic STATIC
     src/game/bounds_sphere.cpp
@@ -32,11 +42,14 @@ add_library(meteoroids_logic STATIC
     src/game/options_menu.cpp
     src/game/pause_menu.cpp
     src/game/scene_clock.cpp
+    src/game/settings.cpp
     src/game/screen_flow.cpp
     src/game/starfield.cpp
     src/game/title_screen.cpp
 )
 target_include_directories(meteoroids_logic PUBLIC src)
+# Only the settings use JSON: the rest of the game never sees it.
+target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 
 # The game: the logic, plus the drawing and input done with raylib.
 add_executable(meteoroids
@@ -79,6 +92,7 @@ add_executable(meteoroids_tests
     tests/test_pause_menu.cpp
     tests/test_scene_clock.cpp
     tests/test_screen_flow.cpp
+    tests/test_settings.cpp
     tests/test_starfield.cpp
     tests/test_title_screen.cpp
     tests/test_vec3.cpp

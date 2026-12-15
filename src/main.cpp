@@ -2,11 +2,13 @@
 
 #include "game/debug_scene.h"
 #include "game/screen_flow.h"
+#include "game/settings.h"
 #include "game/title_screen.h"
 #include "view/debug_scene_view.h"
 #include "view/title_screen_view.h"
 
 #include <ctime>
+#include <filesystem>
 
 namespace {
 
@@ -73,7 +75,12 @@ int main()
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
-    DebugScene debugScene;
+    // The user's settings live in a file next to the executable: read now,
+    // written again whenever an option changes.
+    const std::filesystem::path settingsPath =
+        std::filesystem::path(GetApplicationDirectory()) / settingsFileName;
+    DebugScene debugScene(loadSettings(settingsPath));
+    DebugToggles savedSettings = debugScene.toggles();
 
     bool quitChosen = false;
 
@@ -94,6 +101,10 @@ int main()
                 debugScene.update(readDebugSceneInput(), GetFrameTime());
             screenInput.backToTitleChosen =
                 request == DebugSceneRequest::BackToTitle;
+            if (debugScene.toggles() != savedSettings) {
+                saveSettings(settingsPath, debugScene.toggles());
+                savedSettings = debugScene.toggles();
+            }
             break;
         }
         }

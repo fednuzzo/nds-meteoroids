@@ -51,6 +51,11 @@ public:
     static constexpr int distantStarCount = 500;
     static constexpr unsigned int distantStarSeed = 2026;
 
+    // A scene with everything shown.
+    DebugScene() = default;
+    // A scene starting with the options given, such as the saved ones.
+    explicit DebugScene(const DebugToggles& options);
+
     // Advances the scene by `seconds` of real time with this frame's input,
     // and says whether the player asked to go back to the title.
     DebugSceneRequest update(const DebugSceneInput& input, float seconds);

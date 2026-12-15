@@ -1,5 +1,10 @@
 #include "debug_scene.h"
 
+DebugScene::DebugScene(const DebugToggles& options)
+    : toggles_(options)
+{
+}
+
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
 {
     if (optionsMenuOpen_) {
