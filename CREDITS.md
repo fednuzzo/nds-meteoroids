@@ -45,7 +45,16 @@ repository to use or share it by itself; download it from Pixabay instead.
   <https://pixabay.com/service/license-summary/>
 - **Used as:** the click of the menus, each time one is used.
 
-As with the music, the Pixabay Content License allows the sound to be used in
+### Laser
+
+- **File:** `assets/sounds/ahmed-abdulaal-laser.mp3`
+- **Author:** ahmed_abdulaal
+- **Source:** Pixabay, <https://pixabay.com/> (downloaded on 16 December 2026)
+- **Licence:** Pixabay Content License,
+  <https://pixabay.com/service/license-summary/>
+- **Used as:** the shot of the lasers, each time the ship fires a pair.
+
+As with the music, the Pixabay Content License allows the sounds to be used in
 the game for free, not to be redistributed or sold on its own: please do not
 take the MP3 out of this repository to use or share it by itself; download it
 from Pixabay instead.

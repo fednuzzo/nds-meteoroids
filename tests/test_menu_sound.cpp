@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "game/laser_sound.h"
+#include "game/lasers.h"
 #include "game/menu_sound.h"
 
 #include <string>
@@ -37,4 +39,14 @@ TEST_CASE("no key, no click; and Esc is silent where it does nothing")
     REQUIRE_FALSE(menuClicks(MenuInput{}));
     REQUIRE_FALSE(menuClicks(press(&MenuInput::back), false));
     REQUIRE(menuClicks(press(&MenuInput::down), false));
+}
+
+TEST_CASE("the lasers sound with ahmed_abdulaal's Laser, with voices enough for three shots a second")
+{
+    REQUIRE(std::string(laserShotSound.author) == "ahmed_abdulaal");
+    REQUIRE(std::string(laserShotSound.file) == "assets/sounds/ahmed-abdulaal-laser.mp3");
+    REQUIRE(laserShotSound.volume > 0.0f);
+    REQUIRE(laserShotSound.volume <= 1.0f);
+    // As many voices as shots can overlap while one sound lasts.
+    REQUIRE(static_cast<float>(laser_sound::voices) >= laser_sound::seconds * laser_shot::shotsPerSecond);
 }

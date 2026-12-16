@@ -40,8 +40,9 @@ title.
   - Background music from files, with their credits: one track on the
     title's screens, another in the game's scenes (`NDS-METEOR-29`,
     `NDS-METEOR-74`): see "Look" below.
-  - The click of the menus from a file, with its credits (`NDS-METEOR-73`):
-    see "Look" below.
+  - Sound effects from files, with their credits: the click of the menus
+    (`NDS-METEOR-73`) and the shot of the lasers (`NDS-METEOR-77`): see
+    "Look" below.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
   - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
@@ -101,9 +102,11 @@ title.
   `NDS-METEOR-29` and `NDS-METEOR-74`, ADR-10).
   The menus click when used (moving, choosing, changing, going back), a
   short MP3 kept in `assets/sounds/` and loaded whole (decided in
-  `NDS-METEOR-73`, ADR-13). Other sounds are not decided yet.
-- The two music tracks, the menus' click and the logo are the only files in
-  the repository not made by code. Every such file has its title, author, source
+  `NDS-METEOR-73`, ADR-13). Each pair of lasers fired sounds a shot, a short
+  MP3 kept in `assets/sounds/` too (decided in `NDS-METEOR-77`, ADR-13).
+  Other sounds are not decided yet.
+- The two music tracks, the menus' click, the lasers' shot and the logo are
+  the only files in the repository not made by code. Every such file has its title, author, source
   and licence in `CREDITS.md`.
 
 ## Stack
