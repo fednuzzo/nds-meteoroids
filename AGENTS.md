@@ -41,6 +41,27 @@ title.
     "Look" below.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
+  - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
+    they are born outside the boundary sphere, fly straight through it and,
+    once out on the far side, have got past (only if they had been inside).
+    Nothing comes back in from the opposite side. The player's aim is to let
+    as few as possible get past.
+  - Five sizes and levels of difficulty (`NDS-METEOR-49`, `NDS-METEOR-51`,
+    `NDS-METEOR-52`): large, medium, normal, small, tiny, the smaller the
+    faster. A meteoroid hit breaks into two of the next size down as many
+    times as the level says (Facile 1, Normale 2, Difficile 3, Estrema 4);
+    the last size of the level, hit, vanishes.
+  - Meteoroids that touch bounce off each other, whole (`NDS-METEOR-55`).
+  - The shield (`NDS-METEOR-56`, `NDS-METEOR-53`): while fully charged it
+    turns a meteoroid away and is spent; it charges again in 5, 10, 15 or 30
+    seconds as the level says. Only without it does a meteoroid destroy the
+    ship, which then comes back at the centre once the space round it is
+    clear.
+  - A steady stream instead of waves (`NDS-METEOR-57`): a large meteoroid is
+    born every 5, 4, 3 or 2 seconds, with at most 10, 18, 24 or 32 large ones
+    at once, as the level says; about 15% of them head straight for the ship.
+- Still to be decided, so still the baseline: the points for each size, the
+  lives and the rest of the campaign.
 
 ## Look
 
