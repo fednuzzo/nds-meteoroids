@@ -34,3 +34,23 @@ TEST_CASE("Esc does nothing on the briefing: there is no way back")
     esc.back = true;
     REQUIRE_FALSE(screen.update(esc));
 }
+
+TEST_CASE("the tutorial's debriefing says Addestramento completato!")
+{
+    const Briefing debriefing = tutorialDebriefing();
+    REQUIRE(debriefing.title == "Addestramento completato!");
+    REQUIRE_FALSE(debriefing.text.empty());
+}
+
+TEST_CASE("the debriefing has only Torna al titolo, and Esc does nothing")
+{
+    BriefingScreen screen(tutorialDebriefing(), BriefingScreen::backToTitleEntry);
+    REQUIRE(screen.menu().entries() == std::vector<std::string>{"Torna al titolo"});
+
+    MenuInput esc;
+    esc.back = true;
+    REQUIRE_FALSE(screen.update(esc));
+    MenuInput enter;
+    enter.confirm = true;
+    REQUIRE(screen.update(enter));
+}

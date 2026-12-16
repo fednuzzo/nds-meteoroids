@@ -9,6 +9,7 @@ enum class Screen {
     ChooseDifficulty, // "Nuova campagna": the level of difficulty of the campaign
     Briefing,         // the briefing that opens a mission
     Mission,          // a mission of the campaign, out of the debug scene
+    Debriefing,       // the screen that closes a finished mission
 };
 
 // The screen shown when the game starts.
@@ -22,6 +23,7 @@ struct ScreenInput {
     bool difficultyChosen = false;  // a level chosen for the campaign
     bool difficultyBack = false;    // Esc on the choice of the level
     bool missionStarted = false;    // "Inizia missione" chosen in the briefing
+    bool missionCompleted = false;  // the mission's last micro mission is done
 };
 
 // The screen to show next, given the current one and this frame's input.

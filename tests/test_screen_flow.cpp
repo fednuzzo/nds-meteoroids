@@ -86,3 +86,11 @@ TEST_CASE("a mission stays until Torna al titolo, which goes back to the title")
     REQUIRE(nextScreen(Screen::Mission, debugChosen()) == Screen::Mission);
     REQUIRE(nextScreen(Screen::Mission, backToTitleChosen()) == Screen::Title);
 }
+
+TEST_CASE("a finished mission goes to the debriefing, and Torna al titolo to the title")
+{
+    REQUIRE(nextScreen(Screen::Mission, with(&ScreenInput::missionCompleted)) == Screen::Debriefing);
+    REQUIRE(nextScreen(Screen::Debriefing, nothingPressed) == Screen::Debriefing);
+    REQUIRE(nextScreen(Screen::Debriefing, with(&ScreenInput::difficultyBack)) == Screen::Debriefing);
+    REQUIRE(nextScreen(Screen::Debriefing, backToTitleChosen()) == Screen::Title);
+}

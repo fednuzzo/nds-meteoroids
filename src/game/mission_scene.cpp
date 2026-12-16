@@ -43,6 +43,10 @@ MissionSceneRequest MissionScene::update(const MissionSceneInput& input, float s
     flightInput.fire = input.fire;
     // In a mission the scene's time is real time.
     flight_.update(seconds, seconds, flightInput, difficulty_);
+    const auto& director = flight_.missionDirector();
+    if (director && director->finished()) {
+        return MissionSceneRequest::Completed;
+    }
     return MissionSceneRequest::None;
 }
 

@@ -28,6 +28,7 @@ TEST_CASE("the title's screens play the title's track, the game's scenes the gam
     REQUIRE(&trackFor(Screen::Title) == &titleTrack);
     REQUIRE(&trackFor(Screen::ChooseDifficulty) == &titleTrack);
     REQUIRE(&trackFor(Screen::Briefing) == &titleTrack);
+    REQUIRE(&trackFor(Screen::Debriefing) == &titleTrack);
     REQUIRE(&trackFor(Screen::Mission) == &inGameTrack);
     REQUIRE(&trackFor(Screen::Debug) == &inGameTrack);
 }

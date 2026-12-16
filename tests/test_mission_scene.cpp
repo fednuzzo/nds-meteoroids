@@ -175,3 +175,24 @@ TEST_CASE("once the four buoys are found and Completato has shown, Muoviti start
     }
     REQUIRE(length(scene.flight().camera().position()) > 0.5f);
 }
+
+TEST_CASE("once the last micro mission's Completato has shown, the scene asks for the debriefing")
+{
+    MicroMission last;
+    last.name = "Ultima";
+    MissionScene scene;
+    scene.start(Mission{"Prova", {last}}, Difficulty::Normal);
+    REQUIRE(scene.update(MissionSceneInput{}, 0.0f) == MissionSceneRequest::None);
+    wait(scene, mission::completedSeconds - 0.1f);
+    REQUIRE(scene.update(MissionSceneInput{}, 0.0f) == MissionSceneRequest::None);
+    wait(scene, 0.2f);
+    REQUIRE(scene.update(MissionSceneInput{}, 0.0f) == MissionSceneRequest::Completed);
+}
+
+TEST_CASE("the tutorial in the mission scene does not ask for the debriefing while it is under way")
+{
+    MissionScene scene = tutorialScene();
+    for (int frame = 0; frame < 600; ++frame) {
+        REQUIRE(scene.update(MissionSceneInput{}, 1.0f / 60.0f) == MissionSceneRequest::None);
+    }
+}

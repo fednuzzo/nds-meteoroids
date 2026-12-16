@@ -20,6 +20,7 @@ enum class MissionSceneRequest {
     None,        // stay in the mission
     BackToTitle, // "Torna al titolo" was chosen in the pause menu
     OpenOptions, // "Opzioni" was chosen: the game opens the options over it
+    Completed,   // the last micro mission is done and its "Completato" has shown
 };
 
 // The scene of a mission (Federico's decisions, NDS-METEOR-67, -72): where

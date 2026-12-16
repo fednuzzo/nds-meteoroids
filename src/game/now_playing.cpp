@@ -6,6 +6,7 @@ const Track& trackFor(Screen screen)
     case Screen::Title:
     case Screen::ChooseDifficulty:
     case Screen::Briefing:
+    case Screen::Debriefing:
         return titleTrack;
     case Screen::Mission:
     case Screen::Debug:
