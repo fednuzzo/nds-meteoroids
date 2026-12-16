@@ -40,6 +40,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 # Game logic: plain C++ with no raylib, shared by the game and the tests.
 add_library(meteoroids_logic STATIC
     src/game/aim.cpp
+    src/game/app_icon.cpp
     src/game/alien_target.cpp
     src/game/bonus.cpp
     src/game/bounds_sphere.cpp
@@ -105,9 +106,36 @@ target_include_directories(meteoroids_logic PUBLIC src)
 # Only the settings use JSON: the rest of the game never sees it.
 target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 
+# The app's icon is drawn by code while the game is built (NDS-METEOR-97):
+# meteoroids_icon paints it from src/game/app_icon into a set of pictures, and
+# macOS's iconutil turns them into Meteoroids.icns. Nothing goes into the
+# repository.
+add_executable(meteoroids_icon tools/make_icon.cpp)
+target_link_libraries(meteoroids_icon PRIVATE meteoroids_logic raylib)
+if(APPLE)
+    target_link_libraries(meteoroids_icon PRIVATE "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
+endif()
+set(METEOROIDS_ICONSET ${CMAKE_BINARY_DIR}/Meteoroids.iconset)
+set(METEOROIDS_ICNS ${CMAKE_BINARY_DIR}/Meteoroids.icns)
+add_custom_command(
+    OUTPUT ${METEOROIDS_ICNS}
+    COMMAND ${CMAKE_COMMAND} -E rm -rf ${METEOROIDS_ICONSET}
+    COMMAND meteoroids_icon ${METEOROIDS_ICONSET}
+    COMMAND iconutil --convert icns --output ${METEOROIDS_ICNS} ${METEOROIDS_ICONSET}
+    DEPENDS meteoroids_icon
+    COMMENT "Drawing the app's icon"
+    VERBATIM
+)
+set_source_files_properties(${METEOROIDS_ICNS} PROPERTIES
+    GENERATED TRUE
+    MACOSX_PACKAGE_LOCATION Resources
+)
+
 # The game: the logic, plus the drawing and input done with raylib. It is
-# built as an app, Meteoroids.app, with its Info.plist (NDS-METEOR-95).
+# built as an app, Meteoroids.app, with its Info.plist (NDS-METEOR-95) and
+# its icon.
 add_executable(meteoroids MACOSX_BUNDLE
+    ${METEOROIDS_ICNS}
     src/main.cpp
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
@@ -139,6 +167,7 @@ set_target_properties(meteoroids PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
     MACOSX_BUNDLE_COPYRIGHT "Nuzzo Dev Studio"
+    MACOSX_BUNDLE_ICON_FILE "Meteoroids.icns"
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/cmake/Info.plist.in
 )
 # Files that are not made by code (the music, ADR-10, the studio's logo,
@@ -173,6 +202,7 @@ enable_testing()
 add_executable(meteoroids_tests
     tests/test_aim.cpp
     tests/test_alien_target.cpp
+    tests/test_app_icon.cpp
     tests/test_bonus.cpp
     tests/test_bounds_sphere.cpp
     tests/test_briefing.cpp

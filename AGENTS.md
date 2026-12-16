@@ -111,6 +111,11 @@ title.
 - One image only: the studio's logo, shown on the title screen, a transparent
   PNG in `assets/images/` converted from the studio's official vector logo
   (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out.
+- The app's icon is drawn by code while the game is built
+  (`tools/make_icon.cpp`, from `src/game/app_icon`): a meteoroid in glowing
+  wireframe over a dark sky with a few stars, in macOS's rounded square. Its
+  pictures stay in the build folder; none goes into the repository
+  (`NDS-METEOR-97`).
 - Sound: background music plays over and over, MP3s kept in `assets/music/`
   and read by streaming: one track on the title's screens (title, choice of
   the level, briefing), another in the game's scenes (mission, debug scene);
