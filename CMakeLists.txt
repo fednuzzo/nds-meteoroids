@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.25)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0")
 set(CMAKE_OSX_ARCHITECTURES "arm64")
 
-project(Meteoroids VERSION 0.8 LANGUAGES C CXX)
+project(Meteoroids VERSION 0.9 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -230,23 +230,6 @@ if(APPLE)
         "-framework IOKit"
         "-framework OpenGL"
     )
-
-    # The package to pass to another Mac (NDS-METEOR-98): a disk image,
-    # Meteoroids-<version>.dmg, with the app and a link to Applications to
-    # drag it onto. `cmake --build build --target package` makes it in the
-    # build folder; it never goes into the repository. Only the game goes in
-    # it, not what the libraries it is built with would install.
-    install(TARGETS meteoroids BUNDLE DESTINATION . COMPONENT game)
-    set(CPACK_GENERATOR DragNDrop)
-    set(CPACK_PACKAGE_NAME "Meteoroids")
-    set(CPACK_PACKAGE_VENDOR "Nuzzo Dev Studio")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-    set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}")
-    set(CPACK_DMG_VOLUME_NAME "Meteoroids")
-    set(CPACK_COMPONENTS_ALL game)
-    set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
-    set(CPACK_DMG_FORMAT UDZO)
-    include(CPack)
 elseif(WIN32)
     # On Windows the files not made by code sit next to Meteoroids.exe, where
     # the game looks for them out of an app (src/game/resource_paths).
@@ -257,6 +240,38 @@ elseif(WIN32)
     # MinGW's own libraries go inside the executable, so that it needs only
     # what every Windows has (ADR-14); the symbols for a debugger stay out.
     target_link_options(meteoroids PRIVATE -static -static-libgcc -static-libstdc++ -s)
+endif()
+
+# The packages to pass to another computer (NDS-METEOR-98, NDS-METEOR-103):
+# `cmake --build <folder> --target package` makes one in the build folder,
+# and scripts/packages.sh makes both, in dist/. They never go into the
+# repository. Only the game goes in them, not what the libraries it is built
+# with would install.
+set(CPACK_PACKAGE_NAME "Meteoroids")
+set(CPACK_PACKAGE_VENDOR "Nuzzo Dev Studio")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_COMPONENTS_ALL game)
+set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+if(APPLE)
+    # For the Mac, a disk image, Meteoroids-<version>-macos-arm64.dmg, with
+    # the app and a link to Applications to drag it onto.
+    install(TARGETS meteoroids BUNDLE DESTINATION . COMPONENT game)
+    set(CPACK_GENERATOR DragNDrop)
+    set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}-macos-arm64")
+    set(CPACK_DMG_VOLUME_NAME "Meteoroids")
+    set(CPACK_DMG_FORMAT UDZO)
+    include(CPack)
+elseif(WIN32)
+    # For Windows, Meteoroids-<version>-windows-x64.zip, with one folder,
+    # Meteoroids, holding Meteoroids.exe and its assets: unzip it and start
+    # the game.
+    install(TARGETS meteoroids RUNTIME DESTINATION Meteoroids COMPONENT game)
+    install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets DESTINATION Meteoroids COMPONENT game)
+    set(CPACK_GENERATOR ZIP)
+    set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}-windows-x64")
+    set(CPACK_ARCHIVE_COMPONENT_INSTALL ON)
+    set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY OFF)
+    include(CPack)
 endif()
 
 # Tests: Catch2 is downloaded the same way as raylib, at a fixed version.
