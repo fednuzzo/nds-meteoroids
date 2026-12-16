@@ -4,6 +4,7 @@
 #include "game/meteoroid_field.h"
 #include "game/ship_model.h"
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 
@@ -101,14 +102,14 @@ TEST_CASE("a large meteoroid is born at once, then every five seconds, never mor
     MeteoroidField field;
     field.update(frame, bounds);
     REQUIRE(field.meteoroids().size() == 1);
-    field.update(meteoroid_field::spawnSeconds - 2.0f * frame, bounds);
+    field.update(meteoroidSpawnSecondsOf(Difficulty::Easy) - 2.0f * frame, bounds);
     REQUIRE(field.meteoroids().size() == 1);
     field.update(2.0f * frame, bounds);
     REQUIRE(field.meteoroids().size() == 2);
 
     for (int i = 0; i < 20; ++i) {
-        field.update(meteoroid_field::spawnSeconds / 4.0f, bounds);
-        REQUIRE(field.meteoroids().size() <= static_cast<std::size_t>(meteoroid_field::mostLarge));
+        field.update(meteoroidSpawnSecondsOf(Difficulty::Easy) / 4.0f, bounds);
+        REQUIRE(field.meteoroids().size() <= static_cast<std::size_t>(mostLargeMeteoroidsOf(Difficulty::Easy)));
     }
 }
 
@@ -409,4 +410,72 @@ TEST_CASE("the space round a point is clear when no meteoroid is near it, counti
     field.add(makeMeteoroid(0, MeteoroidSize::Large, 41, {20.0f, 0.0f, 0.0f})); // radius 6: reaches to 14
     REQUIRE_FALSE(field.clearAround({0.0f, 0.0f, 0.0f}, 15.0f));
     REQUIRE(field.clearAround({0.0f, 0.0f, 0.0f}, 13.0f));
+}
+
+TEST_CASE("at each level the large meteoroids are born as often as it says, never more than its most")
+{
+    for (const Difficulty level : {Difficulty::Easy, Difficulty::Normal, Difficulty::Hard, Difficulty::Extreme}) {
+        MeteoroidField field;
+        field.update(frame, bounds, level);
+        REQUIRE(field.meteoroids().size() == 1); // the first at once
+        field.update(meteoroidSpawnSecondsOf(level) - 2.0f * frame, bounds, level);
+        REQUIRE(field.meteoroids().size() == 1);
+        field.update(2.0f * frame, bounds, level);
+        REQUIRE(field.meteoroids().size() == 2);
+
+        std::size_t most = 0;
+        for (int i = 0; i < 200; ++i) {
+            field.update(meteoroidSpawnSecondsOf(level) / 2.0f, bounds, level);
+            std::size_t large = 0;
+            for (const Meteoroid& meteoroid : field.meteoroids()) {
+                large += meteoroid.size == MeteoroidSize::Large ? 1 : 0;
+            }
+            REQUIRE(large <= static_cast<std::size_t>(mostLargeMeteoroidsOf(level)));
+            most = std::max(most, large);
+        }
+        REQUIRE(most >= static_cast<std::size_t>(mostLargeMeteoroidsOf(level)) - 1);
+    }
+}
+
+TEST_CASE("an aimed meteoroid is born far out and heads straight for its target")
+{
+    MeteoroidField field(77);
+    const Vec3 target{12.0f, -5.0f, 20.0f};
+    for (int i = 0; i < 50; ++i) {
+        field.spawnAimedAt(bounds, target);
+    }
+    for (const Meteoroid& meteoroid : field.meteoroids()) {
+        REQUIRE(meteoroid.aimed);
+        REQUIRE_THAT(length(meteoroid.position - bounds.centre), WithinAbs(meteoroid_field::farDistance, 1e-2));
+        REQUIRE(meteoroid.visibility == 0.0f);
+        REQUIRE_THAT(length(meteoroid.velocity), WithinAbs(speedOf(MeteoroidSize::Large), 1e-4));
+        // Its path goes right through the target.
+        const Vec3 toTarget = normalized(target - meteoroid.position);
+        REQUIRE(length(toTarget - normalized(meteoroid.velocity)) < 1e-4f);
+    }
+}
+
+TEST_CASE("about one meteoroid in seven heads for the ship, and none when there is no ship")
+{
+    MeteoroidField field(2024);
+    const Vec3 ship{0.0f, 0.0f, 0.0f};
+    int born = 0;
+    int aimed = 0;
+    for (int i = 0; i < 2000; ++i) {
+        field.update(meteoroidSpawnSecondsOf(Difficulty::Extreme), bounds, Difficulty::Extreme, ship);
+        const Meteoroid& newest = field.meteoroids().back();
+        ++born;
+        aimed += newest.aimed ? 1 : 0;
+        field.clear(); // room for the next, at once
+    }
+    const float share = static_cast<float>(aimed) / static_cast<float>(born);
+    REQUIRE(share > 0.10f);
+    REQUIRE(share < 0.20f);
+
+    MeteoroidField noShip(2024);
+    for (int i = 0; i < 300; ++i) {
+        noShip.update(meteoroidSpawnSecondsOf(Difficulty::Extreme), bounds, Difficulty::Extreme);
+        REQUIRE_FALSE(noShip.meteoroids().back().aimed);
+        noShip.clear();
+    }
 }

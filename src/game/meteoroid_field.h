@@ -21,8 +21,11 @@
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace meteoroid_field {
-constexpr float spawnSeconds = 5.0f; // a large meteoroid every 5 seconds
-constexpr int mostLarge = 6;         // at most this many large ones in flight
+// How often a large one is born and how many may fly at once go by the
+// level of difficulty (meteoroidSpawnSecondsOf, mostLargeMeteoroidsOf).
+// This share of those born head straight for the ship, wherever it is at
+// that moment, so that standing still is not safe (Federico's decision).
+constexpr float aimedShare = 0.15f;
 // The stretch of a path inside the sphere (its chord) is never shorter than
 // this many times the radius.
 constexpr float shortestChordInRadii = 1.0f;
@@ -47,12 +50,14 @@ public:
     explicit MeteoroidField(unsigned int seed = 4900);
 
     // Moves everything on for `seconds` of the scene's time: a new large
-    // meteoroid every spawnSeconds while there is room, every meteoroid
+    // meteoroid as often as `difficulty` says while there is room, some of
+    // them aimed at the `ship` if it is there, every meteoroid
     // along its path and turning, those that touch bouncing off each other
     // (src/game/meteoroid_bounce), fading in or out; those once in the
     // sphere and then out of it counted as past, and those faded away
     // taken away.
-    void update(float seconds, const BoundsSphere& bounds);
+    void update(float seconds, const BoundsSphere& bounds,
+        Difficulty difficulty = Difficulty::Easy, std::optional<Vec3> ship = std::nullopt);
 
     // The lasers against the meteoroids, after both have moved: every laser
     // whose sweep this frame touches a meteoroid vanishes (it stops at the
@@ -63,6 +68,8 @@ public:
 
     // A large meteoroid born now, far outside `bounds`, on a path through it.
     void spawn(const BoundsSphere& bounds);
+    // A large meteoroid born now, as far out, heading straight for `target`.
+    void spawnAimedAt(const BoundsSphere& bounds, Vec3 target);
     // Puts `meteoroid` in flight just as it is, with a new id of its own.
     void add(Meteoroid meteoroid);
 
@@ -89,7 +96,8 @@ public:
 private:
     std::mt19937 random_;
     std::vector<Meteoroid> meteoroids_;
-    float sinceSpawn_ = meteoroid_field::spawnSeconds; // so the first comes at once
+    static constexpr float longAgo = 1000.0f;
+    float sinceSpawn_ = longAgo; // so the first comes at once
     int nextId_ = 1;
     int passed_ = 0;
     int destroyed_ = 0;

@@ -79,7 +79,21 @@ void MeteoroidField::spawn(const BoundsSphere& bounds)
     ++nextId_;
 }
 
-void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
+void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
+{
+    // Born as far out as the others, from anywhere round the sphere.
+    const Vec3 start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
+    const MeteoroidSize size = MeteoroidSize::Large;
+    Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
+    meteoroid.velocity = normalized(target - start) * speedOf(size);
+    meteoroid.visibility = 0.0f;
+    meteoroid.aimed = true;
+    meteoroids_.push_back(meteoroid);
+    ++nextId_;
+}
+
+void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
+    std::optional<Vec3> ship)
 {
     if (seconds <= 0.0f) {
         return;
@@ -87,8 +101,13 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
     sinceSpawn_ += seconds;
     const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
         [](const Meteoroid& m) { return m.size == MeteoroidSize::Large; });
-    if (sinceSpawn_ >= meteoroid_field::spawnSeconds && large < meteoroid_field::mostLarge) {
-        spawn(bounds);
+    if (sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty) && large < mostLargeMeteoroidsOf(difficulty)) {
+        std::uniform_real_distribution<float> chance(0.0f, 1.0f);
+        if (chance(random_) < meteoroid_field::aimedShare && ship) {
+            spawnAimedAt(bounds, *ship);
+        } else {
+            spawn(bounds);
+        }
         sinceSpawn_ = 0.0f;
     }
 
@@ -226,5 +245,5 @@ void MeteoroidField::clear()
     meteoroids_.clear();
     passed_ = 0;
     destroyed_ = 0;
-    sinceSpawn_ = meteoroid_field::spawnSeconds;
+    sinceSpawn_ = longAgo;
 }

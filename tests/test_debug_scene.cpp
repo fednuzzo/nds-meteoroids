@@ -3,6 +3,7 @@
 
 #include "game/debug_scene.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <string>
@@ -442,10 +443,15 @@ TEST_CASE("without its shield the ship is destroyed by a meteoroid, which bounce
 
     // The second, with the shield spent, destroys the ship.
     scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
-    const auto before = scene.meteoroids().size();
+    // Only the two thrown here are of normal size: the field's own are large.
+    auto thrown = [&scene] {
+        return std::count_if(scene.meteoroids().begin(), scene.meteoroids().end(),
+            [](const Meteoroid& meteoroid) { return meteoroid.size == MeteoroidSize::Normal; });
+    };
+    REQUIRE(thrown() == 2);
     REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shipLife().alive(); }));
     REQUIRE(scene.shipLife().destroyed() == 1);
-    REQUIRE(scene.meteoroids().size() == before); // the meteoroid bounced off whole
+    REQUIRE(thrown() == 2); // the meteoroid bounced off whole
     bool goingAway = false;
     for (const Meteoroid& meteoroid : scene.meteoroids()) {
         goingAway = goingAway || (meteoroid.size == MeteoroidSize::Normal && meteoroid.velocity.x > 0.0f);
@@ -507,6 +513,20 @@ TEST_CASE("R brings a destroyed ship back at once, with the count at zero")
     scene.update(reset, 0.0f);
     REQUIRE(scene.shipLife().alive());
     REQUIRE(scene.shipLife().destroyed() == 0);
+}
+
+TEST_CASE("in the debug scene more meteoroids come at a harder level")
+{
+    DebugScene easy;
+    DebugScene extreme;
+    easy.setDifficulty(Difficulty::Easy);
+    extreme.setDifficulty(Difficulty::Extreme);
+    for (int frame = 0; frame < 60 * 13 / 2; ++frame) { // six seconds and a half
+        easy.update(DebugSceneInput{}, 1.0f / 60.0f);
+        extreme.update(DebugSceneInput{}, 1.0f / 60.0f);
+    }
+    REQUIRE(easy.meteoroids().size() == 2);    // at once, then after 5 s
+    REQUIRE(extreme.meteoroids().size() == 4); // at once, then at 2, 4 and 6 s
 }
 
 TEST_CASE("the debug scene keeps the level of difficulty the game hands it")

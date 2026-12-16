@@ -8,15 +8,17 @@ struct Level {
     Difficulty difficulty;
     int splits;
     float shieldRechargeSeconds;
+    float meteoroidSpawnSeconds;
+    int mostLargeMeteoroids;
     const char* label;
     const char* settingName;
 };
 
 constexpr std::array<Level, 4> levels = {{
-    {Difficulty::Easy, 1, 5.0f, "Facile", "facile"},
-    {Difficulty::Normal, 2, 10.0f, "Normale", "normale"},
-    {Difficulty::Hard, 3, 15.0f, "Difficile", "difficile"},
-    {Difficulty::Extreme, 4, 30.0f, "Estrema", "estrema"},
+    {Difficulty::Easy, 1, 5.0f, 5.0f, 6, "Facile", "facile"},
+    {Difficulty::Normal, 2, 10.0f, 4.0f, 9, "Normale", "normale"},
+    {Difficulty::Hard, 3, 15.0f, 3.0f, 12, "Difficile", "difficile"},
+    {Difficulty::Extreme, 4, 30.0f, 2.0f, 18, "Estrema", "estrema"},
 }};
 
 const Level& levelOf(Difficulty difficulty)
@@ -34,6 +36,16 @@ int splitsOf(Difficulty difficulty)
 float shieldRechargeSecondsOf(Difficulty difficulty)
 {
     return levelOf(difficulty).shieldRechargeSeconds;
+}
+
+float meteoroidSpawnSecondsOf(Difficulty difficulty)
+{
+    return levelOf(difficulty).meteoroidSpawnSeconds;
+}
+
+int mostLargeMeteoroidsOf(Difficulty difficulty)
+{
+    return levelOf(difficulty).mostLargeMeteoroids;
 }
 
 const char* labelOf(Difficulty difficulty)
