@@ -91,13 +91,13 @@ void DebugScene::steerShip(const DebugSceneInput& input, float seconds)
     camera_.update(turnOnly, seconds);
     motion_.update(camera_.moveDirection(cameraInput), seconds);
 
-    // The player cannot leave the sphere: a step past its edge is brought
-    // back onto it, and the ship stops pushing outwards, so it slides along
-    // the edge.
+    // The player cannot leave the exploration sphere: a step past its edge
+    // is brought back onto it, and the ship stops pushing outwards, so it
+    // slides along the edge.
     const Vec3 moved = camera_.position() + motion_.velocity() * seconds;
-    const Vec3 kept = keepInside(bounds_, moved);
+    const Vec3 kept = keepInside(exploration_, moved);
     if (!(kept == moved)) {
-        motion_.stopGoingAlong(normalized(moved - bounds_.centre));
+        motion_.stopGoingAlong(normalized(moved - exploration_.centre));
     }
     camera_.setPosition(kept);
 
@@ -273,6 +273,16 @@ const FreeCamera& DebugScene::camera() const
 const BoundsSphere& DebugScene::bounds() const
 {
     return bounds_;
+}
+
+const BoundsSphere& DebugScene::exploration() const
+{
+    return exploration_;
+}
+
+float DebugScene::edgeWarning() const
+{
+    return ::edgeWarning(exploration_, camera_.position(), exploration_edge::warningDistance);
 }
 
 const PauseMenu& DebugScene::pauseMenu() const

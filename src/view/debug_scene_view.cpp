@@ -28,6 +28,9 @@ constexpr int labelTop = 16;
 
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
+// The grid on the edge of the exploration sphere: light blue, never solid.
+constexpr Color edgeGridColour{115, 190, 255, 255};
+constexpr float edgeGridOpacity = 0.7f;
 
 // The stars' size grows with their distance, so that they look the same
 // wherever the sky is put: from 0.15 to 0.4 when they were 100 away.
@@ -99,6 +102,42 @@ void drawBoundsSphere(const BoundsSphere& sphere)
     drawCircle(sphere, Axis::X, RED);
     drawCircle(sphere, Axis::Y, GREEN);
     drawCircle(sphere, Axis::Z, BLUE);
+}
+
+// The light grid on the edge of the exploration sphere, shown only as the
+// ship gets near it, and only round the ship: each short stretch of line as
+// visible as the edge warning says at its place.
+void drawExplorationEdge(const DebugScene& debugScene)
+{
+    const float warning = debugScene.edgeWarning();
+    if (warning <= 0.0f) {
+        return;
+    }
+    // The sphere never changes: its grid is worked out once.
+    static const std::vector<std::vector<Vec3>> grid = gridLines(debugScene.exploration(),
+        exploration_edge::meridians, exploration_edge::parallels,
+        exploration_edge::segmentsPerLine);
+    const Vec3 ship = debugScene.camera().position();
+
+    auto drawStretch = [&](Vec3 from, Vec3 to) {
+        const float opacity = gridOpacityAt((from + to) * 0.5f, ship, warning) * edgeGridOpacity;
+        if (opacity > 0.0f) {
+            const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
+                static_cast<unsigned char>(opacity * 255.0f)};
+            DrawLine3D(toRaylib(from), toRaylib(to), colour);
+        }
+    };
+
+    const std::size_t meridians = static_cast<std::size_t>(exploration_edge::meridians);
+    for (std::size_t l = 0; l < grid.size(); ++l) {
+        const std::vector<Vec3>& line = grid[l];
+        for (std::size_t i = 0; i + 1 < line.size(); ++i) {
+            drawStretch(line[i], line[i + 1]);
+        }
+        if (l >= meridians) {
+            drawStretch(line.back(), line.front()); // a parallel closes on itself
+        }
+    }
 }
 
 // The far-away stars: tiny white balls, bigger and brighter for the bright
@@ -269,6 +308,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     if (toggles.boundsSphere) {
         drawBoundsSphere(debugScene.bounds());
     }
+    // Not an option: it warns the player of the edge.
+    drawExplorationEdge(debugScene);
     // Last, since their light adds to everything behind them.
     drawLasers(debugScene.lasers(), debugScene.ship(), debugScene.shipPose(), camera);
     if (shipThere) {

@@ -55,8 +55,12 @@ view: the Nuzzo Dev Studio logo, the studio's name and its website. The logo
 is the only image in the repository; it is the studio's trademark, with all
 rights reserved (see [CREDITS.md](CREDITS.md)).
 
-In the debug scene the player is a free-flying ship inside a sphere of
-radius 50, drawn as three wireframe circles, which it cannot leave. Far-away
+In the debug scene the player is a free-flying ship round the defence sphere,
+radius 50, drawn as three wireframe circles: the sphere the meteoroids cross.
+The ship can fly well beyond it, anywhere inside the exploration sphere of
+radius 200, which it cannot leave; within 40 units of that edge a light blue
+grid appears on it round the ship, sharper and sharper, so the edge never comes
+as a surprise. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's
 clock, so they stand still while its time is paused. The sun, up and to the
 right of the first gaze, is the only light of the scene; it lights the planets,
@@ -76,9 +80,9 @@ then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
 keys are let go. A left click fires a pair of red, glowing lasers from its guns towards the
 reticle, with a short flash at each muzzle, up to three pairs a second; each
-laser flies four times the boundary sphere's radius (200 units), past its edge, and
+laser flies four times the defence sphere's radius (200 units), past its edge, and
 follows the scene's time. Meteoroids, each a lump of rock of its own,
-come from far away, fading in, and fly straight through the boundary sphere
+come from far away, fading in, and fly straight through the defence sphere
 (more of them, and more often, at a harder level: one large every 5 seconds
 and at most 10 at Facile, up to one every 2 seconds and 32 at Estrema; about one
 in seven heads straight for the ship, so standing still is not safe);

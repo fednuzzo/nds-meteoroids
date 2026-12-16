@@ -49,7 +49,9 @@ enum class DebugSceneRequest {
 // Plain C++: no raylib here, so it can be tested without a window.
 // How it looks is drawn in src/view/debug_scene_view.
 //
-// The player is a free camera that cannot leave the boundary sphere. The
+// The player is a free camera that flies freely round the defence sphere,
+// the one the meteoroids cross, but cannot leave the much larger exploration
+// sphere round it. The
 // scene has its own clock, which the elements under test will follow; the
 // camera follows real time, so it moves even while the scene is paused.
 //
@@ -62,7 +64,11 @@ class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
-    // The sky, from near to far: the boundary sphere (radius 50), the
+    // How far from the centre the ship can fly: four times the radius of
+    // the defence sphere.
+    static constexpr float explorationRadius = 200.0f;
+
+    // The sky, from near to far: the defence sphere (radius 50), the
     // planets (their centres between 120 and 330, see
     // src/game/planet_system), the sun, and the stars beyond them all.
     // The sun is the only light of the scene (ADR-12).
@@ -90,13 +96,21 @@ public:
     void reset();
 
     const FreeCamera& camera() const;
+    // The defence sphere: the meteoroids cross it, and the lasers reach as
+    // far as four times its radius.
     const BoundsSphere& bounds() const;
+    // The exploration sphere, round the defence sphere: the ship cannot
+    // leave it, and its edge warns as the ship gets near.
+    const BoundsSphere& exploration() const;
+    // How strongly the edge of the exploration sphere warns now: 0 far
+    // from it, 1 on it.
+    float edgeWarning() const;
     const SceneClock& clock() const;
     const DebugToggles& toggles() const;
     const std::vector<DistantStar>& distantStars() const;
     // The light of the scene: where the sun is, its colour and strength.
     const SceneLight& light() const;
-    // The planets in the sky, between the boundary sphere and the sun.
+    // The planets in the sky, between the defence sphere and the sun.
     const std::vector<SystemPlanet>& planets() const;
     // Where each planet is at this moment of the scene's time, and how far
     // it has turned on itself: they stop when the time stops, and R takes
@@ -160,6 +174,7 @@ private:
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
+    BoundsSphere exploration_{bounds_.centre, explorationRadius};
     SceneClock clock_;
     DebugToggles toggles_;
     Difficulty difficulty_ = Difficulty::Normal;

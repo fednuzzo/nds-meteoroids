@@ -56,7 +56,8 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.yawDegrees = camera.yaw() * degreesPerRadian;
     data.pitchDegrees = camera.pitch() * degreesPerRadian;
     data.distanceFromCentre = length(camera.position() - sphere.centre);
-    data.sphereRadius = sphere.radius;
+    data.explorationRadius = scene.exploration().radius;
+    data.defenceRadius = sphere.radius;
     data.mouseCaptured = scene.isMouseCaptured();
     data.timePaused = scene.clock().isPaused();
     data.timeSlowMotion = scene.clock().isSlowMotion();
@@ -85,9 +86,12 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         oneDecimal(wrapDegrees(data.yawDegrees)),
         oneDecimal(data.pitchDegrees)));
     lines.push_back(std::format(
-        "Distanza dal centro {} su {}",
+        "Distanza dal centro {} su {} ({})",
         oneDecimal(data.distanceFromCentre),
-        oneDecimal(data.sphereRadius)));
+        oneDecimal(data.explorationRadius),
+        data.distanceFromCentre <= data.defenceRadius
+            ? "dentro la sfera di difesa"
+            : "fuori dalla sfera di difesa"));
     lines.push_back(data.mouseCaptured
             ? "Mouse catturato (Tab per liberarlo)"
             : "Mouse libero (Tab per catturarlo)");

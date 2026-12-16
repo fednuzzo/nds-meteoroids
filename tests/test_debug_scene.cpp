@@ -70,13 +70,14 @@ TEST_CASE("with the mouse released, the camera does not turn but still moves")
     REQUIRE(scene.camera().position().z < 0.0f);
 }
 
-TEST_CASE("the player cannot fly out of the boundary sphere")
+TEST_CASE("the player flies past the defence sphere but not out of the exploration sphere")
 {
     DebugScene scene;
-    const float limit = scene.bounds().radius - BoundsSphere::edgeMargin;
+    const float limit = scene.exploration().radius - BoundsSphere::edgeMargin;
 
     // Fly forward, then diagonally up and right, for much longer than it
-    // takes to reach the edge, one frame at a time.
+    // takes to reach the edge, one frame at a time. Meteoroids could get in
+    // the way: the shield and the hull only matter while the ship is there.
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
     DebugSceneInput diagonal;
@@ -84,13 +85,31 @@ TEST_CASE("the player cannot fly out of the boundary sphere")
     diagonal.camera.right = 1.0f;
     diagonal.camera.up = 1.0f;
 
-    for (int frame = 0; frame < 60 * 20; ++frame) {
-        scene.update(frame < 60 * 10 ? forward : diagonal, 1.0f / 60.0f);
-        REQUIRE(length(scene.camera().position()) <= limit + 1e-3f);
+    bool wentPastDefence = false;
+    for (int frame = 0; frame < 60 * 60; ++frame) {
+        scene.update(frame < 60 * 30 ? forward : diagonal, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear(); // nothing in the way
+        const float distance = length(scene.camera().position());
+        REQUIRE(distance <= limit + 1e-3f);
+        wentPastDefence = wentPastDefence || distance > scene.bounds().radius;
     }
 
     // After all that pushing, the player is on the edge, not stuck inside.
+    REQUIRE(wentPastDefence);
     REQUIRE_THAT(length(scene.camera().position()), WithinAbs(limit, 1e-2));
+    REQUIRE(scene.edgeWarning() > 0.99f);
+}
+
+TEST_CASE("the defence sphere stays the one the meteoroids cross, inside the exploration sphere")
+{
+    const DebugScene scene;
+
+    REQUIRE(scene.bounds().radius == 50.0f);
+    REQUIRE(scene.exploration().radius == DebugScene::explorationRadius);
+    REQUIRE(scene.exploration().radius == 4.0f * scene.bounds().radius);
+    REQUIRE(scene.exploration().centre == scene.bounds().centre);
+    // At the centre the edge is far away: no warning.
+    REQUIRE(scene.edgeWarning() == 0.0f);
 }
 
 TEST_CASE("Space, T and N control the scene's time")
