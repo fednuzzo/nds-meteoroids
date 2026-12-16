@@ -64,6 +64,16 @@ repository to use or share it by itself; download it from Pixabay instead.
 - **Used as:** the explosion, when a laser hits a meteoroid and when the ship
   is destroyed.
 
+### Ding
+
+- **File:** `assets/sounds/freesound-community-ding.mp3`
+- **Author:** freesound_community
+- **Source:** Pixabay, <https://pixabay.com/> (downloaded on 16 December 2026)
+- **Licence:** Pixabay Content License,
+  <https://pixabay.com/service/license-summary/>
+- **Used as:** the ding of an indicator reached, a buoy found or a ring flown
+  through.
+
 As with the music, the Pixabay Content License allows the sounds to be used in
 the game for free, not to be redistributed or sold on its own: please do not
 take the MP3 out of this repository to use or share it by itself; download it

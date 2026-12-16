@@ -1,9 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "game/buoy.h"
 #include "game/explosion_sound.h"
 #include "game/laser_sound.h"
 #include "game/lasers.h"
 #include "game/menu_sound.h"
+#include "game/objective_sound.h"
 
 #include <string>
 
@@ -61,4 +63,14 @@ TEST_CASE("the explosions sound with freesound_community's Medium Explosion, wit
     // As many voices as hits can overlap while one sound lasts.
     REQUIRE(static_cast<float>(explosion_sound::voices)
         >= explosion_sound::seconds * laser_shot::shotsPerSecond);
+}
+
+TEST_CASE("an indicator reached sounds freesound_community's Ding")
+{
+    REQUIRE(std::string(objectiveSound.author) == "freesound_community");
+    REQUIRE(std::string(objectiveSound.file) == "assets/sounds/freesound-community-ding.mp3");
+    REQUIRE(objectiveSound.volume > 0.0f);
+    REQUIRE(objectiveSound.volume <= 1.0f);
+    // A buoy takes a second of aiming: two voices cover one sound's length.
+    REQUIRE(static_cast<float>(objective_sound::voices) >= objective_sound::seconds / buoy::spotSeconds);
 }

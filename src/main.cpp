@@ -5,6 +5,7 @@
 #include "game/difficulty_screen.h"
 #include "game/explosion_sound.h"
 #include "game/laser_sound.h"
+#include "game/objective_sound.h"
 #include "game/menu_sound.h"
 #include "game/mission_scene.h"
 #include "game/now_playing.h"
@@ -297,15 +298,20 @@ int main()
     // does not cut the one before short.
     SoundVoices shot(laserShotSound, laser_sound::voices);
     SoundVoices explosion(explosionSound, explosion_sound::voices);
+    // The ding of an indicator reached (NDS-METEOR-79).
+    SoundVoices ding(objectiveSound, objective_sound::voices);
     // After the flight's step: a shot for each pair of lasers fired; one
-    // explosion if there were any, as several in the same frame would only
-    // stack the same sound on itself.
+    // explosion if there were any, and one ding if an indicator was reached,
+    // as several in the same frame would only stack the same sound on itself.
     auto playFlightSounds = [&](const Flight& flight) {
         for (int i = 0; i < flight.shotsFired(); ++i) {
             shot.play();
         }
         if (flight.explosions() > 0) {
             explosion.play();
+        }
+        if (flight.indicatorsReached() > 0) {
+            ding.play();
         }
     };
     // Clicks if a menu was used in this frame; Esc only where it does something.
@@ -508,6 +514,7 @@ int main()
     }
     shot.unload();
     explosion.unload();
+    ding.unload();
     CloseAudioDevice();
     unloadPlanets();
     unloadMeteoroids();
