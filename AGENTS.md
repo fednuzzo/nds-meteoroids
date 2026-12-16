@@ -42,8 +42,9 @@ title.
     `NDS-METEOR-74`): see "Look" below.
   - Sound effects from files, with their credits: the click of the menus
     (`NDS-METEOR-73`), the shot of the lasers (`NDS-METEOR-77`), the
-    explosions (`NDS-METEOR-78`) and the ding of an indicator reached
-    (`NDS-METEOR-79`): see "Look" below.
+    explosions (`NDS-METEOR-78`), the ding of an indicator reached
+    (`NDS-METEOR-79`) and the jingle of a victory (`NDS-METEOR-90`): see
+    "Look" below.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
   - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
@@ -115,10 +116,14 @@ title.
   A meteoroid hit by a laser and the ship destroyed sound an explosion,
   another short MP3 in `assets/sounds/` (decided in `NDS-METEOR-78`,
   ADR-13). A buoy found and a ring flown through sound a ding, a short MP3
-  in `assets/sounds/` as well (decided in `NDS-METEOR-79`, ADR-13). Other
-  sounds are not decided yet.
+  in `assets/sounds/` as well (decided in `NDS-METEOR-79`, ADR-13). A
+  victory screen, for now the one that closes the tutorial, plays a jingle
+  once, another short MP3 in `assets/sounds/`, while the background music
+  waits; then the screen's track starts again (decided in `NDS-METEOR-90`,
+  ADR-13). Other sounds are not decided yet.
 - The two music tracks, the menus' click, the lasers' shot, the explosion,
-  the ding and the logo are the only files in the repository not made by
+  the ding, the victory jingle and the logo are the only files in the
+  repository not made by
   code. Every such file has its title, author, source
   and licence in `CREDITS.md`.
 

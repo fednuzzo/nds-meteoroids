@@ -39,7 +39,9 @@ then goes on with "Muoviti", "Spara", "Il primo meteoroide", "Lo scudo",
 "Fuori dalla sfera di difesa" and "Difendi la sfera". Once the last one's
 "Completato" has shown, the tutorial closes on a last screen over the
 title's stars, like the briefing: "Addestramento completato!", a short
-text and only "Torna al titolo" (Esc does nothing). Whenever a new objective comes,
+text and only "Torna al titolo" (Esc does nothing). As it opens, the music
+stops for a victory jingle ("Victory" by astralsynthesizer, from Pixabay),
+then the title's track starts again. Whenever a new objective comes,
 the first one too, "Missione aggiornata!" shows in yellow above the reticle
 for a moment, then turns into a small glowing ball that flies to the
 objectives' panel, to draw the eye to it.

@@ -74,6 +74,16 @@ repository to use or share it by itself; download it from Pixabay instead.
 - **Used as:** the ding of an indicator reached, a buoy found or a ring flown
   through.
 
+### Victory
+
+- **File:** `assets/sounds/astralsynthesizer-victory.mp3`
+- **Author:** astralsynthesizer
+- **Source:** Pixabay, <https://pixabay.com/> (downloaded on 16 December 2026)
+- **Licence:** Pixabay Content License,
+  <https://pixabay.com/service/license-summary/>
+- **Used as:** the jingle of a victory screen, the one that closes the
+  tutorial; the background music waits for it.
+
 As with the music, the Pixabay Content License allows the sounds to be used in
 the game for free, not to be redistributed or sold on its own: please do not
 take the MP3 out of this repository to use or share it by itself; download it
