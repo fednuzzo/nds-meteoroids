@@ -42,6 +42,7 @@ add_library(meteoroids_logic STATIC
     src/game/difficulty.cpp
     src/game/difficulty_screen.cpp
     src/game/distant_stars.cpp
+    src/game/flight.cpp
     src/game/free_camera.cpp
     src/game/laser_look.cpp
     src/game/lasers.cpp
@@ -51,6 +52,7 @@ add_library(meteoroids_logic STATIC
     src/game/meteoroid_field.cpp
     src/game/meteoroid_hits.cpp
     src/game/mission.cpp
+    src/game/mission_scene.cpp
     src/game/noise.cpp
     src/game/now_playing.cpp
     src/game/objective_panel.cpp
@@ -95,9 +97,11 @@ add_executable(meteoroids
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
     src/view/debug_scene_view.cpp
+    src/view/flight_view.cpp
     src/view/laser_view.cpp
     src/view/menu_view.cpp
     src/view/meteoroid_view.cpp
+    src/view/mission_scene_view.cpp
     src/view/shield_view.cpp
     src/view/now_playing_view.cpp
     src/view/objective_panel_view.cpp
@@ -150,6 +154,7 @@ add_executable(meteoroids_tests
     tests/test_difficulty.cpp
     tests/test_difficulty_screen.cpp
     tests/test_distant_stars.cpp
+    tests/test_flight.cpp
     tests/test_free_camera.cpp
     tests/test_laser_look.cpp
     tests/test_lasers.cpp
@@ -159,6 +164,7 @@ add_executable(meteoroids_tests
     tests/test_meteoroid_field.cpp
     tests/test_meteoroid_hits.cpp
     tests/test_mission.cpp
+    tests/test_mission_scene.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp
     tests/test_objective_panel.cpp

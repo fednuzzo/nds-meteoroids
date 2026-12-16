@@ -1,0 +1,304 @@
+#include "flight.h"
+
+#include <utility>
+
+void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& input,
+    Difficulty difficulty)
+{
+    const MissionRules allowed = rules();
+
+    // While the ship is destroyed nothing moves it and nothing fires.
+    if (shipLife_.alive()) {
+        steerShip(input, realSeconds, allowed);
+    }
+
+    elapsed_ += sceneSeconds;
+    lasers_.update(sceneSeconds, bounds_);
+    // The buoys turn; the one the reticle is on, if the ship is there,
+    // goes on towards being found.
+    std::optional<Sightline> sight;
+    if (shipLife_.alive()) {
+        sight = Sightline{viewPoint().eye, aimPoint()};
+    }
+    const int found = buoys_.update(sceneSeconds, sight);
+    // The mission under way counts them, and moves on when its objective
+    // has been reached for a while.
+    if (mission_ && mission_->update(sceneSeconds, found)) {
+        stageMicroMission();
+    }
+    // As many meteoroids as the level says, unless the micro mission wants
+    // none; some head for the ship, if it is there.
+    const std::optional<Vec3> ship = shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
+    if (allowed.meteoroids) {
+        meteoroidField_.update(sceneSeconds, bounds_, difficulty, ship, exploration_.radius);
+    }
+    // Once both have moved, the lasers break the meteoroids they touch, as
+    // many times as the level of difficulty says.
+    // Every meteoroid hit scores the points of its size, half of them out of
+    // the defence sphere.
+    for (const MeteoroidSize size : meteoroidField_.hitWith(lasers_, difficulty)) {
+        score_.add(pointsFor(size, shipInsideDefence()));
+    }
+
+    if (shipLife_.alive()) {
+        guardShip(sceneSeconds, difficulty);
+    }
+    // Destroyed, the ship comes back at the centre once it has waited and
+    // no meteoroid is near: with its shield charged and its gaze as it was.
+    // There is no game over.
+    const bool centreIsClear = !shipLife_.alive()
+        && meteoroidField_.clearAround(bounds_.centre, ship_life::clearRadius);
+    if (shipLife_.update(sceneSeconds, centreIsClear)) {
+        camera_.setPosition(bounds_.centre);
+        shield_.reset();
+    }
+}
+
+void Flight::steerShip(const FlightInput& input, float seconds, const MissionRules& rules)
+{
+    CameraInput cameraInput = input.camera;
+    if (!rules.canMove) {
+        // Only looking round: the keys that move the ship do nothing.
+        cameraInput.forward = 0.0f;
+        cameraInput.right = 0.0f;
+        cameraInput.up = 0.0f;
+    }
+    // Turning is immediate; moving is eased by the ship's motion.
+    CameraInput turnOnly = cameraInput;
+    turnOnly.forward = 0.0f;
+    turnOnly.right = 0.0f;
+    turnOnly.up = 0.0f;
+    const float yawBefore = camera_.yaw();
+    camera_.update(turnOnly, seconds);
+    motion_.update(camera_.moveDirection(cameraInput), seconds);
+
+    // The player cannot leave the exploration sphere: a step past its edge
+    // is brought back onto it, and the ship stops pushing outwards, so it
+    // slides along the edge.
+    const Vec3 moved = camera_.position() + motion_.velocity() * seconds;
+    const Vec3 kept = keepInside(exploration_, moved);
+    if (!(kept == moved)) {
+        motion_.stopGoingAlong(normalized(moved - exploration_.centre));
+    }
+    camera_.setPosition(kept);
+
+    // It leans as it turns, and as it really moves forward or back.
+    const float goingForward = dot(motion_.velocity(), camera_.forward()) / ShipMotion::topSpeed;
+    bank_.update(camera_.yaw() - yawBefore, goingForward, seconds);
+
+    if (input.fire && rules.canFire) {
+        lasers_.fire(ship_, shipPose(), aimPoint());
+    }
+}
+
+void Flight::guardShip(float sceneSeconds, Difficulty difficulty)
+{
+    // The shield charges, but only inside the defence sphere; fully
+    // charged, it turns away the first meteoroid that touches it, and is spent.
+    const Vec3 shipAt = shipPose().position;
+    shield_.update(sceneSeconds, difficulty, shipInsideDefence());
+    // The ship's own speed counts: flying into a meteoroid is a knock too.
+    const Vec3 shipVelocity = motion_.velocity();
+    if (shield_.charged()) {
+        if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius, shipVelocity)) {
+            shield_.hit(*struck);
+        }
+        return;
+    }
+    // Without it, a meteoroid that touches the hull bounces off whole, and
+    // the ship is destroyed.
+    if (meteoroidField_.bounceOffSphere(shipAt, ship_life::hullRadius, shipVelocity)) {
+        shipLife_.destroy(shipAt);
+        motion_.reset();
+        bank_.reset();
+    }
+}
+
+void Flight::reset()
+{
+    camera_ = FreeCamera{};
+    bank_.reset();
+    motion_.reset();
+    lasers_.clear();
+    meteoroidField_.clear();
+    shield_.reset();
+    shipLife_.reset();
+    score_.reset();
+    mission_.reset();
+    buoys_ = Buoys{};
+    elapsed_ = 0.0f;
+}
+
+void Flight::startMission(Mission mission)
+{
+    mission_.emplace(std::move(mission));
+    stageMicroMission();
+}
+
+void Flight::setBuoys(const std::vector<Vec3>& positions)
+{
+    buoys_ = Buoys(positions);
+}
+
+void Flight::stageMicroMission()
+{
+    buoys_ = Buoys(mission_->current().buoyPositions);
+}
+
+const std::optional<MissionDirector>& Flight::missionDirector() const
+{
+    return mission_;
+}
+
+MissionRules Flight::rules() const
+{
+    return mission_ ? mission_->current().rules : MissionRules{};
+}
+
+float Flight::elapsedSeconds() const
+{
+    return elapsed_;
+}
+
+SceneLight Flight::sceneLight(Vec3 centre)
+{
+    // The sun stands still: up and to the right of where the player first
+    // looks (towards -Z), so that a small turn of the head finds it.
+    SceneLight light;
+    light.sunPosition = centre + normalized(Vec3{0.55f, 0.35f, -0.75f}) * sunDistance;
+    return light;
+}
+
+Vec3 Flight::firstGaze()
+{
+    return normalized(Vec3{-0.4f, -0.12f, -0.9f});
+}
+
+const FreeCamera& Flight::camera() const
+{
+    return camera_;
+}
+
+const BoundsSphere& Flight::bounds() const
+{
+    return bounds_;
+}
+
+const BoundsSphere& Flight::exploration() const
+{
+    return exploration_;
+}
+
+float Flight::edgeWarning() const
+{
+    return ::edgeWarning(exploration_, camera_.position(), exploration_edge::warningDistance);
+}
+
+const std::vector<DistantStar>& Flight::distantStars() const
+{
+    return distantStars_;
+}
+
+const SceneLight& Flight::light() const
+{
+    return light_;
+}
+
+const std::vector<SystemPlanet>& Flight::planets() const
+{
+    return planets_;
+}
+
+std::vector<PlanetPlan> Flight::planetPlans() const
+{
+    std::vector<PlanetPlan> plans;
+    for (const SystemPlanet& member : planets_) {
+        plans.push_back(member.plan);
+    }
+    return plans;
+}
+
+std::vector<PlanetPose> Flight::planetPoses() const
+{
+    std::vector<PlanetPose> poses;
+    for (const SystemPlanet& member : planets_) {
+        poses.push_back(poseAt(member.plan, bounds_.centre, elapsed_));
+    }
+    return poses;
+}
+
+const std::vector<PlanetParticles>& Flight::planetParticles() const
+{
+    return planetParticles_;
+}
+
+const ShipModel& Flight::ship() const
+{
+    return ship_;
+}
+
+ShipPose Flight::shipPose() const
+{
+    return tiltedPose(shipPoseOf(camera_), bank_.roll(), bank_.pitch());
+}
+
+ViewPoint Flight::viewPoint() const
+{
+    // From the ship as if it did not lean: the eye stays upright.
+    return viewPointOf(shipPoseOf(camera_));
+}
+
+Vec3 Flight::shipVelocity() const
+{
+    return motion_.velocity();
+}
+
+Vec3 Flight::aimPoint() const
+{
+    return ::aimPoint(ship_, shipPose());
+}
+
+const Lasers& Flight::lasers() const
+{
+    return lasers_;
+}
+
+const std::vector<Meteoroid>& Flight::meteoroids() const
+{
+    return meteoroidField_.meteoroids();
+}
+
+const MeteoroidField& Flight::meteoroidField() const
+{
+    return meteoroidField_;
+}
+
+const Shield& Flight::shield() const
+{
+    return shield_;
+}
+
+const ShipLife& Flight::shipLife() const
+{
+    return shipLife_;
+}
+
+bool Flight::shipInsideDefence() const
+{
+    return length(shipPose().position - bounds_.centre) <= bounds_.radius;
+}
+
+const Score& Flight::score() const
+{
+    return score_;
+}
+
+const Buoys& Flight::buoys() const
+{
+    return buoys_;
+}
+
+MeteoroidField& Flight::meteoroidFieldForTests()
+{
+    return meteoroidField_;
+}

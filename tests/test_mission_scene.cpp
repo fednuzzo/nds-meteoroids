@@ -1,0 +1,136 @@
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+
+#include "game/mission_scene.h"
+
+#include <numbers>
+
+using Catch::Matchers::WithinAbs;
+
+namespace {
+
+MissionScene tutorialScene(Difficulty difficulty = Difficulty::Normal)
+{
+    MissionScene scene;
+    scene.start(tutorialMission({}), difficulty);
+    return scene;
+}
+
+MissionSceneInput pressEsc()
+{
+    MissionSceneInput input;
+    input.menu.back = true;
+    return input;
+}
+
+MissionSceneInput press(bool MenuInput::*key)
+{
+    MissionSceneInput input;
+    input.menu.*key = true;
+    return input;
+}
+
+void turnRight(MissionScene& scene, float radians)
+{
+    MissionSceneInput input;
+    input.camera.lookRight = radians / FreeCamera::lookSensitivity;
+    scene.update(input, 0.0f);
+}
+
+void wait(MissionScene& scene, float seconds)
+{
+    const float frame = 1.0f / 60.0f;
+    for (float passed = 0.0f; passed < seconds; passed += frame) {
+        scene.update(MissionSceneInput{}, frame);
+    }
+}
+
+} // namespace
+
+TEST_CASE("a mission starts the tutorial on Guardati intorno, at the campaign's level")
+{
+    const MissionScene scene = tutorialScene(Difficulty::Hard);
+    REQUIRE(scene.difficulty() == Difficulty::Hard);
+    REQUIRE(scene.objective().name == "Guardati intorno");
+    REQUIRE(scene.objective().total == 4);
+    REQUIRE(scene.flight().buoys().buoys().size() == 4);
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+    REQUIRE(scene.isMouseCaptured());
+}
+
+TEST_CASE("a mission shows everything but the defence sphere's circles, the centre marker and the panel")
+{
+    const DebugToggles shown = MissionScene::shown();
+    REQUIRE_FALSE(shown.boundsSphere);
+    REQUIRE_FALSE(shown.centreMarker);
+    REQUIRE_FALSE(shown.infoPanel);
+    REQUIRE(shown.distantStars);
+    REQUIRE(shown.sun);
+    REQUIRE(shown.planets);
+    REQUIRE(shown.ship);
+    REQUIRE(shown.aim);
+    REQUIRE(shown.buoys);
+}
+
+TEST_CASE("in the mission the ship only looks round, and finding a buoy moves the counter")
+{
+    MissionScene scene = tutorialScene();
+    MissionSceneInput input;
+    input.camera.forward = 1.0f;
+    input.fire = true;
+    for (int i = 0; i < 60; ++i) {
+        scene.update(input, 1.0f / 60.0f);
+    }
+    REQUIRE_THAT(length(scene.flight().camera().position()), WithinAbs(0.0f, 1e-5));
+    REQUIRE(scene.flight().lasers().inFlight().empty());
+
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f);
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 1);
+}
+
+TEST_CASE("Esc opens the pause menu, and the mission stands still under it")
+{
+    MissionScene scene = tutorialScene();
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE(scene.pauseMenu().isOpen());
+    REQUIRE_FALSE(scene.isMouseCaptured());
+
+    const float before = scene.flight().elapsedSeconds();
+    MissionSceneInput turning;
+    turning.camera.lookRight = 500.0f;
+    scene.update(turning, 1.0f);
+    REQUIRE_THAT(scene.flight().elapsedSeconds(), WithinAbs(before, 1e-6));
+    REQUIRE_THAT(scene.flight().camera().yaw(), WithinAbs(0.0f, 1e-6));
+
+    // Esc again (or Continua) goes on.
+    scene.update(pressEsc(), 0.0f);
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+}
+
+TEST_CASE("Opzioni and Torna al titolo in the pause menu ask the game for them")
+{
+    MissionScene scene = tutorialScene();
+    scene.update(pressEsc(), 0.0f);
+    scene.update(press(&MenuInput::down), 0.0f);
+    REQUIRE(scene.update(press(&MenuInput::confirm), 0.0f) == MissionSceneRequest::OpenOptions);
+
+    MissionScene other = tutorialScene();
+    other.update(pressEsc(), 0.0f);
+    other.update(press(&MenuInput::down), 0.0f);
+    other.update(press(&MenuInput::down), 0.0f);
+    REQUIRE(other.update(press(&MenuInput::confirm), 0.0f) == MissionSceneRequest::BackToTitle);
+}
+
+TEST_CASE("starting a mission again begins from the start")
+{
+    MissionScene scene = tutorialScene();
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f);
+    wait(scene, 1.2f);
+    scene.update(pressEsc(), 0.0f);
+
+    scene.start(tutorialMission({}), Difficulty::Easy);
+    REQUIRE(scene.objective().done == 0);
+    REQUIRE_FALSE(scene.pauseMenu().isOpen());
+    REQUIRE_THAT(scene.flight().camera().yaw(), WithinAbs(0.0f, 1e-6));
+}

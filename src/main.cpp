@@ -3,6 +3,7 @@
 #include "game/briefing.h"
 #include "game/debug_scene.h"
 #include "game/difficulty_screen.h"
+#include "game/mission_scene.h"
 #include "game/now_playing.h"
 #include "game/options_screen.h"
 #include "game/resolutions.h"
@@ -15,6 +16,7 @@
 #include "view/cloud_puff.h"
 #include "view/debug_scene_view.h"
 #include "view/menu_view.h"
+#include "view/mission_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
 #include "view/meteoroid_view.h"
@@ -72,6 +74,24 @@ DebugSceneInput readDebugSceneInput()
     input.stepFrame = IsKeyPressed(KEY_N);
     input.reset = IsKeyPressed(KEY_R);
     input.startTutorial = IsKeyPressed(KEY_M);
+    input.fire = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    input.menu = readMenuInput();
+    return input;
+}
+
+// Reads the keys and the mouse used in a mission: only flying, firing and
+// the pause menu.
+MissionSceneInput readMissionSceneInput()
+{
+    MissionSceneInput input;
+    input.camera.forward = keyAxis(KEY_W, KEY_S);
+    input.camera.right = keyAxis(KEY_D, KEY_A);
+    input.camera.up = keyAxis(KEY_E, KEY_Q);
+
+    const Vector2 mouseMovement = GetMouseDelta();
+    input.camera.lookRight = mouseMovement.x;
+    input.camera.lookUp = -mouseMovement.y; // on screen, y grows downwards
+
     input.fire = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     input.menu = readMenuInput();
     return input;
@@ -170,6 +190,8 @@ int main()
     DifficultyScreen difficultyScreen;
     BriefingScreen briefingScreen(tutorialBriefing());
     Difficulty campaignDifficulty = settings.difficulty;
+    // The mission under way, out of the debug scene (NDS-METEOR-72).
+    MissionScene missionScene;
 
     // The background music plays over and over, on every screen (ADR-10).
     // Its file sits next to the executable; if it is missing or cannot be
@@ -263,10 +285,18 @@ int main()
                 titleScreen.update(GetFrameTime(), MenuInput{});
                 if (briefingScreen.update(readMenuInput())) {
                     screenInput.missionStarted = true;
-                    // For now the mission runs in the debug scene
-                    // (NDS-METEOR-72 gives it a scene of its own).
-                    debugScene.setDifficulty(campaignDifficulty);
-                    debugScene.startTutorial();
+                    missionScene.start(tutorialMission(missionScene.flight().bounds().centre),
+                        campaignDifficulty);
+                }
+                break;
+            }
+            case Screen::Mission: {
+                const MissionSceneRequest request =
+                    missionScene.update(readMissionSceneInput(), GetFrameTime());
+                screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
+                if (request == MissionSceneRequest::OpenOptions) {
+                    const Resolution screenNow = screenSize();
+                    options.open(settings, resolutionsThatFit(screenNow.width, screenNow.height));
                 }
                 break;
             }
@@ -286,10 +316,10 @@ int main()
         screen = nextScreen(screen, screenInput);
 
         // The mouse cursor is hidden and held inside the window only while
-        // it turns the camera of the debug scene (never with the pause menu
-        // open).
-        const bool captureMouse =
-            screen == Screen::Debug && debugScene.isMouseCaptured();
+        // it turns the ship, in the debug scene or in a mission (never with
+        // a pause menu open).
+        const bool captureMouse = (screen == Screen::Debug && debugScene.isMouseCaptured())
+            || (screen == Screen::Mission && missionScene.isMouseCaptured());
         if (captureMouse && !IsCursorHidden()) {
             DisableCursor();
         } else if (!captureMouse && IsCursorHidden()) {
@@ -312,6 +342,9 @@ int main()
         case Screen::Briefing:
             drawTitleScreen(titleScreen, false);
             drawBriefing(briefingScreen, UiScale(GetScreenHeight()));
+            break;
+        case Screen::Mission:
+            drawMissionScene(missionScene, !options.isOpen());
             break;
         }
         // The studio's badge stays on the title also while the options are
