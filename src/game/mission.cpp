@@ -57,7 +57,8 @@ int MissionDirector::total() const
 {
     const MicroMission& micro = current();
     return static_cast<int>(micro.buoyPositions.size() + micro.rings.size() + micro.aliens.size())
-        + micro.meteoroidHits + (micro.shieldDrill ? tutorial::drillSteps : 0);
+        + micro.meteoroidHits + (micro.shieldDrill ? tutorial::drillSteps : 0)
+        + (micro.leaveAndReturn ? tutorial::leaveAndReturnSteps : 0);
 }
 
 bool MissionDirector::objectiveReached() const
@@ -159,6 +160,16 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     shield.rules.canFire = false;
     shield.rules.meteoroids = false;
 
+    MicroMission outside;
+    outside.name = "Fuori dalla sfera di difesa";
+    outside.description = "Esci dalla sfera di difesa attraverso l'anello: fuori lo scudo non si "
+                          "ricarica. Poi rientra seguendo il segnalino azzurro";
+    outside.counterLabel = "Passi completati";
+    outside.leaveAndReturn = true;
+    outside.rules.canMove = true;
+    outside.rules.canFire = true;
+    outside.rules.meteoroids = false;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
@@ -166,5 +177,6 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     mission.microMissions.push_back(shoot);
     mission.microMissions.push_back(firstMeteoroid);
     mission.microMissions.push_back(shield);
+    mission.microMissions.push_back(outside);
     return mission;
 }

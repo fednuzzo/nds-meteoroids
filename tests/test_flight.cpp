@@ -424,3 +424,42 @@ TEST_CASE("a meteoroid of the drill dodged goes by, and another one comes")
     REQUIRE(flight.missionDirector()->done() == 0);
     REQUIRE(flight.shield().charged());
 }
+
+TEST_CASE("Fuori dalla sfera di difesa: out through the ring, the shield holds, back inside it charges again")
+{
+    Flight flight;
+    const MicroMission outside = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[5];
+    flight.startMission(Mission{"Prova", {outside}});
+    REQUIRE_FALSE(flight.shield().charged());
+    REQUIRE(flight.rings().size() == 1);
+    const RingGate ring = *flight.rings().next();
+    REQUIRE_THAT(length(ring.centre - flight.bounds().centre), WithinAbs(tutorial::exitRingDistance, 1e-3));
+    REQUIRE(length(ring.centre - flight.bounds().centre) > flight.bounds().radius);
+    REQUIRE(dot(ring.normal, flight.camera().forward()) > 0.99f);
+
+    // Inside before the ring does not count.
+    flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+    REQUIRE(flight.shipInsideDefence());
+    REQUIRE(flight.missionDirector()->done() == 0);
+
+    // Out through the ring.
+    REQUIRE(flyTo(flight, ring.centre + ring.normal * 6.0f));
+    REQUIRE(flight.missionDirector()->done() == 1);
+    REQUIRE_FALSE(flight.shipInsideDefence());
+    const float heldAt = flight.shield().charge();
+    REQUIRE(heldAt < 1.0f);
+    for (int i = 0; i < 120; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+    }
+    REQUIRE(flight.shield().charge() == heldAt);
+
+    // Back inside.
+    REQUIRE(flyTo(flight, {0.0f, 0.0f, -40.0f}));
+    REQUIRE(flight.missionDirector()->done() == 2);
+    REQUIRE(flight.missionDirector()->objectiveReached());
+    const float backAt = flight.shield().charge();
+    for (int i = 0; i < 60; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+    }
+    REQUIRE(flight.shield().charge() > backAt);
+}
