@@ -48,3 +48,10 @@ void Menu::selectFirst()
 {
     selected_ = 0;
 }
+
+void Menu::select(std::size_t index)
+{
+    if (index < entries_.size()) {
+        selected_ = index;
+    }
+}

@@ -1,6 +1,8 @@
 #include "raylib.h"
 
+#include "game/briefing.h"
 #include "game/debug_scene.h"
+#include "game/difficulty_screen.h"
 #include "game/now_playing.h"
 #include "game/options_screen.h"
 #include "game/resolutions.h"
@@ -9,8 +11,10 @@
 #include "game/studio_badge.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
+#include "view/briefing_view.h"
 #include "view/cloud_puff.h"
 #include "view/debug_scene_view.h"
+#include "view/menu_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
 #include "view/meteoroid_view.h"
@@ -160,6 +164,12 @@ int main()
     loadShip(debugScene.ship());
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
+    // A new campaign: its level of difficulty, chosen over the title's stars
+    // and kept for the campaign (the options keep their own), then the
+    // briefing of its first mission, the tutorial.
+    DifficultyScreen difficultyScreen;
+    BriefingScreen briefingScreen(tutorialBriefing());
+    Difficulty campaignDifficulty = settings.difficulty;
 
     // The background music plays over and over, on every screen (ADR-10).
     // Its file sits next to the executable; if it is missing or cannot be
@@ -227,10 +237,36 @@ int main()
                 const TitleChoice choice =
                     titleScreen.update(GetFrameTime(), readMenuInput());
                 screenInput.debugChosen = choice == TitleChoice::OpenDebug;
+                screenInput.newCampaignChosen = choice == TitleChoice::NewCampaign;
+                if (choice == TitleChoice::NewCampaign) {
+                    difficultyScreen.open(settings.difficulty);
+                }
                 quitChosen = choice == TitleChoice::Quit;
                 if (choice == TitleChoice::OpenOptions) {
                     const Resolution screenNow = screenSize();
                     options.open(settings, resolutionsThatFit(screenNow.width, screenNow.height));
+                }
+                break;
+            }
+            case Screen::ChooseDifficulty: {
+                // The title's stars keep flying behind.
+                titleScreen.update(GetFrameTime(), MenuInput{});
+                const DifficultyChoice choice = difficultyScreen.update(readMenuInput());
+                screenInput.difficultyChosen = choice == DifficultyChoice::Chosen;
+                screenInput.difficultyBack = choice == DifficultyChoice::Back;
+                if (choice == DifficultyChoice::Chosen) {
+                    campaignDifficulty = difficultyScreen.selected();
+                }
+                break;
+            }
+            case Screen::Briefing: {
+                titleScreen.update(GetFrameTime(), MenuInput{});
+                if (briefingScreen.update(readMenuInput())) {
+                    screenInput.missionStarted = true;
+                    // For now the mission runs in the debug scene
+                    // (NDS-METEOR-72 gives it a scene of its own).
+                    debugScene.setDifficulty(campaignDifficulty);
+                    debugScene.startTutorial();
                 }
                 break;
             }
@@ -267,6 +303,15 @@ int main()
             break;
         case Screen::Debug:
             drawDebugScene(debugScene, !options.isOpen());
+            break;
+        case Screen::ChooseDifficulty:
+            drawTitleScreen(titleScreen, false);
+            drawMenuWithHeading(DifficultyScreen::headingText, difficultyScreen.menu(),
+                UiScale(GetScreenHeight()));
+            break;
+        case Screen::Briefing:
+            drawTitleScreen(titleScreen, false);
+            drawBriefing(briefingScreen, UiScale(GetScreenHeight()));
             break;
         }
         // The studio's badge stays on the title also while the options are

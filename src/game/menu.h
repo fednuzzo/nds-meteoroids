@@ -32,6 +32,8 @@ public:
     void setEntry(std::size_t index, std::string text);
     // Puts the selection back on the first entry.
     void selectFirst();
+    // Puts the selection on the entry at `index`, if there is one.
+    void select(std::size_t index);
 
 private:
     std::vector<std::string> entries_;

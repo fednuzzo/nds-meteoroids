@@ -96,3 +96,12 @@ TEST_CASE("an empty menu chooses nothing")
     REQUIRE(menu.update(confirm()) == std::nullopt);
     REQUIRE(menu.update(down()) == std::nullopt);
 }
+
+TEST_CASE("the selection can be put on a given entry, if there is one")
+{
+    Menu menu({"Facile", "Normale", "Difficile", "Estrema"});
+    menu.select(2);
+    REQUIRE(menu.selectedIndex() == 2);
+    menu.select(9);
+    REQUIRE(menu.selectedIndex() == 2);
+}

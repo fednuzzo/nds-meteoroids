@@ -48,3 +48,35 @@ TEST_CASE("the debug scene stays until Torna al titolo is chosen")
     REQUIRE(nextScreen(Screen::Debug, nothingPressed) == Screen::Debug);
     REQUIRE(nextScreen(Screen::Debug, debugChosen()) == Screen::Debug);
 }
+
+namespace {
+
+ScreenInput with(bool ScreenInput::*key)
+{
+    ScreenInput input;
+    input.*key = true;
+    return input;
+}
+
+} // namespace
+
+TEST_CASE("Nuova campagna goes to the choice of the level, then to the briefing")
+{
+    REQUIRE(nextScreen(Screen::Title, with(&ScreenInput::newCampaignChosen)) == Screen::ChooseDifficulty);
+    REQUIRE(nextScreen(Screen::ChooseDifficulty, nothingPressed) == Screen::ChooseDifficulty);
+    REQUIRE(nextScreen(Screen::ChooseDifficulty, with(&ScreenInput::difficultyChosen)) == Screen::Briefing);
+}
+
+TEST_CASE("Esc on the choice of the level goes back to the title")
+{
+    REQUIRE(nextScreen(Screen::ChooseDifficulty, with(&ScreenInput::difficultyBack)) == Screen::Title);
+}
+
+TEST_CASE("the briefing has no way back: it stays until the mission starts")
+{
+    REQUIRE(nextScreen(Screen::Briefing, nothingPressed) == Screen::Briefing);
+    REQUIRE(nextScreen(Screen::Briefing, with(&ScreenInput::difficultyBack)) == Screen::Briefing);
+    REQUIRE(nextScreen(Screen::Briefing, backToTitleChosen()) == Screen::Briefing);
+    // For now the mission runs in the debug scene.
+    REQUIRE(nextScreen(Screen::Briefing, with(&ScreenInput::missionStarted)) == Screen::Debug);
+}

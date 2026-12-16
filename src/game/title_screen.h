@@ -6,6 +6,7 @@
 // What the player chose on the title screen in one frame.
 enum class TitleChoice {
     None,      // nothing chosen yet
+    NewCampaign, // "Nuova campagna": choose the level, then the first mission
     OpenDebug,   // "Debug": open the debug scene
     OpenOptions, // "Opzioni": open the options over the title
     Quit,        // "Esci": close the game
@@ -17,6 +18,7 @@ enum class TitleChoice {
 class TitleScreen {
 public:
     static constexpr const char* titleText = "METEOROIDS";
+    static constexpr const char* newCampaignEntry = "Nuova campagna";
     static constexpr const char* debugEntry = "Debug";
     static constexpr const char* optionsEntry = "Opzioni";
     static constexpr const char* quitEntry = "Esci";

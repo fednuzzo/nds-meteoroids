@@ -3,14 +3,15 @@
 namespace {
 
 // The menu's entries, in the order they are shown.
-constexpr std::size_t debugIndex = 0;
-constexpr std::size_t optionsIndex = 1;
-constexpr std::size_t quitIndex = 2;
+constexpr std::size_t newCampaignIndex = 0;
+constexpr std::size_t debugIndex = 1;
+constexpr std::size_t optionsIndex = 2;
+constexpr std::size_t quitIndex = 3;
 
 } // namespace
 
 TitleScreen::TitleScreen(unsigned int seed)
-    : menu_({debugEntry, optionsEntry, quitEntry})
+    : menu_({newCampaignEntry, debugEntry, optionsEntry, quitEntry})
     , starfield_(starCount, seed)
 {
 }
@@ -20,6 +21,9 @@ TitleChoice TitleScreen::update(float seconds, const MenuInput& input)
     starfield_.update(seconds);
 
     const std::optional<std::size_t> chosen = menu_.update(input);
+    if (chosen == newCampaignIndex) {
+        return TitleChoice::NewCampaign;
+    }
     if (chosen == debugIndex) {
         return TitleChoice::OpenDebug;
     }
