@@ -3,6 +3,7 @@
 
 #include "game/mission_scene.h"
 
+#include <cmath>
 #include <numbers>
 
 using Catch::Matchers::WithinAbs;
@@ -43,6 +44,19 @@ void wait(MissionScene& scene, float seconds)
     for (float passed = 0.0f; passed < seconds; passed += frame) {
         scene.update(MissionSceneInput{}, frame);
     }
+}
+
+// Turns the player at once to look at `target`, as near as the camera can.
+void lookAt(MissionScene& scene, Vec3 target)
+{
+    const FreeCamera& camera = scene.flight().camera();
+    const Vec3 to = normalized(target - camera.position());
+    float turn = std::atan2(to.x, -to.z) - camera.yaw();
+    turn = std::remainder(turn, 2.0f * std::numbers::pi_v<float>);
+    MissionSceneInput input;
+    input.camera.lookRight = turn / FreeCamera::lookSensitivity;
+    input.camera.lookUp = (std::asin(to.y) - camera.pitch()) / FreeCamera::lookSensitivity;
+    scene.update(input, 0.0f);
 }
 
 } // namespace
@@ -133,4 +147,31 @@ TEST_CASE("starting a mission again begins from the start")
     REQUIRE(scene.objective().done == 0);
     REQUIRE_FALSE(scene.pauseMenu().isOpen());
     REQUIRE_THAT(scene.flight().camera().yaw(), WithinAbs(0.0f, 1e-6));
+}
+
+TEST_CASE("once the four buoys are found and Completato has shown, Muoviti starts where the ship is")
+{
+    MissionScene scene = tutorialScene();
+    const std::vector<Vec3> buoys = scene.flight().missionDirector()->current().buoyPositions;
+    for (const Vec3& buoy : buoys) {
+        lookAt(scene, buoy);
+        wait(scene, 1.2f);
+    }
+    REQUIRE(scene.objective().done == 4);
+    REQUIRE(scene.objective().completed);
+
+    wait(scene, mission::completedSeconds + 0.1f);
+    REQUIRE(scene.objective().name == "Muoviti");
+    REQUIRE(scene.objective().done == 0);
+    REQUIRE(scene.objective().total == 3);
+    REQUIRE(scene.flight().rings().size() == 3);
+    REQUIRE_THAT(length(scene.flight().camera().position()), WithinAbs(0.0f, 1e-5));
+
+    // Now the ship moves.
+    MissionSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int i = 0; i < 30; ++i) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+    REQUIRE(length(scene.flight().camera().position()) > 0.5f);
 }

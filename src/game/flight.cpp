@@ -28,11 +28,10 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     if (shipLife_.alive()) {
         sight = Sightline{viewPoint().eye, aimPoint()};
     }
-    const int found = buoys_.update(sceneSeconds, sight);
-    indicatorsReached_ += found;
-    // The mission under way counts them, and moves on when its objective
-    // has been reached for a while.
-    if (mission_ && mission_->update(sceneSeconds, found)) {
+    indicatorsReached_ += buoys_.update(sceneSeconds, sight);
+    // The mission under way counts the buoys found and the rings flown
+    // through, and moves on when its objective has been reached for a while.
+    if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
         stageMicroMission();
     }
     // As many meteoroids as the level says, unless the micro mission wants
@@ -165,6 +164,7 @@ const RingCourse& Flight::rings() const
 void Flight::stageMicroMission()
 {
     buoys_ = Buoys(mission_->current().buoyPositions);
+    rings_ = RingCourse(mission_->current().rings);
 }
 
 const std::optional<MissionDirector>& Flight::missionDirector() const

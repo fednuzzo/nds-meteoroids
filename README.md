@@ -34,7 +34,8 @@ the shield and the score as in the debug scene, with the objectives' panel
 on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
-titolo"); there is no game over. The tutorial opens with "Guardati intorno".
+titolo"); there is no game over. The tutorial opens with "Guardati intorno",
+then goes on with "Muoviti".
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
@@ -164,9 +165,12 @@ M starts the tutorial in the scene: the scene goes back to how it was on
 entering, the meteoroids go away and the first micro mission begins,
 "Guardati intorno": the ship can only look round (it neither moves nor
 fires, and no meteoroid comes), and the panel counts the four buoys as they
-are found. Once all four are, "Completato" shows for two seconds and the next
-micro mission would start; for now there is no other, so it stays there.
-R ends the tutorial.
+are found. Once all four are, "Completato" shows for two seconds and the
+second begins where the ship is, "Muoviti": the ship now moves, but still
+neither fires nor meets meteoroids, and flies through three rings in turn,
+ahead (W), to the side (A/D) and higher up (E/Q), the panel counting them
+as "Indicatori raggiunti". After it the tutorial stays on "Completato" for
+now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
