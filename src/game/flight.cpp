@@ -10,6 +10,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     shotsFired_ = 0;
     explosions_ = 0;
     indicatorsReached_ = 0;
+    bonusesTaken_ = 0;
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
@@ -23,6 +24,16 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
 
     elapsed_ += sceneSeconds;
     lasers_.update(sceneSeconds, bounds_);
+    // A bonus the ship flies into is taken: the recharge fills the shield.
+    const std::optional<Vec3> shipNow =
+        shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
+    for (const Bonus& taken : bonuses_.update(sceneSeconds, shipNow)) {
+        ++bonusesTaken_;
+        if (taken.kind == BonusKind::ShieldRecharge) {
+            const Vec3 towards = taken.position - *shipNow;
+            shield_.recharge(length(towards) > 1e-4f ? normalized(towards) : camera_.forward());
+        }
+    }
     // The alien whose turn it is, hit by a laser, turns green.
     if (aliens_.update(sceneSeconds, lasers_)) {
         ++indicatorsReached_;
@@ -150,6 +161,7 @@ void Flight::reset()
     buoys_ = Buoys{};
     rings_ = RingCourse{};
     aliens_ = AlienCourse{};
+    bonuses_.clear();
     notice_.stop();
     elapsed_ = 0.0f;
 }
@@ -185,11 +197,27 @@ const AlienCourse& Flight::aliens() const
     return aliens_;
 }
 
+void Flight::addBonus(Bonus bonus)
+{
+    bonuses_.add(bonus);
+}
+
+const Bonuses& Flight::bonuses() const
+{
+    return bonuses_;
+}
+
+int Flight::bonusesTaken() const
+{
+    return bonusesTaken_;
+}
+
 void Flight::stageMicroMission()
 {
     buoys_ = Buoys(mission_->current().buoyPositions);
     rings_ = RingCourse(mission_->current().rings);
     aliens_ = AlienCourse(mission_->current().aliens);
+    bonuses_.clear();
     // A slow meteoroid ahead of the ship, alone, drifting across its view.
     if (const auto ahead = mission_->current().slowMeteoroidAhead) {
         meteoroidField_.clear();

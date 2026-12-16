@@ -40,6 +40,13 @@ Vec3 Shield::hitDirection() const
     return hitDirection_;
 }
 
+void Shield::recharge(Vec3 towards)
+{
+    charge_ = 1.0f;
+    secondsSinceHit_ = 0.0f;
+    hitDirection_ = towards;
+}
+
 void Shield::reset()
 {
     *this = Shield{};

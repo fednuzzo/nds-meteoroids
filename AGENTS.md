@@ -84,6 +84,11 @@ title.
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an
     old arcade, eight digits from 00000000.
+  - The bonuses (`NDS-METEOR-85`): a wireframe coin spinning on itself with
+    a 3D symbol in its middle, in the colour of its kind; the ship takes it
+    by flying into it, and shooting it does nothing. The shield recharge, a
+    light blue shield in the coin, fills the shield at once. When bonuses
+    show up in the game is still to be decided.
 - Still to be decided, so still the baseline: the lives and the rest of the
   campaign.
 

@@ -38,6 +38,9 @@ public:
     float secondsSinceHit() const;
     Vec3 hitDirection() const;
 
+    // Fully charged at once, by a bonus taken from `towards` (a direction
+    // from its centre of length 1): it glows there for a moment.
+    void recharge(Vec3 towards);
     // Fully charged again, with no knock to show.
     void reset();
 

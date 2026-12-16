@@ -960,3 +960,43 @@ TEST_CASE("three aliens wait to the left of the rings; the lasers hit the first,
     scene.update(reset, 0.0f);
     REQUIRE(scene.aliens().hitCount() == 0);
 }
+
+TEST_CASE("a shield recharge waits ahead; flying into it fills a spent shield, and R puts it back")
+{
+    DebugScene scene;
+    REQUIRE(scene.bonuses().items().size() == 1);
+    const Bonus waiting = scene.bonuses().items().front();
+    REQUIRE(waiting.kind == BonusKind::ShieldRecharge);
+    REQUIRE(waiting.position.z < 0.0f);
+
+    // Spend the shield with a knock.
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    const Vec3 shipAt = scene.shipPose().position;
+    scene.meteoroidFieldForTests().clear();
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+    scene.meteoroidFieldForTests().clear();
+
+    // Turn to the bonus and fly into it.
+    const Vec3 to = normalized(waiting.position - scene.camera().position());
+    DebugSceneInput look;
+    float turn = std::atan2(to.x, -to.z) - scene.camera().yaw();
+    turn = std::remainder(turn, 2.0f * std::numbers::pi_v<float>);
+    look.camera.lookRight = turn / FreeCamera::lookSensitivity;
+    look.camera.lookUp = (std::asin(to.y) - scene.camera().pitch()) / FreeCamera::lookSensitivity;
+    scene.update(look, 0.0f);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    int taken = 0;
+    REQUIRE(runUntil(scene, forward, 5.0f, [&] {
+        taken += scene.flight().bonusesTaken();
+        return scene.bonuses().items().empty();
+    }));
+    REQUIRE(taken == 1);
+    REQUIRE(scene.shield().charged());
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.bonuses().items().size() == 1);
+}

@@ -1,6 +1,7 @@
 #include "flight_view.h"
 
 #include "game/alien_target.h"
+#include "game/bonus.h"
 #include "game/buoy.h"
 #include "game/ring_gate.h"
 #include "game/score.h"
@@ -197,6 +198,30 @@ void drawAliens(const AlienCourse& aliens)
         for (const auto& [from, to] : alienEdges(alien)) {
             DrawLine3D(toRaylib(from), toRaylib(to), line);
         }
+    }
+}
+
+// The bonuses: spinning wireframe coins with their symbol, in the colour of
+// their kind, a little brighter than the buoys.
+void drawBonuses(const Bonuses& bonuses)
+{
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    for (const Bonus& item : bonuses.items()) {
+        const Rgb colour = bonusColour(item.kind);
+        const Color line{level(colour.red), level(colour.green), level(colour.blue), 255};
+        for (const auto& [from, to] : bonusEdges(item)) {
+            DrawLine3D(toRaylib(from), toRaylib(to), line);
+        }
+    }
+}
+
+// Their halo.
+void drawBonusGlows(const Bonuses& bonuses, const Camera3D& camera)
+{
+    for (const Bonus& item : bonuses.items()) {
+        const Rgb colour = bonusColour(item.kind);
+        drawStarGlow3D(camera, toRaylib(item.position), buoyGlowReach * bonus::radius,
+            StarTint{colour.red, colour.green, colour.blue}, buoyGlowStrength);
     }
 }
 
@@ -482,6 +507,8 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         drawRings(flight.rings());
         drawAliens(flight.aliens());
     }
+    // Not an option: a bonus is part of the game.
+    drawBonuses(flight.bonuses());
     const bool shipThere = flight.shipLife().alive();
     if (toggles.ship && shipThere) {
         drawShip(flight.ship(), flight.shipPose(), flight.light(), view.eye);
@@ -506,6 +533,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         drawBuoyGlows(flight.buoys(), camera);
         drawAlienGlows(flight.aliens(), camera);
     }
+    drawBonusGlows(flight.bonuses(), camera);
     EndMode3D();
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 
@@ -519,6 +547,13 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         // Out of the defence sphere, its centre is the target to find.
         if (!flight.shipInsideDefence()) {
             targets.push_back({markerFor(flight.bounds().centre), edgeGridColour});
+        }
+        // Every bonus waiting, in the colour of its kind.
+        for (const Bonus& item : flight.bonuses().items()) {
+            auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+            const Rgb colour = bonusColour(item.kind);
+            targets.push_back({markerFor(item.position),
+                Color{level(colour.red), level(colour.green), level(colour.blue), 255}});
         }
         // So is every buoy not found yet, in yellow.
         if (toggles.buoys) {

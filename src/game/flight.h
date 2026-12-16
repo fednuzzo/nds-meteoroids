@@ -2,6 +2,7 @@
 
 #include "aim.h"
 #include "alien_target.h"
+#include "bonus.h"
 #include "bounds_sphere.h"
 #include "buoy.h"
 #include "difficulty.h"
@@ -93,6 +94,8 @@ public:
     void setRings(const std::vector<RingGate>& gates);
     // A row of aliens to hit in order (none hit yet).
     void setAliens(const std::vector<Vec3>& positions);
+    // Puts a bonus in the scene, to be taken by flying into it.
+    void addBonus(Bonus bonus);
 
     // The mission under way, if any.
     const std::optional<MissionDirector>& missionDirector() const;
@@ -158,6 +161,10 @@ public:
     const RingCourse& rings() const;
     // The aliens to hit: hit ones green, the next one yellow.
     const AlienCourse& aliens() const;
+    // The bonuses waiting to be taken (src/game/bonus).
+    const Bonuses& bonuses() const;
+    // How many bonuses the ship took in the last update: a ding each.
+    int bonusesTaken() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -194,6 +201,8 @@ private:
     Buoys buoys_;                               // follow the scene's time
     RingCourse rings_;                          // passed by the ship's moves
     AlienCourse aliens_;                        // hit by the lasers
+    Bonuses bonuses_;                           // taken by flying into them
+    int bonusesTaken_ = 0;                      // in the last update
     std::optional<MissionDirector> mission_;    // the mission, once started
     MissionNotice notice_;                      // of each new micro mission
     float elapsed_ = 0.0f;                      // the scene's time so far
