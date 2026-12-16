@@ -73,6 +73,8 @@ public:
     static constexpr unsigned int planetSystemSeed = 2027;
     // The rock of the tutorial's first meteoroid.
     static constexpr unsigned int firstMeteoroidSeed = 2084;
+    // The rock of the meteoroid of the shield drill.
+    static constexpr unsigned int drillMeteoroidSeed = 2086;
 
     // Moves everything on: the ship by `realSeconds` (turning, moving,
     // firing, as far as the mission's rules allow, and only while it is
@@ -174,7 +176,14 @@ private:
     // the Earth starts there, ahead and a little to the left and below.
     static Vec3 firstGaze();
     void steerShip(const FlightInput& input, float seconds, const MissionRules& rules);
-    void guardShip(float sceneSeconds, Difficulty difficulty);
+    // Says whether the shield turned a meteoroid away in this step.
+    bool guardShip(float sceneSeconds, Difficulty difficulty);
+    // The shield drill of "Lo scudo": a meteoroid born ahead of the ship,
+    // heading straight for it.
+    void launchDrillMeteoroid();
+    // Moves the drill on: a knock on the shield, a recharge taken, a
+    // meteoroid that went by. Says how many of its steps were reached.
+    int stepShieldDrill(bool shieldKnocked, int bonusesTaken);
     std::vector<PlanetPlan> planetPlans() const;
     // Puts the micro mission under way on the stage: its buoys.
     void stageMicroMission();
@@ -202,6 +211,10 @@ private:
     RingCourse rings_;                          // passed by the ship's moves
     AlienCourse aliens_;                        // hit by the lasers
     Bonuses bonuses_;                           // taken by flying into them
+    // Where the shield drill of "Lo scudo" is, if it is under way.
+    enum class DrillStage { None, Incoming, RechargeOut, Done };
+    DrillStage drill_ = DrillStage::None;
+    int drillMeteoroidId_ = 0;                  // the one heading for the ship
     int bonusesTaken_ = 0;                      // in the last update
     std::optional<MissionDirector> mission_;    // the mission, once started
     MissionNotice notice_;                      // of each new micro mission

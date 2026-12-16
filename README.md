@@ -35,7 +35,7 @@ on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno",
-then goes on with "Muoviti", "Spara" and "Il primo meteoroide". Whenever a new objective comes,
+then goes on with "Muoviti", "Spara", "Il primo meteoroide" and "Lo scudo". Whenever a new objective comes,
 the first one too, "Missione aggiornata!" shows in yellow above the reticle
 for a moment, then turns into a small glowing ball that flies to the
 objectives' panel, to draw the eye to it.
@@ -188,7 +188,12 @@ meteoroid shows 35 units ahead of the ship and drifts slowly across its view;
 it and its pieces, slow too, are destroyed to the last one, as many hits as
 the campaign's level makes (Facile 3, Normale 7, Difficile 15, Estrema 31),
 each piece still whole marked in yellow and counted as "Frammenti distrutti"
-with a ding. After it the tutorial stays on "Completato" for now. R ends the tutorial.
+with a ding. Then "Lo scudo": with the shield charged, a large meteoroid is
+born 40 units ahead and heads straight for the ship, which cannot fire; the
+shield turns it away (the first of two steps, "Passi completati"), and a
+shield recharge shows 15 units away, ahead and higher up, off the
+meteoroid's way: taking it is the second step. A meteoroid dodged goes by,
+and another one comes. After it the tutorial stays on "Completato" for now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

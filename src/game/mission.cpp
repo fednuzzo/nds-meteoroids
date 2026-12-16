@@ -57,7 +57,7 @@ int MissionDirector::total() const
 {
     const MicroMission& micro = current();
     return static_cast<int>(micro.buoyPositions.size() + micro.rings.size() + micro.aliens.size())
-        + micro.meteoroidHits;
+        + micro.meteoroidHits + (micro.shieldDrill ? tutorial::drillSteps : 0);
 }
 
 bool MissionDirector::objectiveReached() const
@@ -149,11 +149,22 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     firstMeteoroid.rules.canFire = true;
     firstMeteoroid.rules.meteoroids = false;
 
+    MicroMission shield;
+    shield.name = "Lo scudo";
+    shield.description =
+        "Resta fermo: lascia che lo scudo respinga il meteoroide, poi raccogli il bonus per ricaricarlo";
+    shield.counterLabel = "Passi completati";
+    shield.shieldDrill = true;
+    shield.rules.canMove = true;
+    shield.rules.canFire = false;
+    shield.rules.meteoroids = false;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
     mission.microMissions.push_back(move);
     mission.microMissions.push_back(shoot);
     mission.microMissions.push_back(firstMeteoroid);
+    mission.microMissions.push_back(shield);
     return mission;
 }

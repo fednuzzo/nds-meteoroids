@@ -337,3 +337,90 @@ TEST_CASE("outside a micro mission that counts them, a meteoroid hit makes no di
     REQUIRE(flight.slowMeteoroids().empty());
     REQUIRE(reached == 0);
 }
+
+namespace {
+
+// A flight on "Lo scudo" alone.
+Flight shieldDrill()
+{
+    Flight flight;
+    const MicroMission shield = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[4];
+    flight.startMission(Mission{"Prova", {shield}});
+    return flight;
+}
+
+} // namespace
+
+TEST_CASE("Lo scudo sends one large meteoroid from ahead straight at the ship, with the shield charged")
+{
+    Flight flight = shieldDrill();
+    REQUIRE(flight.shield().charged());
+    REQUIRE(flight.meteoroids().size() == 1);
+    const Meteoroid& meteoroid = flight.meteoroids().front();
+    REQUIRE(meteoroid.size == MeteoroidSize::Large);
+    const Vec3 ship = flight.shipPose().position;
+    REQUIRE_THAT(length(meteoroid.position - ship), WithinAbs(tutorial::drillMeteoroidAhead, 1e-3));
+    REQUIRE(dot(normalized(ship - meteoroid.position), normalized(meteoroid.velocity)) > 0.999f);
+    REQUIRE(flight.bonuses().items().empty());
+}
+
+TEST_CASE("the shield turns it away, a recharge shows ahead, and taking it is the second step")
+{
+    Flight flight = shieldDrill();
+    int reached = 0;
+    for (int i = 0; i < 60 * 8 && flight.missionDirector()->done() == 0; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+        reached += flight.indicatorsReached();
+    }
+    REQUIRE(flight.missionDirector()->done() == 1);
+    REQUIRE(reached == 1);
+    REQUIRE_FALSE(flight.shield().charged());
+    REQUIRE(flight.shipLife().alive());
+    REQUIRE(flight.bonuses().items().size() == 1);
+    const Bonus recharge = flight.bonuses().items().front();
+    REQUIRE(recharge.kind == BonusKind::ShieldRecharge);
+    REQUIRE_THAT(length(recharge.position - flight.shipPose().position),
+        WithinAbs(tutorial::drillBonusAhead, 0.5));
+
+    // Ahead and higher up, off the meteoroid's way.
+    const Vec3 toBonus = normalized(recharge.position - flight.shipPose().position);
+    REQUIRE(dot(toBonus, flight.camera().forward()) > 0.5f);
+    REQUIRE(dot(toBonus, cross(flight.camera().right(), flight.camera().forward())) > 0.5f);
+
+    // Turn to it and fly into it.
+    const FreeCamera& camera = flight.camera();
+    FlightInput look;
+    float turn = std::atan2(toBonus.x, -toBonus.z) - camera.yaw();
+    turn = std::remainder(turn, 2.0f * std::numbers::pi_v<float>);
+    look.camera.lookRight = turn / FreeCamera::lookSensitivity;
+    look.camera.lookUp = (std::asin(toBonus.y) - camera.pitch()) / FreeCamera::lookSensitivity;
+    flight.update(0.0f, 0.0f, look, Difficulty::Normal);
+    FlightInput forward;
+    forward.camera.forward = 1.0f;
+    for (int i = 0; i < 60 * 5 && flight.missionDirector()->done() == 1; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, forward, Difficulty::Normal);
+        reached += flight.indicatorsReached();
+    }
+    REQUIRE(flight.missionDirector()->done() == 2);
+    REQUIRE(reached == 2);
+    REQUIRE(flight.shield().charged());
+    REQUIRE(flight.missionDirector()->objectiveReached());
+}
+
+TEST_CASE("a meteoroid of the drill dodged goes by, and another one comes")
+{
+    Flight flight = shieldDrill();
+    const int first = flight.meteoroids().front().id;
+    FlightInput aside;
+    aside.camera.right = 1.0f;
+    bool another = false;
+    for (int i = 0; i < 60 * 10 && !another; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, aside, Difficulty::Normal);
+        for (const Meteoroid& meteoroid : flight.meteoroids()) {
+            another = another || meteoroid.id != first;
+        }
+    }
+    REQUIRE(another);
+    REQUIRE(flight.missionDirector()->done() == 0);
+    REQUIRE(flight.shield().charged());
+}
