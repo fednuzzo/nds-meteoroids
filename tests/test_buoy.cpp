@@ -149,3 +149,15 @@ TEST_CASE("reset puts every buoy back to yellow, where it was")
     REQUIRE(buoys.buoys()[0].position == Vec3{0.0f, 0.0f, -30.0f});
     REQUIRE_THAT(buoys.buoys()[0].spin, WithinAbs(0.0f, 1e-6));
 }
+
+TEST_CASE("the buoys not found yet are the targets the player is pointed to")
+{
+    Buoys buoys({{0.0f, 0.0f, -30.0f}, {30.0f, 0.0f, 0.0f}});
+    REQUIRE(buoys.waitingPositions().size() == 2);
+
+    buoys.update(1.0f, lookingAt({0.0f, 0.0f, -60.0f}));
+    REQUIRE(buoys.waitingPositions() == std::vector<Vec3>{{30.0f, 0.0f, 0.0f}});
+
+    buoys.update(1.0f, lookingAt({60.0f, 0.0f, 0.0f}));
+    REQUIRE(buoys.waitingPositions().empty());
+}

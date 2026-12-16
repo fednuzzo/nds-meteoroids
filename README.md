@@ -127,7 +127,9 @@ to the left, to the right, above and behind. Each is a small wireframe
 octahedron, glowing and slowly turning, yellow until it is found: keep the
 reticle on it for a second and it turns green on the way, and stays green.
 One the reticle leaves too soon goes back to yellow; R makes them all
-yellow again. On the left, under the info panel (or in its place when it is
+yellow again. Each buoy not found yet is a target, marked in yellow like the
+defence sphere's centre is in light blue: a diamond on it when it is in
+view, an arrow round the reticle when it is not, with its distance. On the left, under the info panel (or in its place when it is
 off), the objectives' panel shows a trial objective: its name in yellow,
 "Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
 il mouse", the count of the buoys found so far, and "Completato" in green

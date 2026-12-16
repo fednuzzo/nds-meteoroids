@@ -334,14 +334,20 @@ void drawOutlinedTriangle(Vector2 a, Vector2 b, Vector2 c, Color fill, const UiS
     DrawLineEx(c, a, thickness, edge);
 }
 
-// A target (src/game/target_marker): in view, a light blue diamond right on
-// it; out of view, an arrow circling the reticle's `middle`, pointing the
-// way to turn. Either way its distance is written beside it.
-void drawTargetMarker(const TargetMarker& target, Vector2 middle, const UiScale& scale)
+// A target to point the player to, and the colour of its marker: light
+// blue for the defence sphere's centre, yellow for the buoys not found yet.
+struct ShownTarget {
+    TargetMarker marker;
+    Color colour;
+};
+
+// A target (src/game/target_marker): in view, a diamond right on it; out of
+// view, an arrow circling the reticle's `middle`, pointing the way to turn.
+// Either way its distance is written beside it, in its colour.
+void drawTargetMarker(const TargetMarker& target, Color tint, Vector2 middle, const UiScale& scale)
 {
     namespace look = target_marker;
-    const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
-        static_cast<unsigned char>(255.0f * look::opacity)};
+    const Color colour{tint.r, tint.g, tint.b, static_cast<unsigned char>(255.0f * look::opacity)};
 
     if (target.inView) {
         const Vector2 at{target.across * static_cast<float>(GetScreenWidth()),
@@ -375,9 +381,9 @@ void drawTargetMarker(const TargetMarker& target, Vector2 middle, const UiScale&
 
 // The reticle where the guns are aiming, unless that point is behind the eye,
 // with the shield's icon beside it, the warning when the shield cannot
-// charge, and the marker of the target there is, if any.
+// charge, and the markers of the targets there are, if any.
 void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
-    bool insideDefence, const std::optional<TargetMarker>& target, const UiScale& scale)
+    bool insideDefence, const std::vector<ShownTarget>& targets, const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -399,8 +405,8 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
     if (showShieldWarning(insideDefence)) {
         drawShieldWarning(middle, radius, scale);
     }
-    if (target) {
-        drawTargetMarker(*target, middle, scale);
+    for (const ShownTarget& target : targets) {
+        drawTargetMarker(target.marker, target.colour, middle, scale);
     }
 }
 
@@ -497,16 +503,27 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 
     if (toggles.aim && shipThere) {
+        const float aspect = static_cast<float>(GetScreenWidth())
+            / static_cast<float>(GetScreenHeight());
+        auto markerFor = [&](Vec3 at) {
+            return targetMarker(view, at, ship_view::verticalFieldOfViewDegrees, aspect);
+        };
+        std::vector<ShownTarget> targets;
         // Out of the defence sphere, its centre is the target to find.
-        std::optional<TargetMarker> target;
         if (!debugScene.shipInsideDefence()) {
-            const float aspect = static_cast<float>(GetScreenWidth())
-                / static_cast<float>(GetScreenHeight());
-            target = targetMarker(view, debugScene.bounds().centre,
-                ship_view::verticalFieldOfViewDegrees, aspect);
+            targets.push_back({markerFor(debugScene.bounds().centre), edgeGridColour});
+        }
+        // So is every buoy not found yet, in yellow.
+        if (toggles.buoys) {
+            auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+            const Color yellow{level(buoy::waiting.red), level(buoy::waiting.green),
+                level(buoy::waiting.blue), 255};
+            for (const Vec3& waiting : debugScene.buoys().waitingPositions()) {
+                targets.push_back({markerFor(waiting), yellow});
+            }
         }
         drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(),
-            debugScene.shipInsideDefence(), target, scale);
+            debugScene.shipInsideDefence(), targets, scale);
     }
 
     const int labelSize = scale.px(labelFontSize);

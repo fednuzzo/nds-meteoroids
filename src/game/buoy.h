@@ -76,6 +76,9 @@ public:
 
     const std::vector<Buoy>& buoys() const;
     int spottedCount() const;
+    // Where the buoys not found yet are: each is a target the player is
+    // pointed to (src/game/target_marker), in yellow.
+    std::vector<Vec3> waitingPositions() const;
 
 private:
     std::vector<Buoy> buoys_;
