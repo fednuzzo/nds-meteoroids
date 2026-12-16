@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(Meteoroids LANGUAGES C CXX)
+# The game is a macOS app for Apple Silicon, from macOS 26.0 on (NDS-METEOR-95).
+# Set before the project and raylib, so that everything is built that way,
+# whatever an older build folder remembers.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0")
+set(CMAKE_OSX_ARCHITECTURES "arm64")
+
+project(Meteoroids VERSION 0.8 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -69,6 +75,7 @@ add_library(meteoroids_logic STATIC
     src/game/planet_recipe.cpp
     src/game/planet_system.cpp
     src/game/resolutions.cpp
+    src/game/resource_paths.cpp
     src/game/ring_gate.cpp
     src/game/scene_clock.cpp
     src/game/score.cpp
@@ -98,8 +105,9 @@ target_include_directories(meteoroids_logic PUBLIC src)
 # Only the settings use JSON: the rest of the game never sees it.
 target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 
-# The game: the logic, plus the drawing and input done with raylib.
-add_executable(meteoroids
+# The game: the logic, plus the drawing and input done with raylib. It is
+# built as an app, Meteoroids.app, with its Info.plist (NDS-METEOR-95).
+add_executable(meteoroids MACOSX_BUNDLE
     src/main.cpp
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
@@ -123,12 +131,23 @@ add_executable(meteoroids
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
 
-# Files that are not made by code (the background music, ADR-10, and the
-# studio's logo, ADR-11) are copied next to the executable after every build,
-# where the game looks for them. Their credits are in CREDITS.md.
+# The app is Meteoroids.app, and its executable Contents/MacOS/Meteoroids.
+set_target_properties(meteoroids PROPERTIES
+    OUTPUT_NAME Meteoroids
+    MACOSX_BUNDLE_BUNDLE_NAME "Meteoroids"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "com.nuzzodevstudio.meteoroids"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_COPYRIGHT "Nuzzo Dev Studio"
+    MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/cmake/Info.plist.in
+)
+# Files that are not made by code (the music, ADR-10, the studio's logo,
+# ADR-11, and the sounds, ADR-13) are copied into the app, in
+# Contents/Resources, after every build: the game looks for them there
+# (src/game/resource_paths). Their credits are in CREDITS.md.
 add_custom_command(TARGET meteoroids POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:meteoroids>/assets
+        ${CMAKE_SOURCE_DIR}/assets $<TARGET_BUNDLE_CONTENT_DIR:meteoroids>/Resources/assets
 )
 
 if(APPLE)
@@ -189,6 +208,7 @@ add_executable(meteoroids_tests
     tests/test_planet_recipe.cpp
     tests/test_planet_system.cpp
     tests/test_resolutions.cpp
+    tests/test_resource_paths.cpp
     tests/test_ring_gate.cpp
     tests/test_scene_clock.cpp
     tests/test_score.cpp

@@ -234,7 +234,7 @@ stands still.
 
 ## Building
 
-Requirements (macOS on Apple Silicon): Xcode command line tools and CMake 3.25
+Requirements (macOS 26.0 or later on Apple Silicon): Xcode command line tools and CMake 3.25
 or newer.
 
 ```sh
@@ -250,11 +250,13 @@ From the repository folder:
 ```sh
 cmake -S . -B build
 cmake --build build
-./build/meteoroids
+open build/Meteoroids.app
 ```
 
 The first command prepares the build in the `build` folder, the second
-compiles, the third starts the game.
+compiles the game as a Mac app, `build/Meteoroids.app`, with its music,
+sounds and logo inside, and the third starts it (or double-click it in the
+Finder). It runs on macOS 26.0 or later, on Apple Silicon.
 
 ## Running the tests
 
