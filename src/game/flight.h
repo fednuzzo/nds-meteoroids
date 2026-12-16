@@ -13,6 +13,7 @@
 #include "planet.h"
 #include "planet_particles.h"
 #include "planet_system.h"
+#include "ring_gate.h"
 #include "score.h"
 #include "shield.h"
 #include "ship_bank.h"
@@ -84,6 +85,8 @@ public:
     void startMission(Mission mission);
     // Buoys waiting at `positions` (none found yet).
     void setBuoys(const std::vector<Vec3>& positions);
+    // A course of rings to fly through in order (none passed yet).
+    void setRings(const std::vector<RingGate>& gates);
 
     // The mission under way, if any.
     const std::optional<MissionDirector>& missionDirector() const;
@@ -128,6 +131,8 @@ public:
     bool shipInsideDefence() const;
     const Score& score() const;
     const Buoys& buoys() const;
+    // The rings to fly through: passed ones green, the next one yellow.
+    const RingCourse& rings() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -162,6 +167,7 @@ private:
     ShipLife shipLife_;             // and whether the ship is there
     Score score_;
     Buoys buoys_;                               // follow the scene's time
+    RingCourse rings_;                          // passed by the ship's moves
     std::optional<MissionDirector> mission_;    // the mission, once started
     float elapsed_ = 0.0f;                      // the scene's time so far
 };

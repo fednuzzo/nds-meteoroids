@@ -1,6 +1,7 @@
 #include "flight_view.h"
 
 #include "game/buoy.h"
+#include "game/ring_gate.h"
 #include "game/score.h"
 #include "game/shield_icon.h"
 #include "game/target_marker.h"
@@ -162,6 +163,21 @@ void drawBuoyFrames(const Buoys& buoys)
         const Color line{level(colour.red), level(colour.green), level(colour.blue),
             level(buoyLineOpacity)};
         for (const auto& [from, to] : buoyEdges(buoy)) {
+            DrawLine3D(toRaylib(from), toRaylib(to), line);
+        }
+    }
+}
+
+// The rings of the tutorial: thin wireframe doughnuts, yellow until the
+// ship has passed through, then green; only those passed and the next one.
+void drawRings(const RingCourse& rings)
+{
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    for (const RingGate& gate : rings.shown()) {
+        const Rgb colour = gate.passed ? buoy::found : buoy::waiting;
+        const Color line{level(colour.red), level(colour.green), level(colour.blue),
+            level(buoyLineOpacity)};
+        for (const auto& [from, to] : ringGateEdges(gate)) {
             DrawLine3D(toRaylib(from), toRaylib(to), line);
         }
     }
@@ -431,6 +447,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     drawMeteoroids(flight.meteoroids(), flight.light());
     if (toggles.buoys) {
         drawBuoyFrames(flight.buoys());
+        drawRings(flight.rings());
     }
     const bool shipThere = flight.shipLife().alive();
     if (toggles.ship && shipThere) {
@@ -476,6 +493,10 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
                 level(buoy::waiting.blue), 255};
             for (const Vec3& waiting : flight.buoys().waitingPositions()) {
                 targets.push_back({markerFor(waiting), yellow});
+            }
+            // And the ring whose turn it is.
+            if (const auto next = flight.rings().next()) {
+                targets.push_back({markerFor(next->centre), yellow});
             }
         }
         drawReticle(camera, view, flight.aimPoint(), flight.shield(),

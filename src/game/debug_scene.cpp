@@ -9,6 +9,7 @@ DebugScene::DebugScene(const DebugToggles& options)
     : toggles_(options)
 {
     flight_.setBuoys(buoyPositions(flight_.bounds().centre));
+    flight_.setRings(ringCourse(flight_.bounds().centre));
 }
 
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
@@ -78,6 +79,7 @@ void DebugScene::reset()
     clock_ = SceneClock{};
     flight_.reset();
     flight_.setBuoys(buoyPositions(flight_.bounds().centre));
+    flight_.setRings(ringCourse(flight_.bounds().centre));
 }
 
 void DebugScene::startTutorial()
@@ -96,6 +98,20 @@ std::vector<Vec3> DebugScene::buoyPositions(Vec3 centre)
         centre + Vec3{0.0f, buoyDistance, 0.0f},
         centre + Vec3{0.0f, 0.0f, buoyDistance},
     };
+}
+
+std::vector<RingGate> DebugScene::ringCourse(Vec3 centre)
+{
+    // Ahead (W), then to the side (A/D), then higher up (E/Q).
+    RingGate ahead{centre + Vec3{0.0f, 0.0f, -20.0f}, {0.0f, 0.0f, -1.0f}};
+    RingGate side{centre + Vec3{15.0f, 0.0f, -20.0f}, {1.0f, 0.0f, 0.0f}};
+    RingGate up{centre + Vec3{15.0f, 12.0f, -20.0f}, {0.0f, 1.0f, 0.0f}};
+    return {ahead, side, up};
+}
+
+const RingCourse& DebugScene::rings() const
+{
+    return flight_.rings();
 }
 
 Objective DebugScene::objective() const

@@ -838,3 +838,25 @@ TEST_CASE("R ends the tutorial and brings back the trial buoys")
     }
     REQUIRE(length(scene.camera().position()) > 1.0f);
 }
+
+TEST_CASE("a course of three rings waits ahead of the start, flown through in order")
+{
+    DebugScene scene;
+    REQUIRE(scene.rings().size() == 3);
+    REQUIRE(scene.rings().shown().size() == 1);
+
+    // Straight ahead through the first ring.
+    scene.meteoroidFieldForTests().clear();
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int i = 0; i < 300 && scene.rings().passedCount() == 0; ++i) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+    REQUIRE(scene.rings().passedCount() == 1);
+    REQUIRE(scene.rings().shown().size() == 2);
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.rings().passedCount() == 0);
+}
