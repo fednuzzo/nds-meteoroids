@@ -154,7 +154,8 @@ Three rings, thin wireframe doughnuts, wait ahead of the start: one straight
 ahead, one to the side and one higher up. They are flown through in order:
 only the next one shows, yellow and marked as a target; passed, it turns
 green and the next appears. R makes them yellow again; the "Boe" option
-shows and hides them with the buoys. On the left, under the info panel (or in its place when it is
+shows and hides them with the buoys. A buoy found and a ring flown through
+sound a ding ("Ding" by freesound_community, from Pixabay). On the left, under the info panel (or in its place when it is
 off), the objectives' panel shows a trial objective: its name in yellow,
 "Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
 il mouse", the count of the buoys found so far, and "Completato" in green

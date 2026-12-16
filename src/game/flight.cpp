@@ -8,13 +8,16 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     const MissionRules allowed = rules();
     shotsFired_ = 0;
     explosions_ = 0;
+    indicatorsReached_ = 0;
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
         const Vec3 before = camera_.position();
         steerShip(input, realSeconds, allowed);
         // The ring whose turn it is counts when this step went through it.
-        rings_.update(before, camera_.position());
+        if (rings_.update(before, camera_.position())) {
+            ++indicatorsReached_;
+        }
     }
 
     elapsed_ += sceneSeconds;
@@ -26,6 +29,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
         sight = Sightline{viewPoint().eye, aimPoint()};
     }
     const int found = buoys_.update(sceneSeconds, sight);
+    indicatorsReached_ += found;
     // The mission under way counts them, and moves on when its objective
     // has been reached for a while.
     if (mission_ && mission_->update(sceneSeconds, found)) {
@@ -186,6 +190,11 @@ int Flight::shotsFired() const
 int Flight::explosions() const
 {
     return explosions_;
+}
+
+int Flight::indicatorsReached() const
+{
+    return indicatorsReached_;
 }
 
 SceneLight Flight::sceneLight(Vec3 centre)

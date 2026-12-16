@@ -103,6 +103,10 @@ public:
     // meteoroid a laser hit and one for the ship destroyed. The game plays
     // the explosion's sound for them (src/game/explosion_sound).
     int explosions() const;
+    // How many indicators were reached in the last update: buoys found and
+    // rings flown through. The game plays a ding for them
+    // (src/game/objective_sound).
+    int indicatorsReached() const;
 
     const FreeCamera& camera() const;
     // The defence sphere: the meteoroids cross it, and the lasers reach as
@@ -179,4 +183,5 @@ private:
     float elapsed_ = 0.0f;                      // the scene's time so far
     int shotsFired_ = 0;                        // in the last update
     int explosions_ = 0;                        // in the last update
+    int indicatorsReached_ = 0;                 // in the last update
 };

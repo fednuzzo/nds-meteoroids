@@ -894,3 +894,35 @@ TEST_CASE("the ship destroyed makes an explosion; a meteoroid turned away by the
     REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, counting([&] { return !scene.shipLife().alive(); })));
     REQUIRE(explosions == 1);
 }
+
+TEST_CASE("a buoy found is an indicator reached, for the ding, in the frame it turns green only")
+{
+    DebugScene scene;
+    scene.meteoroidFieldForTests().clear();
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f); // towards +X
+    int reached = 0;
+    int framesReached = 0;
+    for (int frame = 0; frame < 90; ++frame) {
+        scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+        reached += scene.flight().indicatorsReached();
+        framesReached += scene.flight().indicatorsReached() > 0 ? 1 : 0;
+    }
+    REQUIRE(scene.buoys().spottedCount() == 1);
+    REQUIRE(reached == 1);
+    REQUIRE(framesReached == 1);
+}
+
+TEST_CASE("a ring flown through is an indicator reached, for the ding")
+{
+    DebugScene scene;
+    scene.meteoroidFieldForTests().clear();
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    int reached = 0;
+    for (int i = 0; i < 300 && scene.rings().passedCount() == 0; ++i) {
+        scene.update(forward, 1.0f / 60.0f);
+        reached += scene.flight().indicatorsReached();
+    }
+    REQUIRE(scene.rings().passedCount() == 1);
+    REQUIRE(reached == 1);
+}

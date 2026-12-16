@@ -41,8 +41,9 @@ title.
     title's screens, another in the game's scenes (`NDS-METEOR-29`,
     `NDS-METEOR-74`): see "Look" below.
   - Sound effects from files, with their credits: the click of the menus
-    (`NDS-METEOR-73`), the shot of the lasers (`NDS-METEOR-77`) and the
-    explosions (`NDS-METEOR-78`): see "Look" below.
+    (`NDS-METEOR-73`), the shot of the lasers (`NDS-METEOR-77`), the
+    explosions (`NDS-METEOR-78`) and the ding of an indicator reached
+    (`NDS-METEOR-79`): see "Look" below.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
   - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
@@ -106,9 +107,12 @@ title.
   MP3 kept in `assets/sounds/` too (decided in `NDS-METEOR-77`, ADR-13).
   A meteoroid hit by a laser and the ship destroyed sound an explosion,
   another short MP3 in `assets/sounds/` (decided in `NDS-METEOR-78`,
-  ADR-13). Other sounds are not decided yet.
-- The two music tracks, the menus' click, the lasers' shot, the explosion
-  and the logo are the only files in the repository not made by code. Every such file has its title, author, source
+  ADR-13). A buoy found and a ring flown through sound a ding, a short MP3
+  in `assets/sounds/` as well (decided in `NDS-METEOR-79`, ADR-13). Other
+  sounds are not decided yet.
+- The two music tracks, the menus' click, the lasers' shot, the explosion,
+  the ding and the logo are the only files in the repository not made by
+  code. Every such file has its title, author, source
   and licence in `CREDITS.md`.
 
 ## Stack
