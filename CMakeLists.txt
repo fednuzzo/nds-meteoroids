@@ -73,6 +73,7 @@ add_library(meteoroids_logic STATIC
     src/game/starfield.cpp
     src/game/studio_badge.cpp
     src/game/sun_light.cpp
+    src/game/target_marker.cpp
     src/game/title_screen.cpp
     src/game/twinkle.cpp
     src/game/ui_scale.cpp
@@ -171,6 +172,7 @@ add_executable(meteoroids_tests
     tests/test_starfield.cpp
     tests/test_studio_badge.cpp
     tests/test_sun_light.cpp
+    tests/test_target_marker.cpp
     tests/test_title_screen.cpp
     tests/test_twinkle.cpp
     tests/test_ui_scale.cpp

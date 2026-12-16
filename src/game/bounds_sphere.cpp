@@ -109,3 +109,18 @@ float gridOpacityAt(Vec3 point, Vec3 ship, float warning)
         1.0f - (distance - clearReach) / (fadedReach - clearReach), 0.0f, 1.0f);
     return warning * nearness;
 }
+
+float defenceSphereEmphasis(float distanceFromCentre, float defenceRadius, float explorationRadius)
+{
+    if (distanceFromCentre <= defenceRadius || explorationRadius <= defenceRadius) {
+        return 0.0f;
+    }
+    return std::clamp(
+        (distanceFromCentre - defenceRadius) / (explorationRadius - defenceRadius), 0.0f, 1.0f);
+}
+
+int extraRingsFor(float emphasis)
+{
+    return static_cast<int>(std::lround(
+        std::clamp(emphasis, 0.0f, 1.0f) * static_cast<float>(defence_sphere_look::mostExtraRings)));
+}

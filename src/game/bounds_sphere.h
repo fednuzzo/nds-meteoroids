@@ -33,6 +33,17 @@ constexpr float clearReach = 30.0f;
 constexpr float fadedReach = 90.0f;
 } // namespace exploration_edge
 
+// Seen from out of the defence sphere, its circles are drawn as several
+// rings side by side, so it is easy to spot even from the edge of the
+// exploration sphere (NDS-METEOR-63).
+namespace defence_sphere_look {
+// Up to this many more rings on each side of the real one, at the edge.
+constexpr int mostExtraRings = 2;
+// How far apart the rings are, as a share of the distance to the centre:
+// about a pixel apart, wherever the ship is.
+constexpr float ringSpacingPerDistance = 0.0016f;
+} // namespace defence_sphere_look
+
 enum class Axis { X, Y, Z };
 
 // The same position if it is inside the sphere; otherwise the nearest point
@@ -60,3 +71,11 @@ std::vector<std::vector<Vec3>> gridLines(const BoundsSphere& sphere, int meridia
 // the edge warning `warning`: the warning itself near the ship, fading out
 // farther along the edge.
 float gridOpacityAt(Vec3 point, Vec3 ship, float warning);
+
+// How bold the defence sphere's circles are for a ship `distanceFromCentre`
+// away: 0 inside it, rising evenly to 1 at the edge of the exploration
+// sphere.
+float defenceSphereEmphasis(float distanceFromCentre, float defenceRadius, float explorationRadius);
+
+// How many more rings are drawn on each side of each circle for `emphasis`.
+int extraRingsFor(float emphasis);
