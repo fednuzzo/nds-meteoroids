@@ -393,7 +393,7 @@ int main()
                 screenInput.debugChosen = choice == TitleChoice::OpenDebug;
                 screenInput.newCampaignChosen = choice == TitleChoice::NewCampaign;
                 if (choice == TitleChoice::NewCampaign) {
-                    difficultyScreen.open(settings.difficulty);
+                    difficultyScreen.open();
                 }
                 quitChosen = choice == TitleChoice::Quit;
                 if (choice == TitleChoice::OpenOptions) {
