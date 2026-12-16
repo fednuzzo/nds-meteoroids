@@ -39,6 +39,8 @@ title.
   - Graphics made by code: see "Look" below.
   - Background music from a file, with its credits (`NDS-METEOR-29`): see
     "Look" below.
+  - The click of the menus from a file, with its credits (`NDS-METEOR-73`):
+    see "Look" below.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
   - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
@@ -72,8 +74,9 @@ title.
     meteoroid is born near the ship; a hit scores only half out of it.
   - Finding the way (`NDS-METEOR-63`): out of the defence sphere its centre
     is a target, marked on the screen when in view and pointed at by an
-    arrow round the reticle when not, with the distance beside it; the
-    sphere's circles grow bolder from afar.
+    arrow round the reticle when not, with the distance beside it. In the
+    debug scene the sphere's circles grow bolder from afar; a mission does
+    not draw them (`NDS-METEOR-72`).
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an
@@ -92,10 +95,12 @@ title.
   (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out.
 - Sound: one background track plays over and over, an MP3 kept in
   `assets/music/` and read by streaming (decided in `NDS-METEOR-29`, ADR-10).
-  Other sounds are not decided yet.
-- The music and the logo are the only files in the repository not made by
-  code. Every such file has its title, author, source and licence in
-  `CREDITS.md`.
+  The menus click when used (moving, choosing, changing, going back), a
+  short MP3 kept in `assets/sounds/` and loaded whole (decided in
+  `NDS-METEOR-73`, ADR-13). Other sounds are not decided yet.
+- The music, the menus' click and the logo are the only files in the
+  repository not made by code. Every such file has its title, author, source
+  and licence in `CREDITS.md`.
 
 ## Stack
 

@@ -3,6 +3,7 @@
 #include "game/briefing.h"
 #include "game/debug_scene.h"
 #include "game/difficulty_screen.h"
+#include "game/menu_sound.h"
 #include "game/mission_scene.h"
 #include "game/now_playing.h"
 #include "game/options_screen.h"
@@ -205,6 +206,25 @@ int main()
         music = LoadMusicStream(musicPath.c_str());
         musicPlaying = IsMusicValid(music);
     }
+    // The menus click (ADR-13): a short sound, loaded whole, played each time
+    // a menu is used. Without its file the menus are silent.
+    const std::filesystem::path clickPath =
+        std::filesystem::path(GetApplicationDirectory()) / menuClickSound.file;
+    Sound click{};
+    bool clickLoaded = false;
+    if (IsAudioDeviceReady() && FileExists(clickPath.c_str())) {
+        click = LoadSound(clickPath.c_str());
+        clickLoaded = IsSoundValid(click);
+        if (clickLoaded) {
+            SetSoundVolume(click, menuClickSound.volume);
+        }
+    }
+    // Clicks if a menu was used in this frame; Esc only where it does something.
+    auto clickIfUsed = [&](const MenuInput& input, bool escCounts = true) {
+        if (clickLoaded && menuClicks(input, escCounts)) {
+            PlaySound(click);
+        }
+    };
     NowPlayingBanner nowPlaying;
     float musicSeconds = 0.0f;
     if (musicPlaying) {
@@ -244,7 +264,9 @@ int main()
         if (options.isOpen()) {
             // Only the options listen to the keys. The title's stars keep
             // flying; the debug scene is paused under them anyway.
-            if (options.update(readMenuInput(), settings) == OptionsScreenEvent::Changed) {
+            const MenuInput menuInput = readMenuInput();
+            clickIfUsed(menuInput);
+            if (options.update(menuInput, settings) == OptionsScreenEvent::Changed) {
                 saveSettings(settingsPath, settings);
                 debugScene.setToggles(settings.interfaceOptions);
                 debugScene.setDifficulty(settings.difficulty);
@@ -256,8 +278,9 @@ int main()
         } else {
             switch (screen) {
             case Screen::Title: {
-                const TitleChoice choice =
-                    titleScreen.update(GetFrameTime(), readMenuInput());
+                const MenuInput menuInput = readMenuInput();
+                clickIfUsed(menuInput, false); // Esc does nothing on the title
+                const TitleChoice choice = titleScreen.update(GetFrameTime(), menuInput);
                 screenInput.debugChosen = choice == TitleChoice::OpenDebug;
                 screenInput.newCampaignChosen = choice == TitleChoice::NewCampaign;
                 if (choice == TitleChoice::NewCampaign) {
@@ -273,7 +296,9 @@ int main()
             case Screen::ChooseDifficulty: {
                 // The title's stars keep flying behind.
                 titleScreen.update(GetFrameTime(), MenuInput{});
-                const DifficultyChoice choice = difficultyScreen.update(readMenuInput());
+                const MenuInput menuInput = readMenuInput();
+                clickIfUsed(menuInput);
+                const DifficultyChoice choice = difficultyScreen.update(menuInput);
                 screenInput.difficultyChosen = choice == DifficultyChoice::Chosen;
                 screenInput.difficultyBack = choice == DifficultyChoice::Back;
                 if (choice == DifficultyChoice::Chosen) {
@@ -283,7 +308,9 @@ int main()
             }
             case Screen::Briefing: {
                 titleScreen.update(GetFrameTime(), MenuInput{});
-                if (briefingScreen.update(readMenuInput())) {
+                const MenuInput menuInput = readMenuInput();
+                clickIfUsed(menuInput, false); // no way back from a briefing
+                if (briefingScreen.update(menuInput)) {
                     screenInput.missionStarted = true;
                     missionScene.start(tutorialMission(missionScene.flight().bounds().centre),
                         campaignDifficulty);
@@ -291,8 +318,12 @@ int main()
                 break;
             }
             case Screen::Mission: {
-                const MissionSceneRequest request =
-                    missionScene.update(readMissionSceneInput(), GetFrameTime());
+                const MissionSceneInput input = readMissionSceneInput();
+                // The pause menu clicks: Esc opens it, then it is used.
+                if (missionScene.pauseMenu().isOpen() || input.menu.back) {
+                    clickIfUsed(input.menu);
+                }
+                const MissionSceneRequest request = missionScene.update(input, GetFrameTime());
                 screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
                 if (request == MissionSceneRequest::OpenOptions) {
                     const Resolution screenNow = screenSize();
@@ -301,8 +332,11 @@ int main()
                 break;
             }
             case Screen::Debug: {
-                const DebugSceneRequest request =
-                    debugScene.update(readDebugSceneInput(), GetFrameTime());
+                const DebugSceneInput input = readDebugSceneInput();
+                if (debugScene.pauseMenu().isOpen() || input.menu.back) {
+                    clickIfUsed(input.menu);
+                }
+                const DebugSceneRequest request = debugScene.update(input, GetFrameTime());
                 screenInput.backToTitleChosen =
                     request == DebugSceneRequest::BackToTitle;
                 if (request == DebugSceneRequest::OpenOptions) {
@@ -361,6 +395,9 @@ int main()
 
     if (musicPlaying) {
         UnloadMusicStream(music);
+    }
+    if (clickLoaded) {
+        UnloadSound(click);
     }
     CloseAudioDevice();
     unloadPlanets();

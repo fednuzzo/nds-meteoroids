@@ -56,8 +56,10 @@ and can be resized by dragging its edge, down to 640×360; the size dragged to
 is remembered. Text, menus and the panel grow and shrink with the window's height;
 a wider window shows more of the scene at the sides.
 
-Background music plays over and over: "Retro Music" by kulakovka, from
-Pixabay. When it starts, a small note with its title and author appears for a
+The menus click each time they are used: moving from one entry to another,
+choosing or changing one, going back with Esc ("Click Button" by aceeldon,
+from Pixabay). Background music plays over and over: "Retro Music" by
+kulakovka, from Pixabay. When it starts, a small note with its title and author appears for a
 few seconds in the bottom-right corner. Its credits and licence are in
 [CREDITS.md](CREDITS.md).
 
