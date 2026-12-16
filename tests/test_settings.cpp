@@ -195,3 +195,79 @@ TEST_CASE("the difficulty is saved by name, and Normale when missing or unknown"
     REQUIRE(settingsFromJson(R"({"difficolta": "impossibile"})").difficulty == Difficulty::Normal);
     REQUIRE(settingsFromJson(R"({"difficolta": 3})").difficulty == Difficulty::Normal);
 }
+
+namespace {
+
+// A folder in the system's temporary folder, empty at the start and removed
+// at the end.
+class TemporaryFolder {
+public:
+    explicit TemporaryFolder(const char* name)
+        : path_(std::filesystem::temp_directory_path() / name)
+    {
+        std::filesystem::remove_all(path_);
+        std::filesystem::create_directories(path_);
+    }
+    ~TemporaryFolder() { std::filesystem::remove_all(path_); }
+    TemporaryFolder(const TemporaryFolder&) = delete;
+    TemporaryFolder& operator=(const TemporaryFolder&) = delete;
+
+    const std::filesystem::path& path() const { return path_; }
+
+private:
+    std::filesystem::path path_;
+};
+
+} // namespace
+
+TEST_CASE("the settings live in Application Support, in the user's home folder")
+{
+    REQUIRE(settingsDirectory("/Users/someone")
+        == std::filesystem::path("/Users/someone/Library/Application Support/Meteoroids"));
+}
+
+TEST_CASE("an older file is looked for next to the executable, and next to the app when in one")
+{
+    const auto plain = olderSettingsFiles("/Users/someone/meteoroids/build");
+    REQUIRE(plain == std::vector<std::filesystem::path>{
+        "/Users/someone/meteoroids/build/meteoroids-settings.json"});
+
+    const auto inApp = olderSettingsFiles("/Users/someone/meteoroids/build/Meteoroids.app/Contents/MacOS/");
+    REQUIRE(inApp.size() == 2);
+    REQUIRE(inApp[1] == std::filesystem::path("/Users/someone/meteoroids/build/meteoroids-settings.json"));
+}
+
+TEST_CASE("getting the settings file ready creates its folder")
+{
+    TemporaryFolder home("meteoroids-settings-home-1");
+    const std::filesystem::path file = settingsDirectory(home.path()) / settingsFileName;
+    REQUIRE(prepareSettingsFile(file, {}));
+    REQUIRE(std::filesystem::is_directory(file.parent_path()));
+    REQUIRE_FALSE(std::filesystem::exists(file));
+}
+
+TEST_CASE("an older settings file is brought over once, and never over a newer one")
+{
+    TemporaryFolder home("meteoroids-settings-home-2");
+    const std::filesystem::path older = home.path() / "build" / settingsFileName;
+    std::filesystem::create_directories(older.parent_path());
+    REQUIRE(saveSettings(older, someChanged()));
+
+    const std::filesystem::path file = settingsDirectory(home.path()) / settingsFileName;
+    REQUIRE(prepareSettingsFile(file, {home.path() / "nowhere.json", older}));
+    REQUIRE(loadSettings(file) == someChanged());
+
+    // Changed in the new place, the older file no longer counts.
+    REQUIRE(saveSettings(file, Settings{}));
+    REQUIRE(prepareSettingsFile(file, {older}));
+    REQUIRE(loadSettings(file) == Settings{});
+}
+
+TEST_CASE("a folder that cannot be made leaves the settings where they were")
+{
+    TemporaryFolder home("meteoroids-settings-home-3");
+    const std::filesystem::path blocker = home.path() / "Library";
+    std::ofstream(blocker) << "a file where a folder should be";
+    const std::filesystem::path file = settingsDirectory(home.path()) / settingsFileName;
+    REQUIRE_FALSE(prepareSettingsFile(file, {}));
+}

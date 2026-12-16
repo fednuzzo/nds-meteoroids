@@ -113,3 +113,45 @@ bool saveSettings(const std::filesystem::path& path, const Settings& settings)
     file << settingsToJson(settings);
     return static_cast<bool>(file);
 }
+
+std::filesystem::path settingsDirectory(const std::filesystem::path& home)
+{
+    return home / "Library" / "Application Support" / "Meteoroids";
+}
+
+std::vector<std::filesystem::path> olderSettingsFiles(
+    const std::filesystem::path& executableDirectory)
+{
+    std::vector<std::filesystem::path> files{executableDirectory / settingsFileName};
+    std::filesystem::path folder = executableDirectory;
+    if (!folder.empty() && !folder.has_filename()) {
+        folder = folder.parent_path(); // "…/MacOS/" is "…/MacOS"
+    }
+    const std::filesystem::path contents = folder.parent_path();
+    const std::filesystem::path app = contents.parent_path();
+    if (folder.filename() == "MacOS" && contents.filename() == "Contents"
+        && app.extension() == ".app") {
+        files.push_back(app.parent_path() / settingsFileName);
+    }
+    return files;
+}
+
+bool prepareSettingsFile(const std::filesystem::path& settingsFile,
+    const std::vector<std::filesystem::path>& olderFiles)
+{
+    std::error_code error;
+    std::filesystem::create_directories(settingsFile.parent_path(), error);
+    if (!std::filesystem::is_directory(settingsFile.parent_path(), error)) {
+        return false;
+    }
+    if (std::filesystem::exists(settingsFile, error)) {
+        return true;
+    }
+    for (const std::filesystem::path& older : olderFiles) {
+        if (std::filesystem::is_regular_file(older, error)) {
+            std::filesystem::copy_file(older, settingsFile, error);
+            break;
+        }
+    }
+    return true;
+}
