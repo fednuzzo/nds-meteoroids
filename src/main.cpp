@@ -194,18 +194,36 @@ int main()
     // The mission under way, out of the debug scene (NDS-METEOR-72).
     MissionScene missionScene;
 
-    // The background music plays over and over, on every screen (ADR-10).
-    // Its file sits next to the executable; if it is missing or cannot be
-    // read, the game simply starts in silence.
+    // The background music plays over and over (ADR-10): one track on the
+    // title's screens, another in the game's scenes (NDS-METEOR-74). Their
+    // files sit next to the executable; if one is missing or cannot be
+    // read, that music is simply silent.
     InitAudioDevice();
-    const std::filesystem::path musicPath =
-        std::filesystem::path(GetApplicationDirectory()) / backgroundTrack.file;
-    Music music{};
-    bool musicPlaying = false;
-    if (IsAudioDeviceReady() && FileExists(musicPath.c_str())) {
-        music = LoadMusicStream(musicPath.c_str());
-        musicPlaying = IsMusicValid(music);
-    }
+    struct LoadedTrack {
+        const Track* track;
+        Music music{};
+        bool valid = false;
+    };
+    auto loadTrack = [](const Track& track) {
+        LoadedTrack loaded{&track};
+        const std::filesystem::path path =
+            std::filesystem::path(GetApplicationDirectory()) / track.file;
+        if (IsAudioDeviceReady() && FileExists(path.c_str())) {
+            loaded.music = LoadMusicStream(path.c_str());
+            loaded.valid = IsMusicValid(loaded.music);
+            if (loaded.valid) {
+                loaded.music.looping = true;
+                SetMusicVolume(loaded.music, backgroundMusicVolume);
+            }
+        }
+        return loaded;
+    };
+    LoadedTrack titleMusic = loadTrack(titleTrack);
+    LoadedTrack gameMusic = loadTrack(inGameTrack);
+    auto musicFor = [&](Screen shown) -> LoadedTrack& {
+        return &trackFor(shown) == &titleTrack ? titleMusic : gameMusic;
+    };
+
     // The menus click (ADR-13): a short sound, loaded whole, played each time
     // a menu is used. Without its file the menus are silent.
     const std::filesystem::path clickPath =
@@ -227,10 +245,10 @@ int main()
     };
     NowPlayingBanner nowPlaying;
     float musicSeconds = 0.0f;
-    if (musicPlaying) {
-        music.looping = true;
-        SetMusicVolume(music, backgroundMusicVolume);
-        PlayMusicStream(music);
+    // The track playing now: the one of the first screen.
+    LoadedTrack* playing = &musicFor(firstScreen);
+    if (playing->valid) {
+        PlayMusicStream(playing->music);
         nowPlaying.show();
     }
 
@@ -238,10 +256,24 @@ int main()
 
     // WindowShouldClose() turns true when the window is closed.
     while (!quitChosen && !WindowShouldClose()) {
-        if (musicPlaying) {
-            UpdateMusicStream(music);
+        // A screen with the other track stops the one playing and starts its
+        // own from the beginning, and the note shows it.
+        LoadedTrack& wanted = musicFor(screen);
+        if (&wanted != playing) {
+            if (playing->valid) {
+                StopMusicStream(playing->music);
+            }
+            playing = &wanted;
+            musicSeconds = 0.0f;
+            if (playing->valid) {
+                PlayMusicStream(playing->music);
+                nowPlaying.show();
+            }
+        }
+        if (playing->valid) {
+            UpdateMusicStream(playing->music);
             // When the track wraps round, the note shows it again.
-            const float playedSeconds = GetMusicTimePlayed(music);
+            const float playedSeconds = GetMusicTimePlayed(playing->music);
             if (trackStartedAgain(musicSeconds, playedSeconds)) {
                 nowPlaying.show();
             }
@@ -387,14 +419,16 @@ int main()
             drawStudioBadge(UiScale(GetScreenHeight()));
         }
         drawOptionsScreen(options, UiScale(GetScreenHeight()));
-        if (musicPlaying) {
-            drawNowPlaying(backgroundTrack, nowPlaying.alpha(), UiScale(GetScreenHeight()));
+        if (playing->valid) {
+            drawNowPlaying(*playing->track, nowPlaying.alpha(), UiScale(GetScreenHeight()));
         }
         EndDrawing();
     }
 
-    if (musicPlaying) {
-        UnloadMusicStream(music);
+    for (LoadedTrack* loaded : {&titleMusic, &gameMusic}) {
+        if (loaded->valid) {
+            UnloadMusicStream(loaded->music);
+        }
     }
     if (clickLoaded) {
         UnloadSound(click);

@@ -37,8 +37,9 @@ title.
   - First-person view from the cockpit: the play space is three-dimensional and
     rocks come from every direction.
   - Graphics made by code: see "Look" below.
-  - Background music from a file, with its credits (`NDS-METEOR-29`): see
-    "Look" below.
+  - Background music from files, with their credits: one track on the
+    title's screens, another in the game's scenes (`NDS-METEOR-29`,
+    `NDS-METEOR-74`): see "Look" below.
   - The click of the menus from a file, with its credits (`NDS-METEOR-73`):
     see "Look" below.
   - The studio's logo as an image on the title screen, with its credits
@@ -93,13 +94,16 @@ title.
 - One image only: the studio's logo, shown on the title screen, a transparent
   PNG in `assets/images/` converted from the studio's official vector logo
   (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out.
-- Sound: one background track plays over and over, an MP3 kept in
-  `assets/music/` and read by streaming (decided in `NDS-METEOR-29`, ADR-10).
+- Sound: background music plays over and over, MP3s kept in `assets/music/`
+  and read by streaming: one track on the title's screens (title, choice of
+  the level, briefing), another in the game's scenes (mission, debug scene);
+  moving between them changes the track and starts it again (decided in
+  `NDS-METEOR-29` and `NDS-METEOR-74`, ADR-10).
   The menus click when used (moving, choosing, changing, going back), a
   short MP3 kept in `assets/sounds/` and loaded whole (decided in
   `NDS-METEOR-73`, ADR-13). Other sounds are not decided yet.
-- The music, the menus' click and the logo are the only files in the
-  repository not made by code. Every such file has its title, author, source
+- The two music tracks, the menus' click and the logo are the only files in
+  the repository not made by code. Every such file has its title, author, source
   and licence in `CREDITS.md`.
 
 ## Stack

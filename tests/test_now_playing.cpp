@@ -7,13 +7,29 @@
 
 using Catch::Matchers::WithinAbs;
 
-TEST_CASE("the background track is Retro Music by kulakovka")
+TEST_CASE("the title's track is Future 8bit by boons_freak")
 {
-    REQUIRE(std::string(backgroundTrack.title) == "Retro Music");
-    REQUIRE(std::string(backgroundTrack.author) == "kulakovka");
-    REQUIRE(std::string(backgroundTrack.file) == "assets/music/kulakovka-retro-music.mp3");
+    REQUIRE(std::string(titleTrack.title) == "Future 8bit");
+    REQUIRE(std::string(titleTrack.author) == "boons_freak");
+    REQUIRE(std::string(titleTrack.file) == "assets/music/boons-freak-future-8bit.mp3");
+}
+
+TEST_CASE("the game's track is Retro Music by kulakovka")
+{
+    REQUIRE(std::string(inGameTrack.title) == "Retro Music");
+    REQUIRE(std::string(inGameTrack.author) == "kulakovka");
+    REQUIRE(std::string(inGameTrack.file) == "assets/music/kulakovka-retro-music.mp3");
     REQUIRE(backgroundMusicVolume > 0.0f);
     REQUIRE(backgroundMusicVolume <= 1.0f);
+}
+
+TEST_CASE("the title's screens play the title's track, the game's scenes the game's")
+{
+    REQUIRE(&trackFor(Screen::Title) == &titleTrack);
+    REQUIRE(&trackFor(Screen::ChooseDifficulty) == &titleTrack);
+    REQUIRE(&trackFor(Screen::Briefing) == &titleTrack);
+    REQUIRE(&trackFor(Screen::Mission) == &inGameTrack);
+    REQUIRE(&trackFor(Screen::Debug) == &inGameTrack);
 }
 
 TEST_CASE("the note is hidden until the track starts")
