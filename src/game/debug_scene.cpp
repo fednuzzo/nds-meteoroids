@@ -87,6 +87,15 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
     meteoroidField_.hitWith(lasers_, difficulty_);
+
+    // The shield charges; fully charged, it turns away the first meteoroid
+    // that touches it, and is spent.
+    shield_.update(sceneSeconds, difficulty_);
+    if (shield_.charged()) {
+        if (const auto struck = meteoroidField_.bounceOffSphere(shipPose().position, shield::radius)) {
+            shield_.hit(*struck);
+        }
+    }
     return DebugSceneRequest::None;
 }
 
@@ -98,6 +107,7 @@ void DebugScene::reset()
     motion_.reset();
     lasers_.clear();
     meteoroidField_.clear();
+    shield_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -152,6 +162,11 @@ const std::vector<Meteoroid>& DebugScene::meteoroids() const
 const MeteoroidField& DebugScene::meteoroidField() const
 {
     return meteoroidField_;
+}
+
+const Shield& DebugScene::shield() const
+{
+    return shield_;
 }
 
 const Lasers& DebugScene::lasers() const

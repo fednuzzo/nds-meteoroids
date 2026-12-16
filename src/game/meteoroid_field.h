@@ -5,6 +5,7 @@
 #include "lasers.h"
 #include "meteoroid.h"
 
+#include <optional>
 #include <random>
 #include <vector>
 
@@ -64,6 +65,12 @@ public:
     void spawn(const BoundsSphere& bounds);
     // Puts `meteoroid` in flight just as it is, with a new id of its own.
     void add(Meteoroid meteoroid);
+
+    // The first meteoroid that touches a sphere that does not move, such as
+    // the ship's shield, bounces off it (src/game/meteoroid_bounce). Says
+    // where it struck, as a direction from the sphere's centre; nothing if
+    // none touched.
+    std::optional<Vec3> bounceOffSphere(Vec3 centre, float radius);
 
     const std::vector<Meteoroid>& meteoroids() const;
     // How many have got past so far.

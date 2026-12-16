@@ -96,3 +96,27 @@ TEST_CASE("after a bounce the two do not bounce again on the next knock check")
     REQUIRE(bounce(a, b));
     REQUIRE_FALSE(bounce(a, b)); // now moving apart
 }
+
+TEST_CASE("a meteoroid bounces off a sphere that does not move, like a ball off a wall")
+{
+    const Vec3 centre{0.0f, 0.0f, 0.0f};
+    // Coming straight at it: it goes straight back, at the speed of its size.
+    Meteoroid head = flying(MeteoroidSize::Normal, {5.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f});
+    REQUIRE(bounceOffSphere(head, centre, 2.5f));
+    REQUIRE(head.velocity.x > 0.0f);
+    REQUIRE_THAT(length(head.velocity), WithinAbs(speedOf(MeteoroidSize::Normal), 1e-4));
+    REQUIRE_THAT(length(head.position - centre), WithinAbs(2.5 + radiusOf(MeteoroidSize::Normal), 1e-4));
+
+    // At a slant: the part along the surface stays, the part into it turns.
+    Meteoroid slant = flying(MeteoroidSize::Small, {0.0f, 4.0f, 0.0f}, {1.0f, -1.0f, 0.0f});
+    REQUIRE(bounceOffSphere(slant, centre, 2.5f));
+    REQUIRE(slant.velocity.x > 0.0f);
+    REQUIRE(slant.velocity.y > 0.0f);
+    REQUIRE_THAT(slant.velocity.x, WithinAbs(slant.velocity.y, 1e-4));
+
+    // Moving away, or out of reach: nothing happens.
+    Meteoroid away = flying(MeteoroidSize::Normal, {4.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 0.0f});
+    REQUIRE_FALSE(bounceOffSphere(away, centre, 2.5f));
+    Meteoroid far = flying(MeteoroidSize::Normal, {20.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f});
+    REQUIRE_FALSE(bounceOffSphere(far, centre, 2.5f));
+}

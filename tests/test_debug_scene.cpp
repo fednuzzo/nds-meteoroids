@@ -381,6 +381,23 @@ TEST_CASE("in the debug scene the lasers break the meteoroids, and R sets the de
     REQUIRE(scene.meteoroidField().destroyed() == 0);
 }
 
+TEST_CASE("in the debug scene the shield starts charged, charges with the scene's time and level, and R charges it")
+{
+    DebugScene scene;
+    REQUIRE(scene.shield().charged());
+
+    // Nothing reaches the ship at the centre in the first moments: the
+    // first meteoroid is born far away.
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    REQUIRE(scene.shield().charged());
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.shield().charged());
+    REQUIRE(scene.shield().secondsSinceHit() > shield::flashSeconds);
+}
+
 TEST_CASE("the debug scene keeps the level of difficulty the game hands it")
 {
     DebugScene scene;

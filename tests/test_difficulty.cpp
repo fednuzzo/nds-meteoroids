@@ -37,3 +37,11 @@ TEST_CASE("each level is written in the settings by name, and read back")
     REQUIRE(std::string(settingNameOf(Difficulty::Extreme)) == "estrema");
     REQUIRE_FALSE(difficultyFromSettingName("impossibile").has_value());
 }
+
+TEST_CASE("the shield charges again in 5, 10, 15 or 30 seconds, from Facile to Estrema")
+{
+    REQUIRE(shieldRechargeSecondsOf(Difficulty::Easy) == 5.0f);
+    REQUIRE(shieldRechargeSecondsOf(Difficulty::Normal) == 10.0f);
+    REQUIRE(shieldRechargeSecondsOf(Difficulty::Hard) == 15.0f);
+    REQUIRE(shieldRechargeSecondsOf(Difficulty::Extreme) == 30.0f);
+}

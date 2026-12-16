@@ -6,6 +6,7 @@
 #include "meteoroid_view.h"
 #include "menu_view.h"
 #include "planet_view.h"
+#include "shield_view.h"
 #include "ship_view.h"
 #include "star_glow.h"
 #include "sun_view.h"
@@ -210,6 +211,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     }
     // Last, since their light adds to everything behind them.
     drawLasers(debugScene.lasers(), debugScene.ship(), debugScene.shipPose(), camera);
+    drawShield(debugScene.shield(), debugScene.shipPose().position);
     EndMode3D();
 
     if (toggles.aim) {

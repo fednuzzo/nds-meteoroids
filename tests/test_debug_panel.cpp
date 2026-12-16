@@ -86,6 +86,7 @@ TEST_CASE("after the numbers, the panel lists every key of the scene")
     REQUIRE(anyLineStartsWith(lines, "Esc"));
     REQUIRE(anyLineStartsWith(lines, "Clic"));
     REQUIRE(anyLineStartsWith(lines, "Meteoroidi in volo 0, passati 0, distrutti 0"));
+    REQUIRE(anyLineStartsWith(lines, "Scudo: carico"));
     // The pause menu has taken Backspace's place.
     REQUIRE_FALSE(anyLineStartsWith(lines, "Backspace"));
 }
@@ -142,4 +143,13 @@ TEST_CASE("the panel lists R, and no longer the keys 1 to 4")
     REQUIRE(anyLineStartsWith(lines, "R "));
     // What is shown is now chosen in the options menu.
     REQUIRE_FALSE(anyLineStartsWith(lines, "1 "));
+}
+
+TEST_CASE("while the shield charges, the panel shows how far it has got")
+{
+    DebugPanelData data = sampleData();
+    data.shieldCharge = 0.4f;
+    REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 40%"));
+    data.shieldCharge = 0.0f;
+    REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 0%"));
 }

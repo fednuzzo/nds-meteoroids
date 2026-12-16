@@ -5,7 +5,8 @@
 
 // The level of difficulty, on which the game's campaign will rest. For now
 // it says how many times a meteoroid that is hit breaks apart (Federico's
-// decision): the last size of the level, hit, vanishes.
+// decision): the last size of the level, hit, vanishes; and how long the
+// ship's shield takes to charge again after a knock.
 // Plain C++: no raylib here, so it can be tested without a window.
 
 enum class Difficulty {
@@ -17,6 +18,10 @@ enum class Difficulty {
 
 // How many times a meteoroid breaks apart: 1, 2, 3, 4.
 int splitsOf(Difficulty difficulty);
+
+// How long the shield takes to charge again from spent to full, in seconds
+// of the scene's time: 5, 10, 15, 30.
+float shieldRechargeSecondsOf(Difficulty difficulty);
 
 // The name shown in the options: "Facile", "Normale", "Difficile", "Estrema".
 const char* labelOf(Difficulty difficulty);

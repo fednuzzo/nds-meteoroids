@@ -64,6 +64,7 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.meteoroidsInFlight = static_cast<int>(scene.meteoroids().size());
     data.meteoroidsPassed = scene.meteoroidField().passed();
     data.meteoroidsDestroyed = scene.meteoroidField().destroyed();
+    data.shieldCharge = scene.shield().charge();
     return data;
 }
 
@@ -99,6 +100,12 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
     lines.push_back(std::format("Tempo della scena {} s", oneDecimal(data.sceneSeconds)));
     lines.push_back(std::format("Meteoroidi in volo {}, passati {}, distrutti {}",
         data.meteoroidsInFlight, data.meteoroidsPassed, data.meteoroidsDestroyed));
+    if (data.shieldCharge >= 1.0f) {
+        lines.push_back("Scudo: carico");
+    } else {
+        const int percent = static_cast<int>(data.shieldCharge * 100.0f);
+        lines.push_back(std::format("Scudo: {}%", percent));
+    }
 
     lines.push_back("");
     lines.insert(lines.end(), keyLines.begin(), keyLines.end());

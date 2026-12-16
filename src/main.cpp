@@ -14,6 +14,7 @@
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
 #include "view/meteoroid_view.h"
+#include "view/shield_view.h"
 #include "view/planet_view.h"
 #include "view/ship_view.h"
 #include "view/star_glow.h"
@@ -285,6 +286,7 @@ int main()
     CloseAudioDevice();
     unloadPlanets();
     unloadMeteoroids();
+    unloadShield();
     unloadShip();
     unloadStudioLogo();
     unloadStarGlow();
