@@ -442,6 +442,12 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
 
 } // namespace
 
+ScreenPoint reticleOnScreen(const Flight& flight)
+{
+    const Vector2 at = GetWorldToScreen(toRaylib(flight.aimPoint()), toRaylibCamera(flight.viewPoint()));
+    return {at.x, at.y};
+}
+
 void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& scale)
 {
     ClearBackground(BLACK);

@@ -35,7 +35,10 @@ on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno",
-then goes on with "Muoviti" and "Spara".
+then goes on with "Muoviti" and "Spara". Whenever a new objective comes,
+the first one too, "Missione aggiornata!" shows in yellow above the reticle
+for a moment, then turns into a small glowing ball that flies to the
+objectives' panel, to draw the eye to it.
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.

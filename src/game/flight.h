@@ -10,6 +10,7 @@
 #include "lasers.h"
 #include "meteoroid_field.h"
 #include "mission.h"
+#include "mission_notice.h"
 #include "objective_panel.h"
 #include "planet.h"
 #include "planet_particles.h"
@@ -93,6 +94,9 @@ public:
 
     // The mission under way, if any.
     const std::optional<MissionDirector>& missionDirector() const;
+    // "Missione aggiornata!": it starts whenever a micro mission does,
+    // the first one too, and runs in real time (src/game/mission_notice).
+    const MissionNotice& missionNotice() const;
     // What the player may do now: the rules of the micro mission under way,
     // or everything.
     MissionRules rules() const;
@@ -186,6 +190,7 @@ private:
     RingCourse rings_;                          // passed by the ship's moves
     AlienCourse aliens_;                        // hit by the lasers
     std::optional<MissionDirector> mission_;    // the mission, once started
+    MissionNotice notice_;                      // of each new micro mission
     float elapsed_ = 0.0f;                      // the scene's time so far
     int shotsFired_ = 0;                        // in the last update
     int explosions_ = 0;                        // in the last update

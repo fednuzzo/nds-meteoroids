@@ -11,3 +11,6 @@
 // score top right. `shown` says which of them are drawn; the score always
 // is. Call it between BeginDrawing() and EndDrawing().
 void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& scale);
+
+// Where the reticle is on the screen: where the guns aim.
+ScreenPoint reticleOnScreen(const Flight& flight);

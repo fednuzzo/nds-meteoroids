@@ -54,6 +54,7 @@ add_library(meteoroids_logic STATIC
     src/game/meteoroid_field.cpp
     src/game/meteoroid_hits.cpp
     src/game/mission.cpp
+    src/game/mission_notice.cpp
     src/game/mission_scene.cpp
     src/game/noise.cpp
     src/game/now_playing.cpp
@@ -104,6 +105,7 @@ add_executable(meteoroids
     src/view/laser_view.cpp
     src/view/menu_view.cpp
     src/view/meteoroid_view.cpp
+    src/view/mission_notice_view.cpp
     src/view/mission_scene_view.cpp
     src/view/shield_view.cpp
     src/view/now_playing_view.cpp
@@ -169,6 +171,7 @@ add_executable(meteoroids_tests
     tests/test_meteoroid_field.cpp
     tests/test_meteoroid_hits.cpp
     tests/test_mission.cpp
+    tests/test_mission_notice.cpp
     tests/test_mission_scene.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp

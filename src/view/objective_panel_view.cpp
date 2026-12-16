@@ -70,3 +70,10 @@ void drawObjectivePanel(const Objective& objective, int top, const UiScale& scal
         y += line.height;
     }
 }
+
+ScreenPoint objectiveNameAt(int top, const UiScale& scale)
+{
+    namespace look = objective_panel;
+    return {static_cast<float>(scale.px(look::left + look::padding + look::nameFontSize)),
+        static_cast<float>(top + scale.px(look::padding + look::nameLineHeight / 2))};
+}

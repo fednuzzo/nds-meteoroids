@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/mission_notice.h"
 #include "game/objective_panel.h"
 #include "game/ui_scale.h"
 
@@ -8,3 +9,7 @@
 // name in yellow, the description in white broken to fit, the counter, and
 // "Completato" in green once the objective is reached.
 void drawObjectivePanel(const Objective& objective, int top, const UiScale& scale);
+
+// Where the objective's name stands in the panel whose top edge is at
+// `top`: the notice of a new objective flies there (src/game/mission_notice).
+ScreenPoint objectiveNameAt(int top, const UiScale& scale);
