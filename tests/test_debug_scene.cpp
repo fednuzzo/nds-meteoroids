@@ -317,3 +317,30 @@ TEST_CASE("the ship fires again after a third of a second, with its first pair s
     scene.update(click, 1.0f / 60.0f);
     REQUIRE(scene.lasers().inFlight().size() == 4);
 }
+
+TEST_CASE("the debug scene shows one meteoroid of each size ahead of the start, turning with the scene's time")
+{
+    DebugScene scene;
+    const std::vector<Meteoroid>& meteoroids = scene.meteoroids();
+    REQUIRE(meteoroids.size() == static_cast<std::size_t>(meteoroidSizeCount));
+    for (std::size_t i = 0; i < meteoroids.size(); ++i) {
+        REQUIRE(meteoroids[i].size == static_cast<MeteoroidSize>(i));
+        REQUIRE(meteoroids[i].position.z < -20.0f); // ahead, towards -Z
+        if (i > 0) {
+            // In a row from left to right, never overlapping.
+            const float apart = meteoroids[i].position.x - meteoroids[i - 1].position.x;
+            REQUIRE(apart > radiusOf(meteoroids[i].size) + radiusOf(meteoroids[i - 1].size));
+        }
+    }
+
+    const float before = meteoroids[0].spinAngle;
+    scene.update(DebugSceneInput{}, 0.5f);
+    REQUIRE(scene.meteoroids()[0].spinAngle != before);
+
+    DebugSceneInput space;
+    space.togglePause = true;
+    scene.update(space, 0.0f);
+    const float paused = scene.meteoroids()[0].spinAngle;
+    scene.update(DebugSceneInput{}, 0.5f);
+    REQUIRE(scene.meteoroids()[0].spinAngle == paused);
+}

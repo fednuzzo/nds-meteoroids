@@ -13,6 +13,7 @@
 #include "view/debug_scene_view.h"
 #include "view/now_playing_view.h"
 #include "view/options_view.h"
+#include "view/meteoroid_view.h"
 #include "view/planet_view.h"
 #include "view/ship_view.h"
 #include "view/star_glow.h"
@@ -281,6 +282,7 @@ int main()
     }
     CloseAudioDevice();
     unloadPlanets();
+    unloadMeteoroids();
     unloadShip();
     unloadStudioLogo();
     unloadStarGlow();

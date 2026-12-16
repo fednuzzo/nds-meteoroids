@@ -42,6 +42,7 @@ add_library(meteoroids_logic STATIC
     src/game/laser_look.cpp
     src/game/lasers.cpp
     src/game/menu.cpp
+    src/game/meteoroid.cpp
     src/game/noise.cpp
     src/game/now_playing.cpp
     src/game/options_menu.cpp
@@ -79,6 +80,7 @@ add_executable(meteoroids
     src/view/debug_scene_view.cpp
     src/view/laser_view.cpp
     src/view/menu_view.cpp
+    src/view/meteoroid_view.cpp
     src/view/now_playing_view.cpp
     src/view/options_view.cpp
     src/view/planet_view.cpp
@@ -129,6 +131,7 @@ add_executable(meteoroids_tests
     tests/test_laser_look.cpp
     tests/test_lasers.cpp
     tests/test_menu.cpp
+    tests/test_meteoroid.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp
     tests/test_options_menu.cpp
