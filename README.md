@@ -145,7 +145,12 @@ reticle on it for a second and it turns green on the way, and stays green.
 One the reticle leaves too soon goes back to yellow; R makes them all
 yellow again. Each buoy not found yet is a target, marked in yellow like the
 defence sphere's centre is in light blue: a diamond on it when it is in
-view, an arrow round the reticle when it is not, with its distance. On the left, under the info panel (or in its place when it is
+view, an arrow round the reticle when it is not, with its distance.
+Three rings, thin wireframe doughnuts, wait ahead of the start: one straight
+ahead, one to the side and one higher up. They are flown through in order:
+only the next one shows, yellow and marked as a target; passed, it turns
+green and the next appears. R makes them yellow again; the "Boe" option
+shows and hides them with the buoys. On the left, under the info panel (or in its place when it is
 off), the objectives' panel shows a trial objective: its name in yellow,
 "Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
 il mouse", the count of the buoys found so far, and "Completato" in green

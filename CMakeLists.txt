@@ -65,6 +65,7 @@ add_library(meteoroids_logic STATIC
     src/game/planet_recipe.cpp
     src/game/planet_system.cpp
     src/game/resolutions.cpp
+    src/game/ring_gate.cpp
     src/game/scene_clock.cpp
     src/game/score.cpp
     src/game/screen_flow.cpp
@@ -178,6 +179,7 @@ add_executable(meteoroids_tests
     tests/test_planet_recipe.cpp
     tests/test_planet_system.cpp
     tests/test_resolutions.cpp
+    tests/test_ring_gate.cpp
     tests/test_scene_clock.cpp
     tests/test_score.cpp
     tests/test_screen_flow.cpp

@@ -9,7 +9,10 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
+        const Vec3 before = camera_.position();
         steerShip(input, realSeconds, allowed);
+        // The ring whose turn it is counts when this step went through it.
+        rings_.update(before, camera_.position());
     }
 
     elapsed_ += sceneSeconds;
@@ -126,6 +129,7 @@ void Flight::reset()
     score_.reset();
     mission_.reset();
     buoys_ = Buoys{};
+    rings_ = RingCourse{};
     elapsed_ = 0.0f;
 }
 
@@ -138,6 +142,16 @@ void Flight::startMission(Mission mission)
 void Flight::setBuoys(const std::vector<Vec3>& positions)
 {
     buoys_ = Buoys(positions);
+}
+
+void Flight::setRings(const std::vector<RingGate>& gates)
+{
+    rings_ = RingCourse(gates);
+}
+
+const RingCourse& Flight::rings() const
+{
+    return rings_;
 }
 
 void Flight::stageMicroMission()

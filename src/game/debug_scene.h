@@ -113,6 +113,10 @@ public:
     // each for a second. They follow the scene's time; R makes them yellow
     // again.
     const Buoys& buoys() const;
+    // The rings under test: a course of three ahead of the start, one ahead,
+    // one to the side and one higher up, flown through in order. R makes
+    // them yellow again.
+    const RingCourse& rings() const;
     // What the objectives' panel shows: the objective of the micro mission
     // under way while the tutorial runs; otherwise a trial one, find the
     // four buoys, counted as they are found, reached when all four are.
@@ -144,6 +148,8 @@ public:
 private:
     // Where the four buoys under test wait, round the centre.
     static std::vector<Vec3> buoyPositions(Vec3 centre);
+    // The course of rings under test, round the centre.
+    static std::vector<RingGate> ringCourse(Vec3 centre);
 
     Flight flight_;
     SceneClock clock_;
