@@ -33,6 +33,12 @@ struct Planet {
     PlanetSurface sea;   // the smooth sphere
 };
 
+// Each point's outward direction on a surface of triangles (anticlockwise
+// seen from outside), from the triangles round it: every triangle adds its
+// own direction, weighted by its size. Of length 1.
+std::vector<Vec3> surfaceNormals(const std::vector<Vec3>& points,
+    const std::vector<std::array<unsigned short, 3>>& triangles);
+
 // Land and sea never come closer than this share of the radius, so that
 // from afar the screen never wavers between the two along the coasts.
 constexpr float coastGap = 0.004f;

@@ -58,9 +58,9 @@ Rgb withCracks(const PlanetRecipe& recipe, const Noise& cracks, Vec3 direction, 
     return blend(recipe.crackColour, colour, closeness / recipe.crackWidth);
 }
 
-// Each point's outward direction, from the triangles round it: every
-// triangle adds its own direction, weighted by its size.
-std::vector<Vec3> normalsOf(const std::vector<Vec3>& points,
+} // namespace
+
+std::vector<Vec3> surfaceNormals(const std::vector<Vec3>& points,
     const std::vector<std::array<unsigned short, 3>>& triangles)
 {
     std::vector<Vec3> sums(points.size());
@@ -75,8 +75,6 @@ std::vector<Vec3> normalsOf(const std::vector<Vec3>& points,
     }
     return sums;
 }
-
-} // namespace
 
 Planet makePlanet(const PlanetRecipe& recipe, Vec3 centre, float radius, unsigned int seed,
     int splits)
@@ -128,7 +126,7 @@ Planet makePlanet(const PlanetRecipe& recipe, Vec3 centre, float radius, unsigne
         }
     }
     if (recipe.hasLand) {
-        planet.land.normals = normalsOf(planet.land.points, planet.land.triangles);
+        planet.land.normals = surfaceNormals(planet.land.points, planet.land.triangles);
     }
     return planet;
 }

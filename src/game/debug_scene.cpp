@@ -83,6 +83,9 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     }
     const float sceneSeconds = clock_.advance(seconds);
     lasers_.update(sceneSeconds, bounds_);
+    for (Meteoroid& meteoroid : meteoroids_) {
+        spin(meteoroid, sceneSeconds);
+    }
     return DebugSceneRequest::None;
 }
 
@@ -93,6 +96,7 @@ void DebugScene::reset()
     bank_.reset();
     motion_.reset();
     lasers_.clear();
+    meteoroids_ = showcaseMeteoroids();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -137,6 +141,36 @@ ShipPose DebugScene::shipPose() const
 Vec3 DebugScene::aimPoint() const
 {
     return ::aimPoint(ship_, shipPose());
+}
+
+std::vector<Meteoroid> DebugScene::showcaseMeteoroids()
+{
+    // 25 units ahead of the start (towards -Z), a little low, spread from
+    // left to right with a gap between neighbours.
+    constexpr float ahead = 25.0f;
+    constexpr float low = -2.0f;
+    constexpr float gap = 2.0f;
+    constexpr unsigned int firstSeed = 4801;
+
+    float width = gap * static_cast<float>(meteoroidSizeCount - 1);
+    for (int i = 0; i < meteoroidSizeCount; ++i) {
+        width += 2.0f * radiusOf(static_cast<MeteoroidSize>(i));
+    }
+    std::vector<Meteoroid> row;
+    float x = -width / 2.0f;
+    for (int i = 0; i < meteoroidSizeCount; ++i) {
+        const auto size = static_cast<MeteoroidSize>(i);
+        x += radiusOf(size);
+        row.push_back(makeMeteoroid(i + 1, size, firstSeed + static_cast<unsigned int>(i),
+            Vec3{x, low, -ahead}));
+        x += radiusOf(size) + gap;
+    }
+    return row;
+}
+
+const std::vector<Meteoroid>& DebugScene::meteoroids() const
+{
+    return meteoroids_;
 }
 
 const Lasers& DebugScene::lasers() const
