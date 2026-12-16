@@ -860,3 +860,37 @@ TEST_CASE("a course of three rings waits ahead of the start, flown through in or
     scene.update(reset, 0.0f);
     REQUIRE(scene.rings().passedCount() == 0);
 }
+
+TEST_CASE("a laser hitting a meteoroid makes an explosion, for its sound")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    REQUIRE(scene.flight().explosions() == 0);
+    fireAtTinyMeteoroid(scene);
+    // The frame of the hit: one explosion; the next, none.
+    REQUIRE(scene.flight().explosions() == 1);
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    REQUIRE(scene.flight().explosions() == 0);
+}
+
+TEST_CASE("the ship destroyed makes an explosion; a meteoroid turned away by the shield does not")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    const Vec3 shipAt = scene.shipPose().position;
+    int explosions = 0;
+    auto counting = [&](auto done) {
+        return [&explosions, &scene, done] {
+            explosions += scene.flight().explosions();
+            return done();
+        };
+    };
+    scene.meteoroidFieldForTests().clear();
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {0.0f, 0.0f, -12.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, counting([&] { return !scene.shield().charged(); })));
+    REQUIRE(explosions == 0);
+
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, counting([&] { return !scene.shipLife().alive(); })));
+    REQUIRE(explosions == 1);
+}

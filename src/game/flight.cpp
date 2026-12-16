@@ -7,6 +7,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
 {
     const MissionRules allowed = rules();
     shotsFired_ = 0;
+    explosions_ = 0;
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
@@ -42,6 +43,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     // the defence sphere.
     for (const MeteoroidSize size : meteoroidField_.hitWith(lasers_, difficulty)) {
         score_.add(pointsFor(size, shipInsideDefence()));
+        ++explosions_;
     }
 
     if (shipLife_.alive()) {
@@ -113,6 +115,7 @@ void Flight::guardShip(float sceneSeconds, Difficulty difficulty)
     // the ship is destroyed.
     if (meteoroidField_.bounceOffSphere(shipAt, ship_life::hullRadius, shipVelocity)) {
         shipLife_.destroy(shipAt);
+        ++explosions_;
         motion_.reset();
         bank_.reset();
     }
@@ -178,6 +181,11 @@ float Flight::elapsedSeconds() const
 int Flight::shotsFired() const
 {
     return shotsFired_;
+}
+
+int Flight::explosions() const
+{
+    return explosions_;
 }
 
 SceneLight Flight::sceneLight(Vec3 centre)

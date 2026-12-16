@@ -3,6 +3,7 @@
 #include "game/briefing.h"
 #include "game/debug_scene.h"
 #include "game/difficulty_screen.h"
+#include "game/explosion_sound.h"
 #include "game/laser_sound.h"
 #include "game/menu_sound.h"
 #include "game/mission_scene.h"
@@ -34,6 +35,58 @@
 #include <vector>
 
 namespace {
+
+// A short sound effect (ADR-13) with a few voices of it, played in turn, so
+// that a new one does not cut short the one still sounding. Without its file,
+// or without sound, it stays silent.
+class SoundVoices {
+public:
+    SoundVoices(const SoundEffect& effect, int voices)
+    {
+        const std::filesystem::path path =
+            std::filesystem::path(GetApplicationDirectory()) / effect.file;
+        if (!IsAudioDeviceReady() || !FileExists(path.c_str())) {
+            return;
+        }
+        sound_ = LoadSound(path.c_str());
+        if (!IsSoundValid(sound_)) {
+            return;
+        }
+        for (int i = 0; i < voices; ++i) {
+            voices_.push_back(LoadSoundAlias(sound_));
+            SetSoundVolume(voices_.back(), effect.volume);
+        }
+    }
+    SoundVoices(const SoundVoices&) = delete;
+    SoundVoices& operator=(const SoundVoices&) = delete;
+
+    // Plays the sound on the next voice.
+    void play()
+    {
+        if (voices_.empty()) {
+            return;
+        }
+        PlaySound(voices_[next_]);
+        next_ = (next_ + 1) % voices_.size();
+    }
+
+    // Lets the sound go, before the audio device closes.
+    void unload()
+    {
+        for (Sound& voice : voices_) {
+            UnloadSoundAlias(voice);
+        }
+        if (!voices_.empty()) {
+            UnloadSound(sound_);
+        }
+        voices_.clear();
+    }
+
+private:
+    Sound sound_{};
+    std::vector<Sound> voices_;
+    std::size_t next_ = 0;
+};
 
 // 1 while the first key is held, -1 while the second is, 0 otherwise.
 float keyAxis(int positiveKey, int negativeKey)
@@ -239,27 +292,20 @@ int main()
             SetSoundVolume(click, menuClickSound.volume);
         }
     }
-    // The shot of the lasers (NDS-METEOR-77): a few voices of the same sound,
-    // so that a new shot does not cut the one before short.
-    const std::filesystem::path shotPath =
-        std::filesystem::path(GetApplicationDirectory()) / laserShotSound.file;
-    Sound shot{};
-    std::vector<Sound> shotVoices;
-    if (IsAudioDeviceReady() && FileExists(shotPath.c_str())) {
-        shot = LoadSound(shotPath.c_str());
-        if (IsSoundValid(shot)) {
-            for (int i = 0; i < laser_sound::voices; ++i) {
-                shotVoices.push_back(LoadSoundAlias(shot));
-                SetSoundVolume(shotVoices.back(), laserShotSound.volume);
-            }
+    // The shot of the lasers (NDS-METEOR-77) and the explosions
+    // (NDS-METEOR-78), each with a few voices of its sound, so that a new one
+    // does not cut the one before short.
+    SoundVoices shot(laserShotSound, laser_sound::voices);
+    SoundVoices explosion(explosionSound, explosion_sound::voices);
+    // After the flight's step: a shot for each pair of lasers fired; one
+    // explosion if there were any, as several in the same frame would only
+    // stack the same sound on itself.
+    auto playFlightSounds = [&](const Flight& flight) {
+        for (int i = 0; i < flight.shotsFired(); ++i) {
+            shot.play();
         }
-    }
-    std::size_t nextShotVoice = 0;
-    // Plays the shot once for each pair of lasers the flight fired.
-    auto playShots = [&](const Flight& flight) {
-        for (int i = 0; i < flight.shotsFired() && !shotVoices.empty(); ++i) {
-            PlaySound(shotVoices[nextShotVoice]);
-            nextShotVoice = (nextShotVoice + 1) % shotVoices.size();
+        if (flight.explosions() > 0) {
+            explosion.play();
         }
     };
     // Clicks if a menu was used in this frame; Esc only where it does something.
@@ -381,7 +427,7 @@ int main()
                     clickIfUsed(input.menu);
                 }
                 const MissionSceneRequest request = missionScene.update(input, GetFrameTime());
-                playShots(missionScene.flight());
+                playFlightSounds(missionScene.flight());
                 screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
                 if (request == MissionSceneRequest::OpenOptions) {
                     const Resolution screenNow = screenSize();
@@ -395,7 +441,7 @@ int main()
                     clickIfUsed(input.menu);
                 }
                 const DebugSceneRequest request = debugScene.update(input, GetFrameTime());
-                playShots(debugScene.flight());
+                playFlightSounds(debugScene.flight());
                 screenInput.backToTitleChosen =
                     request == DebugSceneRequest::BackToTitle;
                 if (request == DebugSceneRequest::OpenOptions) {
@@ -460,12 +506,8 @@ int main()
     if (clickLoaded) {
         UnloadSound(click);
     }
-    for (Sound& voice : shotVoices) {
-        UnloadSoundAlias(voice);
-    }
-    if (!shotVoices.empty()) {
-        UnloadSound(shot);
-    }
+    shot.unload();
+    explosion.unload();
     CloseAudioDevice();
     unloadPlanets();
     unloadMeteoroids();

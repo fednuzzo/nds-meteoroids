@@ -54,6 +54,16 @@ repository to use or share it by itself; download it from Pixabay instead.
   <https://pixabay.com/service/license-summary/>
 - **Used as:** the shot of the lasers, each time the ship fires a pair.
 
+### Medium Explosion
+
+- **File:** `assets/sounds/freesound-community-medium-explosion.mp3`
+- **Author:** freesound_community
+- **Source:** Pixabay, <https://pixabay.com/> (downloaded on 16 December 2026)
+- **Licence:** Pixabay Content License,
+  <https://pixabay.com/service/license-summary/>
+- **Used as:** the explosion, when a laser hits a meteoroid and when the ship
+  is destroyed.
+
 As with the music, the Pixabay Content License allows the sounds to be used in
 the game for free, not to be redistributed or sold on its own: please do not
 take the MP3 out of this repository to use or share it by itself; download it

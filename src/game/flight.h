@@ -99,6 +99,10 @@ public:
     // How many pairs of lasers the ship fired in the last update (0 or 1):
     // the game plays the shot's sound for each (src/game/laser_sound).
     int shotsFired() const;
+    // How many explosions there were in the last update: one for each
+    // meteoroid a laser hit and one for the ship destroyed. The game plays
+    // the explosion's sound for them (src/game/explosion_sound).
+    int explosions() const;
 
     const FreeCamera& camera() const;
     // The defence sphere: the meteoroids cross it, and the lasers reach as
@@ -174,4 +178,5 @@ private:
     std::optional<MissionDirector> mission_;    // the mission, once started
     float elapsed_ = 0.0f;                      // the scene's time so far
     int shotsFired_ = 0;                        // in the last update
+    int explosions_ = 0;                        // in the last update
 };

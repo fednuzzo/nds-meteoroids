@@ -1,5 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include "game/explosion_sound.h"
 #include "game/laser_sound.h"
 #include "game/lasers.h"
 #include "game/menu_sound.h"
@@ -49,4 +50,15 @@ TEST_CASE("the lasers sound with ahmed_abdulaal's Laser, with voices enough for 
     REQUIRE(laserShotSound.volume <= 1.0f);
     // As many voices as shots can overlap while one sound lasts.
     REQUIRE(static_cast<float>(laser_sound::voices) >= laser_sound::seconds * laser_shot::shotsPerSecond);
+}
+
+TEST_CASE("the explosions sound with freesound_community's Medium Explosion, with voices enough for three hits a second")
+{
+    REQUIRE(std::string(explosionSound.author) == "freesound_community");
+    REQUIRE(std::string(explosionSound.file) == "assets/sounds/freesound-community-medium-explosion.mp3");
+    REQUIRE(explosionSound.volume > 0.0f);
+    REQUIRE(explosionSound.volume <= 1.0f);
+    // As many voices as hits can overlap while one sound lasts.
+    REQUIRE(static_cast<float>(explosion_sound::voices)
+        >= explosion_sound::seconds * laser_shot::shotsPerSecond);
 }

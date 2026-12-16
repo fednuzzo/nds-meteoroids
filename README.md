@@ -113,7 +113,9 @@ those that come out the other side have got past, and the panel counts them,
 then they fade away far off. A laser that touches a meteoroid vanishes, and the
 meteoroid breaks into two of the next size down, flying off on either side of
 its way, as many times as the level of difficulty says; the last size of the
-level, hit, simply vanishes. The panel counts the meteoroids destroyed too.
+level, hit, simply vanishes; every hit sounds an explosion ("Medium Explosion"
+by freesound_community, from Pixabay). The panel counts the meteoroids
+destroyed too.
 Every meteoroid hit scores the points of its size, large 50, medium 100,
 normal 150, small 200, tiny 250, half of them while the ship is out of the
 defence sphere; the score shows top right like an old arcade, eight digits
@@ -135,7 +137,8 @@ the way to turn. Either way the distance is written beside it. The defence
 sphere's three circles also grow bolder the farther the ship is, so it is easy
 to spot even from the edge.
 Without its shield, a meteoroid that touches the ship destroys it and bounces
-off whole: the ship vanishes in an orange flash, and some two seconds later it
+off whole: the ship vanishes in an orange flash, with the sound of the
+explosion, and some two seconds later it
 comes back at the centre of the sphere with its shield charged, once no
 meteoroid is near the centre. The panel counts how many times it was
 destroyed; R brings it back at once.
