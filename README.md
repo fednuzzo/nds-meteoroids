@@ -24,8 +24,8 @@ This is a demonstration project, built on purpose. It is not a customer case.
 Early stage: the game opens on a title screen, with twinkling stars flying
 behind the name and a menu under it, moved with the arrow keys and confirmed with Enter.
 "Nuova campagna" starts a campaign: first the choice of the level of
-difficulty (Facile, Normale, Difficile, Estrema, starting from the one saved
-in the options; Esc goes back to the title), then the briefing of the first
+difficulty (Facile, Normale, Difficile, Estrema, always starting on
+Normale as a suggestion; Esc goes back to the title), then the briefing of the first
 mission, the tutorial, over the title's stars: "Congratulazioni!", the
 mission's text, and "Inizia missione", with no way back. The mission is
 played in a scene of its own, out of the debug scene, at the level chosen:

@@ -24,10 +24,10 @@ DifficultyScreen::DifficultyScreen()
 {
 }
 
-void DifficultyScreen::open(Difficulty saved)
+void DifficultyScreen::open()
 {
     for (std::size_t i = 0; i < levels.size(); ++i) {
-        if (levels[i] == saved) {
+        if (levels[i] == difficulty_screen::suggested) {
             menu_.select(i);
         }
     }
