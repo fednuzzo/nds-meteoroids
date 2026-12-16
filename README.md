@@ -132,6 +132,13 @@ off), the objectives' panel shows a trial objective: its name in yellow,
 "Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
 il mouse", the count of the buoys found so far, and "Completato" in green
 once all four are found.
+M starts the tutorial in the scene: the scene goes back to how it was on
+entering, the meteoroids go away and the first micro mission begins,
+"Guardati intorno": the ship can only look round (it neither moves nor
+fires, and no meteoroid comes), and the panel counts the four buoys as they
+are found. Once all four are, "Completato" shows for two seconds and the next
+micro mission would start; for now there is no other, so it stays there.
+R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause
@@ -151,7 +158,8 @@ stands still.
 | Space | pause or resume the scene's time |
 | T | slow motion on or off |
 | N | one frame on, while paused |
-| R | put the camera and the time back as they started, and take the lasers away (not the options) |
+| R | put the camera and the time back as they started, and take the lasers away (not the options); ends the tutorial |
+| M | start the tutorial |
 | Esc | pause menu: Continua, Opzioni, Torna al titolo (arrows and Enter); in the options, back one level |
 
 ## Building

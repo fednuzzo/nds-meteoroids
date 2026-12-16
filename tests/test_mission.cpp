@@ -1,0 +1,107 @@
+#include <catch2/catch_test_macros.hpp>
+
+#include "game/mission.h"
+
+namespace {
+
+// A mission of two micro missions, of two buoys and one buoy.
+Mission twoSteps()
+{
+    MicroMission first;
+    first.name = "Primo";
+    first.buoyPositions = {{1.0f, 0.0f, 0.0f}, {2.0f, 0.0f, 0.0f}};
+    MicroMission second;
+    second.name = "Secondo";
+    second.buoyPositions = {{3.0f, 0.0f, 0.0f}};
+    second.rules.canFire = false;
+
+    Mission mission;
+    mission.name = "Prova";
+    mission.microMissions = {first, second};
+    return mission;
+}
+
+} // namespace
+
+TEST_CASE("the tutorial starts with Guardati intorno: four buoys, only looking")
+{
+    const Mission mission = tutorialMission({});
+    REQUIRE(mission.microMissions.size() >= 1);
+    const MicroMission& look = mission.microMissions[0];
+    REQUIRE(look.name == "Guardati intorno");
+    REQUIRE(look.description == "Individua i 4 indicatori muovendo il mouse");
+    REQUIRE(look.counterLabel == "Indicatori individuati");
+
+    const float d = tutorial::buoyDistance;
+    REQUIRE(look.buoyPositions == std::vector<Vec3>{
+        {-d, 0.0f, 0.0f}, {d, 0.0f, 0.0f}, {0.0f, d, 0.0f}, {0.0f, 0.0f, d}});
+    REQUIRE_FALSE(look.rules.canMove);
+    REQUIRE_FALSE(look.rules.canFire);
+    REQUIRE_FALSE(look.rules.meteoroids);
+}
+
+TEST_CASE("the tutorial's buoys wait round wherever the ship starts")
+{
+    const Mission mission = tutorialMission({10.0f, 0.0f, 0.0f});
+    REQUIRE(mission.microMissions[0].buoyPositions[0]
+        == Vec3{10.0f - tutorial::buoyDistance, 0.0f, 0.0f});
+}
+
+TEST_CASE("the director counts the buoys found, up to the objective")
+{
+    MissionDirector director(twoSteps());
+    REQUIRE(director.currentIndex() == 0);
+    REQUIRE(director.objective().name == "Primo");
+    REQUIRE(director.objective().total == 2);
+
+    director.update(0.1f, 1);
+    REQUIRE(director.done() == 1);
+    REQUIRE_FALSE(director.objectiveReached());
+    REQUIRE_FALSE(director.objective().completed);
+
+    director.update(0.1f, 1);
+    REQUIRE(director.objectiveReached());
+    REQUIRE(director.objective().completed);
+}
+
+TEST_CASE("a reached micro mission says Completato for two seconds, then the next starts")
+{
+    MissionDirector director(twoSteps());
+    director.update(0.0f, 2);
+
+    REQUIRE_FALSE(director.update(1.0f, 0));
+    REQUIRE(director.currentIndex() == 0);
+    REQUIRE(director.objective().completed);
+
+    REQUIRE(director.update(1.0f, 0)); // two seconds: the next one starts
+    REQUIRE(director.currentIndex() == 1);
+    REQUIRE(director.objective().name == "Secondo");
+    REQUIRE(director.done() == 0);
+    REQUIRE_FALSE(director.objective().completed);
+    REQUIRE_FALSE(director.current().rules.canFire);
+}
+
+TEST_CASE("after the last micro mission the mission is finished, still on Completato")
+{
+    MissionDirector director(twoSteps());
+    director.update(0.0f, 2);
+    director.update(2.0f, 0);
+    director.update(0.0f, 1);
+    REQUIRE_FALSE(director.finished());
+
+    REQUIRE_FALSE(director.update(2.0f, 0));
+    REQUIRE(director.finished());
+    REQUIRE(director.currentIndex() == 1);
+    REQUIRE(director.objective().completed);
+
+    // Nothing more happens.
+    REQUIRE_FALSE(director.update(5.0f, 3));
+    REQUIRE(director.currentIndex() == 1);
+}
+
+TEST_CASE("more buoys found than there are count only up to the objective")
+{
+    MissionDirector director(twoSteps());
+    director.update(0.0f, 5);
+    REQUIRE(director.done() == 2);
+}

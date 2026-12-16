@@ -749,3 +749,92 @@ TEST_CASE("the trial objective counts the buoys found, and is reached with all f
     wait(scene, 1.2f);
     REQUIRE(scene.objective().done == 2);
 }
+
+namespace {
+
+DebugSceneInput pressM()
+{
+    DebugSceneInput input;
+    input.startTutorial = true;
+    return input;
+}
+
+} // namespace
+
+TEST_CASE("M starts the tutorial on Guardati intorno, with its four buoys")
+{
+    DebugScene scene;
+    REQUIRE_FALSE(scene.missionDirector().has_value());
+
+    scene.update(pressM(), 0.0f);
+    REQUIRE(scene.missionDirector().has_value());
+    REQUIRE(scene.objective().name == "Guardati intorno");
+    REQUIRE(scene.objective().total == 4);
+    REQUIRE(scene.buoys().buoys().size() == 4);
+    REQUIRE(scene.meteoroids().empty());
+}
+
+TEST_CASE("in Guardati intorno the ship turns but does not move or fire, and no meteoroid comes")
+{
+    DebugScene scene;
+    scene.update(pressM(), 0.0f);
+
+    DebugSceneInput input;
+    input.camera.forward = 1.0f;
+    input.camera.right = 1.0f;
+    input.camera.up = 1.0f;
+    input.camera.lookRight = 100.0f;
+    input.fire = true;
+    for (int i = 0; i < 120; ++i) {
+        scene.update(input, 1.0f / 60.0f);
+    }
+    REQUIRE(scene.camera().yaw() > 0.0f);
+    REQUIRE_THAT(length(scene.camera().position()), WithinAbs(0.0f, 1e-5));
+    REQUIRE(scene.lasers().inFlight().empty());
+
+    wait(scene, 10.0f);
+    REQUIRE(scene.meteoroids().empty());
+}
+
+TEST_CASE("buoys found in the tutorial move its counter on, and all four reach it")
+{
+    DebugScene scene;
+    scene.update(pressM(), 0.0f);
+
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f); // +X
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 1);
+    turnRight(scene, std::numbers::pi_v<float>);        // -X
+    wait(scene, 1.2f);
+    turnRight(scene, -std::numbers::pi_v<float> / 2.0f); // back to +Z, behind
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 3);
+
+    // Above: look up.
+    DebugSceneInput up;
+    up.camera.lookUp = (std::numbers::pi_v<float> / 2.0f - 0.05f) / FreeCamera::lookSensitivity;
+    scene.update(up, 0.0f);
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 4);
+    REQUIRE(scene.objective().completed);
+}
+
+TEST_CASE("R ends the tutorial and brings back the trial buoys")
+{
+    DebugScene scene;
+    scene.update(pressM(), 0.0f);
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE_FALSE(scene.missionDirector().has_value());
+    REQUIRE(scene.buoys().buoys().size() == 4);
+
+    // Without the tutorial the ship moves again.
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (int i = 0; i < 60; ++i) {
+        scene.update(forward, 1.0f / 60.0f);
+    }
+    REQUIRE(length(scene.camera().position()) > 1.0f);
+}
