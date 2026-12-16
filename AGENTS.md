@@ -42,7 +42,7 @@ title.
   - The studio's logo as an image on the title screen, with its credits
     (`NDS-METEOR-31`): see "Look" below.
   - The meteoroids cross the play space (`NDS-METEOR-50`, `NDS-METEOR-52`):
-    they are born outside the boundary sphere, fly straight through it and,
+    they are born outside the defence sphere, fly straight through it and,
     once out on the far side, have got past (only if they had been inside).
     Nothing comes back in from the opposite side. The player's aim is to let
     as few as possible get past.
@@ -60,6 +60,20 @@ title.
   - A steady stream instead of waves (`NDS-METEOR-57`): a large meteoroid is
     born every 5, 4, 3 or 2 seconds, with at most 10, 18, 24 or 32 large ones
     at once, as the level says; about 15% of them head straight for the ship.
+  - Two spheres (`NDS-METEOR-59`, `NDS-METEOR-65`): the defence sphere
+    (radius 50) is what the meteoroids cross and the player defends; the ship
+    flies freely in the much larger exploration sphere round it (radius 200),
+    whose edge warns with a grid before the ship gets there. Planets, sun and
+    stars are backdrop, far beyond it (`NDS-METEOR-60`).
+  - Staying near the defence sphere pays (`NDS-METEOR-61`, `NDS-METEOR-62`):
+    the shield charges only inside it; the farther out the ship, the more
+    meteoroids head for it, from 15% inside up to 50% at the edge; no
+    meteoroid is born near the ship. Points, once they exist, will count in
+    full only near the defence sphere.
+  - Finding the way (`NDS-METEOR-63`): out of the defence sphere its centre
+    is a target, marked on the screen when in view and pointed at by an
+    arrow round the reticle when not, with the distance beside it; the
+    sphere's circles grow bolder from afar.
 - Still to be decided, so still the baseline: the points for each size, the
   lives and the rest of the campaign.
 
