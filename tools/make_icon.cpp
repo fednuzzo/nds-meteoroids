@@ -36,6 +36,12 @@ constexpr Rgb skyBottom{0.02f, 0.03f, 0.09f};
 constexpr Rgb rockLine{1.0f, 0.78f, 0.47f}; // warm, like the sun on the rock
 constexpr Rgb starLight{0.85f, 0.9f, 1.0f};
 
+// The middle of pixel number `i`.
+float middle(int i)
+{
+    return static_cast<float>(i) + 0.5f;
+}
+
 // How far, in pixels, from the point to the segment.
 float distanceToSegment(float px, float py, float x0, float y0, float x1, float y1)
 {
@@ -82,7 +88,7 @@ std::vector<Rgb> paintLight(const AppIcon& icon)
         const int reach = static_cast<int>(r * 4.0f) + 2;
         for (int y = std::max(0, static_cast<int>(cy) - reach); y <= std::min(size - 1, static_cast<int>(cy) + reach); ++y) {
             for (int x = std::max(0, static_cast<int>(cx) - reach); x <= std::min(size - 1, static_cast<int>(cx) + reach); ++x) {
-                const float d = std::hypot(x + 0.5f - cx, y + 0.5f - cy) / r;
+                const float d = std::hypot(middle(x) - cx, middle(y) - cy) / r;
                 addLight(light, x, y, starLight, star.brightness * std::exp(-d * d));
             }
         }
@@ -103,7 +109,7 @@ std::vector<Rgb> paintLight(const AppIcon& icon)
         const int bottom = std::min(size - 1, static_cast<int>(std::max(y0, y1) + 2.0f * glow));
         for (int y = top; y <= bottom; ++y) {
             for (int x = left; x <= right; ++x) {
-                const float d = distanceToSegment(x + 0.5f, y + 0.5f, x0, y0, x1, y1);
+                const float d = distanceToSegment(middle(x), middle(y), x0, y0, x1, y1);
                 const float coreAmount = std::clamp(core + 0.5f - d, 0.0f, 1.0f);
                 const float glowAmount = 0.1f * std::exp(-(d / glow) * (d / glow));
                 addLight(light, x, y, rockLine, brightness * (0.9f * coreAmount + glowAmount));
@@ -123,9 +129,9 @@ Image paintIcon()
     const float top = icon.tileTop * size;
     const float height = app_icon::tileSize * size;
     for (int y = 0; y < size; ++y) {
-        const float t = std::clamp((y - top) / height, 0.0f, 1.0f);
+        const float t = std::clamp((static_cast<float>(y) - top) / height, 0.0f, 1.0f);
         for (int x = 0; x < size; ++x) {
-            const float cover = tileCover(icon, x + 0.5f, y + 0.5f);
+            const float cover = tileCover(icon, middle(x), middle(y));
             if (cover <= 0.0f) {
                 continue;
             }

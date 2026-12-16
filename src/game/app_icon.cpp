@@ -41,7 +41,7 @@ AppIcon makeAppIcon()
     // Each edge once.
     std::set<std::pair<unsigned short, unsigned short>> edges;
     for (const auto& triangle : coarse.triangles) {
-        for (int k = 0; k < 3; ++k) {
+        for (std::size_t k = 0; k < 3; ++k) {
             const unsigned short a = triangle[k];
             const unsigned short b = triangle[(k + 1) % 3];
             edges.insert({std::min(a, b), std::max(a, b)});
