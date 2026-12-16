@@ -21,7 +21,7 @@ bool everythingShown(const DebugScene& scene)
     const DebugToggles& toggles = scene.toggles();
     return toggles.boundsSphere && toggles.centreMarker && toggles.infoPanel
         && toggles.distantStars && toggles.sun && toggles.planets && toggles.ship
-        && toggles.aim;
+        && toggles.aim && toggles.buoys;
 }
 
 // What the options hand over when one of them is switched off.
@@ -60,13 +60,14 @@ TEST_CASE("the scene shows what the options handed over say, one thing at a time
         &DebugToggles::planets,
         &DebugToggles::ship,
         &DebugToggles::aim,
+        &DebugToggles::buoys,
     };
 
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < 9; ++i) {
         DebugScene scene;
 
         scene.setToggles(withOff(options[i]));
-        for (int j = 0; j < 8; ++j) {
+        for (int j = 0; j < 9; ++j) {
             REQUIRE(scene.toggles().*options[j] == (i != j));
         }
 
