@@ -52,8 +52,8 @@ TEST_CASE("the meteoroids come more often and more of them at a time, from Facil
     REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Normal) == 4.0f);
     REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Hard) == 3.0f);
     REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Extreme) == 2.0f);
-    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Easy) == 6);
-    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Normal) == 9);
-    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Hard) == 12);
-    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Extreme) == 18);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Easy) == 10);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Normal) == 18);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Hard) == 24);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Extreme) == 32);
 }

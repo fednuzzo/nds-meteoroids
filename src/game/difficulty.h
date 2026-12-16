@@ -25,7 +25,7 @@ int splitsOf(Difficulty difficulty);
 float shieldRechargeSecondsOf(Difficulty difficulty);
 
 // How often a large meteoroid is born, in seconds of the scene's time (5,
-// 4, 3, 2), and how many large ones may fly at once (6, 9, 12, 18): from
+// 4, 3, 2), and how many large ones may fly at once (10, 18, 24, 32): from
 // Facile, where there are few, to Estrema, where there are many.
 float meteoroidSpawnSecondsOf(Difficulty difficulty);
 int mostLargeMeteoroidsOf(Difficulty difficulty);
