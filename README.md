@@ -88,7 +88,10 @@ follows the scene's time. Meteoroids, each a lump of rock of its own,
 come from far away, fading in, and fly straight through the defence sphere
 (more of them, and more often, at a harder level: one large every 5 seconds
 and at most 10 at Facile, up to one every 2 seconds and 32 at Estrema; about one
-in seven heads straight for the ship, so standing still is not safe);
+in seven heads straight for the ship, so standing still is not safe, and the
+farther the ship strays from the defence sphere the more of them do, up to one
+in two at the edge of the exploration sphere; none is ever born near the ship,
+and each fades in and out with its distance from the ship, never in a blink);
 those that come out the other side have got past, and the panel counts them,
 then they fade away far off. A laser that touches a meteoroid vanishes, and the
 meteoroid breaks into two of the next size down, flying off on either side of

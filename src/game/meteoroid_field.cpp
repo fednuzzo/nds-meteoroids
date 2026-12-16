@@ -48,12 +48,23 @@ float visibilityAt(float distance)
     return t * t * (3.0f - 2.0f * t); // eases in and out
 }
 
+float aimedShareAt(float shipDistance, float defenceRadius, float explorationRadius)
+{
+    using namespace meteoroid_field;
+    if (shipDistance <= defenceRadius || explorationRadius <= defenceRadius) {
+        return aimedShare;
+    }
+    const float out = std::clamp(
+        (shipDistance - defenceRadius) / (explorationRadius - defenceRadius), 0.0f, 1.0f);
+    return aimedShare + out * (farAimedShare - aimedShare);
+}
+
 MeteoroidField::MeteoroidField(unsigned int seed)
     : random_(seed)
 {
 }
 
-void MeteoroidField::spawn(const BoundsSphere& bounds)
+void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
     std::uniform_real_distribution<float> unit(0.0f, 1.0f);
@@ -63,14 +74,21 @@ void MeteoroidField::spawn(const BoundsSphere& bounds)
     // 2·√(R² − offset²) is never shorter than the shortest allowed.
     const float halfChord = shortestChordInRadii * radius / 2.0f;
     const float farthestOffset = std::sqrt(radius * radius - halfChord * halfChord);
-    const float offset = farthestOffset * std::sqrt(unit(random_)); // even over the disc
 
-    const Vec3 direction = randomDirection(random_);
-    const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
+    Vec3 direction{};
+    Vec3 start{};
+    for (int attempt = 0; attempt < birthTries; ++attempt) {
+        const float offset = farthestOffset * std::sqrt(unit(random_)); // even over the disc
+        direction = randomDirection(random_);
+        const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
+        // Born on its path where it is farDistance from the centre, coming in.
+        const float before = std::sqrt(farDistance * farDistance - offset * offset);
+        start = closest - direction * before;
+        if (!awayFrom || length(start - *awayFrom) >= clearOfShipAtBirth) {
+            break;
+        }
+    }
     const MeteoroidSize size = MeteoroidSize::Large;
-    // Born on its path where it is farDistance from the centre, coming in.
-    const float before = std::sqrt(farDistance * farDistance - offset * offset);
-    const Vec3 start = closest - direction * before;
 
     Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
     meteoroid.velocity = direction * speedOf(size);
@@ -81,8 +99,15 @@ void MeteoroidField::spawn(const BoundsSphere& bounds)
 
 void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 {
-    // Born as far out as the others, from anywhere round the sphere.
-    const Vec3 start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
+    // Born as far out as the others, from anywhere round the sphere, but not
+    // right beside its target.
+    Vec3 start{};
+    for (int attempt = 0; attempt < meteoroid_field::birthTries; ++attempt) {
+        start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
+        if (length(start - target) >= meteoroid_field::clearOfShipAtBirth) {
+            break;
+        }
+    }
     const MeteoroidSize size = MeteoroidSize::Large;
     Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
     meteoroid.velocity = normalized(target - start) * speedOf(size);
@@ -93,20 +118,29 @@ void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 }
 
 void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
-    std::optional<Vec3> ship)
+    std::optional<Vec3> ship, float explorationRadius)
 {
     if (seconds <= 0.0f) {
         return;
     }
+    if (ship) {
+        lastShip_ = ship;
+    }
+    // Whoever looks: the ship, where it was last, or else the centre.
+    const Vec3 viewer = lastShip_.value_or(bounds.centre);
+
     sinceSpawn_ += seconds;
     const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
         [](const Meteoroid& m) { return m.size == MeteoroidSize::Large; });
     if (sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty) && large < mostLargeMeteoroidsOf(difficulty)) {
         std::uniform_real_distribution<float> chance(0.0f, 1.0f);
-        if (chance(random_) < meteoroid_field::aimedShare && ship) {
+        const float share = ship
+            ? aimedShareAt(length(*ship - bounds.centre), bounds.radius, explorationRadius)
+            : 0.0f;
+        if (chance(random_) < share) {
             spawnAimedAt(bounds, *ship);
         } else {
-            spawn(bounds);
+            spawn(bounds, lastShip_);
         }
         sinceSpawn_ = 0.0f;
     }
@@ -123,10 +157,14 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
         }
     }
 
+    // However far it is, its look changes no faster than fadeSeconds allow.
+    const float mostChange = seconds / meteoroid_field::fadeSeconds;
     for (Meteoroid& meteoroid : meteoroids_) {
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         const float distance = length(fromCentre);
-        meteoroid.visibility = visibilityAt(distance);
+        const float wanted = visibilityAt(length(meteoroid.position - viewer));
+        meteoroid.visibility = std::clamp(wanted,
+            meteoroid.visibility - mostChange, meteoroid.visibility + mostChange);
         if (distance < bounds.radius) {
             meteoroid.entered = true;
         }
@@ -141,11 +179,13 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
         }
     }
 
-    // Faded away, far off and still going.
-    std::erase_if(meteoroids_, [&bounds](const Meteoroid& meteoroid) {
+    // Faded away, far off and still going, far from the ship too.
+    std::erase_if(meteoroids_, [&bounds, viewer](const Meteoroid& meteoroid) {
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         return dot(fromCentre, meteoroid.velocity) > 0.0f
-            && length(fromCentre) >= meteoroid_field::farDistance;
+            && length(fromCentre) >= meteoroid_field::farDistance
+            && length(meteoroid.position - viewer) >= meteoroid_field::farDistance
+            && meteoroid.visibility <= 0.0f;
     });
 }
 
@@ -246,4 +286,5 @@ void MeteoroidField::clear()
     passed_ = 0;
     destroyed_ = 0;
     sinceSpawn_ = longAgo;
+    lastShip_.reset();
 }
