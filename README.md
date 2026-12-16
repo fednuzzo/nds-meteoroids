@@ -89,7 +89,9 @@ the smaller more, and each flies on at the speed of its size.
 The ship has a shield, a see-through bubble that guards it only while fully
 charged: a meteoroid that touches it bounces off, the bubble flares pale blue
 and is spent, then it charges again with the scene's time, in 5, 10, 15 or 30
-seconds from Facile to Estrema. The panel shows its charge.
+seconds from Facile to Estrema. The panel shows its charge, and a small shield
+icon beside the reticle is green while it is charged and goes from red to
+yellow while it charges.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

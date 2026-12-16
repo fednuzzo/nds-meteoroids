@@ -61,6 +61,7 @@ add_library(meteoroids_logic STATIC
     src/game/screen_flow.cpp
     src/game/settings.cpp
     src/game/shield.cpp
+    src/game/shield_icon.cpp
     src/game/shield_look.cpp
     src/game/ship_bank.cpp
     src/game/ship_model.cpp
@@ -157,6 +158,7 @@ add_executable(meteoroids_tests
     tests/test_screen_flow.cpp
     tests/test_settings.cpp
     tests/test_shield.cpp
+    tests/test_shield_icon.cpp
     tests/test_shield_look.cpp
     tests/test_ship_bank.cpp
     tests/test_ship_model.cpp
