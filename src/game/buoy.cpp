@@ -143,6 +143,17 @@ const std::vector<Buoy>& Buoys::buoys() const
     return buoys_;
 }
 
+std::vector<Vec3> Buoys::waitingPositions() const
+{
+    std::vector<Vec3> positions;
+    for (const Buoy& buoy : buoys_) {
+        if (!buoy.spotted) {
+            positions.push_back(buoy.position);
+        }
+    }
+    return positions;
+}
+
 int Buoys::spottedCount() const
 {
     return static_cast<int>(std::count_if(buoys_.begin(), buoys_.end(),

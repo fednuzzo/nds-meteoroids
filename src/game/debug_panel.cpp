@@ -19,6 +19,7 @@ const std::vector<std::string> keyLines = {
     "T            rallentatore",
     "N            un fotogramma avanti (in pausa)",
     "R            rimette a posto telecamera e tempo",
+    "M            avvia il tutorial",
     "Esc          menu di pausa e opzioni",
 };
 

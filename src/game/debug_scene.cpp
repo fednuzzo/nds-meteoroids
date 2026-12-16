@@ -31,13 +31,20 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
         return DebugSceneRequest::None;
     }
 
+    if (input.startTutorial) {
+        startTutorial();
+        return DebugSceneRequest::None;
+    }
+
+    const MissionRules allowed = rules();
+
     if (input.toggleMouse) {
         mouseCaptured_ = !mouseCaptured_;
     }
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
-        steerShip(input, seconds);
+        steerShip(input, seconds, allowed);
     }
 
     // The scene's own time: the twinkle of the stars, the planets and the
@@ -59,10 +66,18 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     if (shipLife_.alive()) {
         sight = Sightline{viewPoint().eye, aimPoint()};
     }
-    buoys_.update(sceneSeconds, sight);
-    // As many meteoroids as the level says; some head for the ship, if it is there.
+    const int found = buoys_.update(sceneSeconds, sight);
+    // The mission under way counts them, and moves on when its objective
+    // has been reached for a while.
+    if (mission_ && mission_->update(sceneSeconds, found)) {
+        stageMicroMission();
+    }
+    // As many meteoroids as the level says, unless the micro mission wants
+    // none; some head for the ship, if it is there.
     const std::optional<Vec3> ship = shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
-    meteoroidField_.update(sceneSeconds, bounds_, difficulty_, ship, exploration_.radius);
+    if (allowed.meteoroids) {
+        meteoroidField_.update(sceneSeconds, bounds_, difficulty_, ship, exploration_.radius);
+    }
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
     // Every meteoroid hit scores the points of its size, half of them out of
@@ -85,9 +100,15 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     return DebugSceneRequest::None;
 }
 
-void DebugScene::steerShip(const DebugSceneInput& input, float seconds)
+void DebugScene::steerShip(const DebugSceneInput& input, float seconds, const MissionRules& rules)
 {
     CameraInput cameraInput = input.camera;
+    if (!rules.canMove) {
+        // Only looking round: the keys that move the ship do nothing.
+        cameraInput.forward = 0.0f;
+        cameraInput.right = 0.0f;
+        cameraInput.up = 0.0f;
+    }
     if (!mouseCaptured_) {
         // A free mouse is for leaving the window, not for looking around.
         cameraInput.lookRight = 0.0f;
@@ -118,7 +139,7 @@ void DebugScene::steerShip(const DebugSceneInput& input, float seconds)
 
     // A left click fires, but only with the mouse captured: a free mouse
     // clicks to leave the window.
-    if (input.fire && mouseCaptured_) {
+    if (input.fire && mouseCaptured_ && rules.canFire) {
         lasers_.fire(ship_, shipPose(), aimPoint());
     }
 }
@@ -157,7 +178,30 @@ void DebugScene::reset()
     shield_.reset();
     shipLife_.reset();
     score_.reset();
-    buoys_.reset();
+    mission_.reset();
+    buoys_ = Buoys(buoyPositions(bounds_.centre));
+}
+
+void DebugScene::startTutorial()
+{
+    reset();
+    mission_.emplace(tutorialMission(bounds_.centre));
+    stageMicroMission();
+}
+
+void DebugScene::stageMicroMission()
+{
+    buoys_ = Buoys(mission_->current().buoyPositions);
+}
+
+MissionRules DebugScene::rules() const
+{
+    return mission_ ? mission_->current().rules : MissionRules{};
+}
+
+const std::optional<MissionDirector>& DebugScene::missionDirector() const
+{
+    return mission_;
 }
 
 const SceneClock& DebugScene::clock() const
@@ -203,6 +247,9 @@ const Buoys& DebugScene::buoys() const
 
 Objective DebugScene::objective() const
 {
+    if (mission_) {
+        return mission_->objective();
+    }
     Objective objective;
     objective.name = "Guardati intorno";
     objective.description = "Individua i 4 indicatori muovendo il mouse";

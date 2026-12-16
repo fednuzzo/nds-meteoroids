@@ -11,6 +11,7 @@
 #include "meteoroid_field.h"
 #include "objective_panel.h"
 #include "menu.h"
+#include "mission.h"
 #include "pause_menu.h"
 #include "planet.h"
 #include "planet_particles.h"
@@ -25,6 +26,7 @@
 #include "ship_view_point.h"
 #include "sun_light.h"
 
+#include <optional>
 #include <vector>
 
 // What the player does in the debug scene in one frame.
@@ -36,6 +38,7 @@ struct DebugSceneInput {
     bool stepFrame = false;          // N: one frame on, while paused
     bool reset = false;              // R: camera and time as they started
     bool fire = false;               // left click: a pair of lasers
+    bool startTutorial = false;      // M: the tutorial, from its first micro mission
     MenuInput menu;                  // Esc, arrows and Enter: the menus
 };
 
@@ -163,9 +166,18 @@ public:
     // each for a second. They follow the scene's time; R makes them yellow
     // again.
     const Buoys& buoys() const;
-    // A trial objective for the objectives' panel: find the four buoys,
-    // counted as they are found, reached when all four are.
+    // What the objectives' panel shows: the objective of the micro mission
+    // under way while the tutorial runs; otherwise a trial one, find the
+    // four buoys, counted as they are found, reached when all four are.
     Objective objective() const;
+
+    // Starts the tutorial (M): the scene as on entering, no meteoroids, the
+    // buoys of its first micro mission, whose rules hold from now on (for
+    // "Guardati intorno": the ship only looks round, it neither moves nor
+    // fires, and no meteoroid comes). R ends it.
+    void startTutorial();
+    // The mission under way, if any.
+    const std::optional<MissionDirector>& missionDirector() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -189,8 +201,14 @@ private:
     // the Earth starts there, ahead and a little to the left and below,
     // clear of the info panel in the top-left corner.
     static Vec3 firstGaze();
-    // The player's steering of this frame: turning, moving, firing.
-    void steerShip(const DebugSceneInput& input, float seconds);
+    // The player's steering of this frame: turning, moving, firing, as far
+    // as `rules` allow.
+    void steerShip(const DebugSceneInput& input, float seconds, const MissionRules& rules);
+    // What the player may do now: the rules of the micro mission under way,
+    // or everything.
+    MissionRules rules() const;
+    // Puts the micro mission under way on the stage: its buoys.
+    void stageMicroMission();
     // The shield, and the hull when the shield is spent, against the meteoroids.
     void guardShip(float sceneSeconds);
     // What each planet of the sky is, without its spheres.
@@ -221,6 +239,7 @@ private:
     ShipLife shipLife_;             // and whether the ship is there
     Score score_;
     Buoys buoys_{buoyPositions(bounds_.centre)}; // follow the scene's time
+    std::optional<MissionDirector> mission_;     // the tutorial, once started
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };
