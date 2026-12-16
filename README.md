@@ -35,8 +35,8 @@ on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno",
-then goes on with "Muoviti", "Spara", "Il primo meteoroide", "Lo scudo" and
-"Fuori dalla sfera di difesa". Whenever a new objective comes,
+then goes on with "Muoviti", "Spara", "Il primo meteoroide", "Lo scudo",
+"Fuori dalla sfera di difesa" and "Difendi la sfera". Whenever a new objective comes,
 the first one too, "Missione aggiornata!" shows in yellow above the reticle
 for a moment, then turns into a small glowing ball that flies to the
 objectives' panel, to draw the eye to it.
@@ -199,7 +199,10 @@ spent, and a ring waits 60 units from the defence sphere's centre, out of
 it, straight ahead; flying out through it is the first step, and outside the
 shield holds its charge, with its warning beside the reticle. Back inside,
 following the light blue marker, is the second, and the shield charges
-again. After it the tutorial stays on "Completato" for now. R ends the tutorial.
+again. Last, "Difendi la sfera": the true stream of meteoroids at the
+campaign's level, with the shield and the score as ever; ten meteoroids hit,
+of any size, each with a ding ("Meteoroidi colpiti"). After it the tutorial
+stays on "Completato" for now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

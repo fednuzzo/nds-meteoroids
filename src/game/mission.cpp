@@ -170,6 +170,15 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     outside.rules.canFire = true;
     outside.rules.meteoroids = false;
 
+    MicroMission defend;
+    defend.name = "Difendi la sfera";
+    defend.description = "Distruggi i meteoroidi che attraversano la sfera di difesa";
+    defend.counterLabel = "Meteoroidi colpiti";
+    defend.meteoroidHits = tutorial::defendHits;
+    defend.rules.canMove = true;
+    defend.rules.canFire = true;
+    defend.rules.meteoroids = true;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
@@ -178,5 +187,6 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     mission.microMissions.push_back(firstMeteoroid);
     mission.microMissions.push_back(shield);
     mission.microMissions.push_back(outside);
+    mission.microMissions.push_back(defend);
     return mission;
 }

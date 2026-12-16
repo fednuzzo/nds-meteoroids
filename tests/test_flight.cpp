@@ -463,3 +463,24 @@ TEST_CASE("Fuori dalla sfera di difesa: out through the ring, the shield holds, 
     }
     REQUIRE(flight.shield().charge() > backAt);
 }
+
+TEST_CASE("in Difendi la sfera the stream comes, and every meteoroid hit counts")
+{
+    Flight flight;
+    const MicroMission defend = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[6];
+    flight.startMission(Mission{"Prova", {defend}});
+    // The stream: meteoroids are born, none of them slow.
+    for (int i = 0; i < 60; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+    }
+    REQUIRE_FALSE(flight.meteoroids().empty());
+    REQUIRE(flight.slowMeteoroids().empty());
+
+    // One put ahead, destroyed with all its pieces: seven hits at Normale.
+    Meteoroid ahead = makeMeteoroid(0, MeteoroidSize::Large, 9, flight.camera().forward() * 30.0f);
+    ahead.slow = true;
+    flight.meteoroidFieldForTests().add(ahead);
+    const int reached = clearSlowMeteoroids(flight, 60.0f);
+    REQUIRE(reached >= 7);
+    REQUIRE(flight.missionDirector()->done() >= 7);
+}

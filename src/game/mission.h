@@ -124,6 +124,8 @@ constexpr int drillSteps = 2;
 // centre the ring stands to fly out through, and the two steps.
 constexpr float exitRingDistance = 60.0f;
 constexpr int leaveAndReturnSteps = 2;
+// In "Difendi la sfera": how many meteoroids to hit, of any size.
+constexpr int defendHits = 10;
 } // namespace tutorial
 
 // The tutorial, for a ship starting at `start` and looking towards -Z, at
@@ -135,5 +137,6 @@ constexpr int leaveAndReturnSteps = 2;
 // then "Il primo meteoroide", a large slow one ahead to destroy with all
 // its pieces, as many as `difficulty` makes; then "Lo scudo", a meteoroid
 // to let the shield turn away and a shield recharge to take; then "Fuori
-// dalla sfera di difesa", out through a ring and back inside.
+// dalla sfera di difesa", out through a ring and back inside; last, "Difendi
+// la sfera", the true stream of meteoroids, ten of them to hit.
 Mission tutorialMission(Vec3 start, Difficulty difficulty);
