@@ -1,16 +1,19 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
+#include "game/shield_icon.h"
 #include "game/ui_scale.h"
 #include "laser_view.h"
 #include "meteoroid_view.h"
 #include "menu_view.h"
 #include "planet_view.h"
+#include "shield_view.h"
 #include "ship_view.h"
 #include "star_glow.h"
 #include "sun_view.h"
 
 #include "raylib.h"
+#include "rlgl.h"
 
 #include <algorithm>
 #include <string>
@@ -122,8 +125,44 @@ void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
     endStarGlows();
 }
 
-// The reticle where the guns are aiming, unless that point is behind the eye.
-void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const UiScale& scale)
+// The shield's icon just right of the reticle's ring, its middle level
+// with the reticle's (src/game/shield_icon).
+void drawShieldIcon(const Shield& shield, Vector2 reticle, float ringRadius, const UiScale& scale)
+{
+    using namespace shield_icon;
+    const auto width = static_cast<float>(scale.px(shield_icon::width));
+    const auto height = static_cast<float>(scale.px(shield_icon::height));
+    const float left = reticle.x + ringRadius + static_cast<float>(scale.px(gap));
+    const float top = reticle.y - height / 2.0f;
+    auto onScreen = [&](IconPoint point) {
+        return Vector2{left + point.across * width, top + point.down * height};
+    };
+
+    const Rgb colour = shieldIconColour(shield);
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    const Color fill{level(colour.red), level(colour.green), level(colour.blue), level(opacity)};
+    const Color edge = Fade(BLACK, opacity);
+
+    // Filled as a fan from its middle; drawn whichever way round it turns.
+    const std::vector<IconPoint> outline = shieldIconOutline();
+    const Vector2 middle = onScreen({0.5f, 0.45f});
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    for (std::size_t i = 0; i < outline.size(); ++i) {
+        DrawTriangle(middle, onScreen(outline[i]), onScreen(outline[(i + 1) % outline.size()]), fill);
+    }
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+    const float thickness = std::max(1.0f, scale.factor());
+    for (std::size_t i = 0; i < outline.size(); ++i) {
+        DrawLineEx(onScreen(outline[i]), onScreen(outline[(i + 1) % outline.size()]), thickness, edge);
+    }
+}
+
+// The reticle where the guns are aiming, unless that point is behind the eye,
+// with the shield's icon beside it.
+void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
+    const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -141,6 +180,7 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
         const Vector2 inner{middle.x + way.x * (radius - tick), middle.y + way.y * (radius - tick)};
         DrawLineEx(outer, inner, thickness, colour);
     }
+    drawShieldIcon(shield, middle, radius, scale);
 }
 
 // The info panel in the top-left corner: a dark, see-through box with the
@@ -210,10 +250,11 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     }
     // Last, since their light adds to everything behind them.
     drawLasers(debugScene.lasers(), debugScene.ship(), debugScene.shipPose(), camera);
+    drawShield(debugScene.shield(), debugScene.shipPose().position);
     EndMode3D();
 
     if (toggles.aim) {
-        drawReticle(camera, view, debugScene.aimPoint(), scale);
+        drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(), scale);
     }
 
     const int labelSize = scale.px(labelFontSize);

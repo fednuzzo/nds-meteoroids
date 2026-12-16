@@ -14,6 +14,7 @@
 #include "planet_particles.h"
 #include "planet_system.h"
 #include "scene_clock.h"
+#include "shield.h"
 #include "ship_bank.h"
 #include "ship_motion.h"
 #include "ship_model.h"
@@ -119,6 +120,9 @@ public:
     // how many the lasers have destroyed.
     const std::vector<Meteoroid>& meteoroids() const;
     const MeteoroidField& meteoroidField() const;
+    // The ship's shield: it charges with the scene's time, as fast as the
+    // level of difficulty says; R charges it fully.
+    const Shield& shield() const;
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
@@ -161,6 +165,7 @@ private:
     ShipMotion motion_;   // so does the ship's speed
     Lasers lasers_;       // these follow the scene's time
     MeteoroidField meteoroidField_; // follows the scene's time
+    Shield shield_;                 // so does the shield
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

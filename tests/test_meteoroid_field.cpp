@@ -5,6 +5,7 @@
 #include "game/ship_model.h"
 
 #include <cmath>
+#include <optional>
 
 using Catch::Matchers::WithinAbs;
 
@@ -376,4 +377,27 @@ TEST_CASE("a meteoroid that bounces away before entering the sphere never counts
         }
     }
     REQUIRE(innerGotPast);
+}
+
+TEST_CASE("a meteoroid that touches the shield in the field bounces off it, and says where it struck")
+{
+    MeteoroidField field;
+    Meteoroid coming = makeMeteoroid(0, MeteoroidSize::Medium, 31, {0.0f, 0.0f, -30.0f});
+    coming.velocity = Vec3{0.0f, 0.0f, 1.0f} * speedOf(MeteoroidSize::Medium);
+    field.add(coming);
+    const int id = field.meteoroids()[0].id;
+    const Vec3 shipAt{0.0f, 0.0f, 0.0f};
+
+    std::optional<Vec3> struck;
+    for (int i = 0; i < 5 * 60 && !struck; ++i) {
+        field.update(frame, bounds);
+        struck = field.bounceOffSphere(shipAt, 2.5f);
+    }
+    REQUIRE(struck.has_value());
+    REQUIRE_THAT(struck->z, WithinAbs(-1.0, 1e-3)); // from the side it came
+    const Meteoroid* now = findById(field, id);
+    REQUIRE(now != nullptr);
+    REQUIRE(now->velocity.z < 0.0f); // turned back, whole
+    REQUIRE(now->size == MeteoroidSize::Medium);
+    REQUIRE_FALSE(field.bounceOffSphere(shipAt, 2.5f).has_value()); // once only
 }

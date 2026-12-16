@@ -7,15 +7,16 @@ namespace {
 struct Level {
     Difficulty difficulty;
     int splits;
+    float shieldRechargeSeconds;
     const char* label;
     const char* settingName;
 };
 
 constexpr std::array<Level, 4> levels = {{
-    {Difficulty::Easy, 1, "Facile", "facile"},
-    {Difficulty::Normal, 2, "Normale", "normale"},
-    {Difficulty::Hard, 3, "Difficile", "difficile"},
-    {Difficulty::Extreme, 4, "Estrema", "estrema"},
+    {Difficulty::Easy, 1, 5.0f, "Facile", "facile"},
+    {Difficulty::Normal, 2, 10.0f, "Normale", "normale"},
+    {Difficulty::Hard, 3, 15.0f, "Difficile", "difficile"},
+    {Difficulty::Extreme, 4, 30.0f, "Estrema", "estrema"},
 }};
 
 const Level& levelOf(Difficulty difficulty)
@@ -28,6 +29,11 @@ const Level& levelOf(Difficulty difficulty)
 int splitsOf(Difficulty difficulty)
 {
     return levelOf(difficulty).splits;
+}
+
+float shieldRechargeSecondsOf(Difficulty difficulty)
+{
+    return levelOf(difficulty).shieldRechargeSeconds;
 }
 
 const char* labelOf(Difficulty difficulty)
