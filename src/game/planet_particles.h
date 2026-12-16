@@ -64,10 +64,10 @@ constexpr float smallestPuff = 0.12f;
 constexpr float largestPuff = 0.21f;
 constexpr float bankSpread = 0.16f;
 // Room kept between a ring and any other planet or ring.
-constexpr float ringMargin = 4.0f;
-// No ring comes nearer than this to the centre of the scene, where the
-// player is.
-constexpr float ringClosestToCentre = 80.0f;
+constexpr float ringMargin = 16.0f;
+// No ring comes nearer than this to the centre of the scene: well beyond
+// the exploration sphere (radius 200), where the player flies.
+constexpr float ringClosestToCentre = 320.0f;
 
 } // namespace planet_particles
 

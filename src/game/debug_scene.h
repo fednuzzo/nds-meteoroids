@@ -69,13 +69,19 @@ public:
     static constexpr float explorationRadius = 200.0f;
 
     // The sky, from near to far: the defence sphere (radius 50), the
-    // planets (their centres between 120 and 330, see
-    // src/game/planet_system), the sun, and the stars beyond them all.
-    // The sun is the only light of the scene (ADR-12).
-    static constexpr float sunDistance = 450.0f;
-    static constexpr float sunRadius = 14.0f;
+    // exploration sphere (radius 200), then the backdrop: the planets
+    // (their centres between 480 and 1320, see src/game/planet_system),
+    // the sun, and the stars beyond them all. The sun is the only light of
+    // the scene (ADR-12).
+    static constexpr float sunDistance = 1800.0f;
+    static constexpr float sunRadius = 56.0f;
     // Stars far beyond the sun, always the same ones.
-    static constexpr float distantStarRadius = 800.0f;
+    static constexpr float distantStarRadius = 3200.0f;
+    // How near and how far the scene is drawn: nearer than the ship's own
+    // hull to the eye is never needed, and the farthest stars, seen from
+    // the edge of the exploration sphere, are well within reach.
+    static constexpr float nearestDrawn = 0.1f;
+    static constexpr float farthestDrawn = 5000.0f;
     static constexpr int distantStarCount = 700;
     static constexpr unsigned int distantStarSeed = 2026;
     // The small system of planets round the centre, always the same one.

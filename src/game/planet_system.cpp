@@ -74,15 +74,15 @@ RadiusRange radiusRangeOf(PlanetKind kind)
 {
     switch (kind) {
     case PlanetKind::Gas:
-        return {24.0f, 30.0f};
+        return {96.0f, 120.0f};
     case PlanetKind::Earth:
-        return {16.0f, 22.0f};
+        return {64.0f, 88.0f};
     case PlanetKind::Ice:
-        return {12.0f, 18.0f};
+        return {48.0f, 72.0f};
     case PlanetKind::Rocky:
-        return {8.0f, 12.0f};
+        return {32.0f, 48.0f};
     }
-    return {8.0f, 12.0f};
+    return {32.0f, 48.0f};
 }
 
 std::vector<PlanetPlan> planPlanetSystem(unsigned int seed, Vec3 inView)

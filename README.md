@@ -72,6 +72,9 @@ slowly on itself and goes very slowly round the centre on an orbit of its own,
 and orbits never meet. Clouds, banks of soft puffs, veil the Earth and the
 gas giant and turn with them; one or two planets have a thin ring of dust,
 never wide enough to reach another planet. They follow the scene's clock too.
+Planets, sun and stars are backdrop: they all lie far beyond the exploration
+sphere (planets between 480 and 1320 units from the centre, the sun at 1800,
+the stars at 3200), large enough to look as they would nearer.
 The player flies a ship, made by code: a white metal arrowhead with two small
 guns, glinting where it mirrors the sun. The view is a very close third person,
 from just above and behind the ship's top, with its tip and guns in sight. The
