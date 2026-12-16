@@ -34,24 +34,31 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
         sight = Sightline{viewPoint().eye, aimPoint()};
     }
     indicatorsReached_ += buoys_.update(sceneSeconds, sight);
-    // The mission under way counts the buoys found, the rings flown through
-    // and the aliens hit, and moves on when its objective has been reached for a while.
-    if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
-        stageMicroMission();
-    }
     // As many meteoroids as the level says, unless the micro mission wants
     // none; some head for the ship, if it is there.
     const std::optional<Vec3> ship = shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
-    if (allowed.meteoroids) {
-        meteoroidField_.update(sceneSeconds, bounds_, difficulty, ship, exploration_.radius);
-    }
+    // Those there move on either way (the tutorial's slow one, say).
+    meteoroidField_.update(sceneSeconds, bounds_, difficulty, ship, exploration_.radius,
+        allowed.meteoroids);
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
     // Every meteoroid hit scores the points of its size, half of them out of
     // the defence sphere.
-    for (const MeteoroidSize size : meteoroidField_.hitWith(lasers_, difficulty)) {
+    const std::vector<MeteoroidSize> hit = meteoroidField_.hitWith(lasers_, difficulty);
+    const int hitsNow = static_cast<int>(hit.size());
+    for (const MeteoroidSize size : hit) {
         score_.add(pointsFor(size, shipInsideDefence()));
         ++explosions_;
+    }
+    // In a micro mission that counts them, each meteoroid hit is reached too.
+    const bool countsMeteoroids = mission_ && mission_->current().meteoroidHits > 0;
+    if (countsMeteoroids) {
+        indicatorsReached_ += hitsNow;
+    }
+    // The mission under way counts the buoys found, the rings flown through
+    // and the aliens hit, and moves on when its objective has been reached for a while.
+    if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
+        stageMicroMission();
     }
 
     if (shipLife_.alive()) {
@@ -183,7 +190,27 @@ void Flight::stageMicroMission()
     buoys_ = Buoys(mission_->current().buoyPositions);
     rings_ = RingCourse(mission_->current().rings);
     aliens_ = AlienCourse(mission_->current().aliens);
+    // A slow meteoroid ahead of the ship, alone, drifting across its view.
+    if (const auto ahead = mission_->current().slowMeteoroidAhead) {
+        meteoroidField_.clear();
+        const Vec3 at = shipPose().position + camera_.forward() * *ahead;
+        Meteoroid meteoroid = makeMeteoroid(0, MeteoroidSize::Large, firstMeteoroidSeed, at);
+        meteoroid.slow = true;
+        meteoroid.velocity = camera_.right() * meteoroid_field::slowSpeed;
+        meteoroidField_.add(meteoroid);
+    }
     notice_.start();
+}
+
+std::vector<Vec3> Flight::slowMeteoroids() const
+{
+    std::vector<Vec3> positions;
+    for (const Meteoroid& meteoroid : meteoroidField_.meteoroids()) {
+        if (meteoroid.slow) {
+            positions.push_back(meteoroid.position);
+        }
+    }
+    return positions;
 }
 
 const MissionNotice& Flight::missionNotice() const

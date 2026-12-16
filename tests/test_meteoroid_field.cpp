@@ -606,3 +606,18 @@ TEST_CASE("the lasers say the size of each meteoroid they hit, for the score")
     }
     REQUIRE(hits == std::vector<MeteoroidSize>{MeteoroidSize::Large});
 }
+
+TEST_CASE("without spawning no meteoroid is born, and those there still move")
+{
+    MeteoroidField field;
+    Meteoroid slow = makeMeteoroid(0, MeteoroidSize::Large, 6, {0.0f, 0.0f, -30.0f});
+    slow.slow = true;
+    slow.velocity = {meteoroid_field::slowSpeed, 0.0f, 0.0f};
+    field.add(slow);
+    for (int i = 0; i < 600; ++i) {
+        field.update(1.0f / 60.0f, BoundsSphere{}, Difficulty::Extreme, Vec3{}, 200.0f, false);
+    }
+    REQUIRE(field.meteoroids().size() == 1);
+    REQUIRE_THAT(field.meteoroids().front().position.x,
+        Catch::Matchers::WithinAbs(10.0f * meteoroid_field::slowSpeed, 0.05f));
+}

@@ -1,5 +1,7 @@
 #include "mission.h"
 
+#include "meteoroid_hits.h"
+
 #include <algorithm>
 #include <utility>
 
@@ -54,7 +56,8 @@ int MissionDirector::done() const
 int MissionDirector::total() const
 {
     const MicroMission& micro = current();
-    return static_cast<int>(micro.buoyPositions.size() + micro.rings.size() + micro.aliens.size());
+    return static_cast<int>(micro.buoyPositions.size() + micro.rings.size() + micro.aliens.size())
+        + micro.meteoroidHits;
 }
 
 bool MissionDirector::objectiveReached() const
@@ -100,7 +103,7 @@ std::vector<Vec3> tutorialAliens(Vec3 start)
     };
 }
 
-Mission tutorialMission(Vec3 start)
+Mission tutorialMission(Vec3 start, Difficulty difficulty)
 {
     const float d = tutorial::buoyDistance;
     MicroMission lookAround;
@@ -136,10 +139,21 @@ Mission tutorialMission(Vec3 start)
     shoot.rules.canFire = true;
     shoot.rules.meteoroids = false;
 
+    MicroMission firstMeteoroid;
+    firstMeteoroid.name = "Il primo meteoroide";
+    firstMeteoroid.description = "Distruggi il meteoroide e tutti i suoi frammenti";
+    firstMeteoroid.counterLabel = "Frammenti distrutti";
+    firstMeteoroid.slowMeteoroidAhead = tutorial::firstMeteoroidAhead;
+    firstMeteoroid.meteoroidHits = hitsToClear(MeteoroidSize::Large, difficulty);
+    firstMeteoroid.rules.canMove = true;
+    firstMeteoroid.rules.canFire = true;
+    firstMeteoroid.rules.meteoroids = false;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
     mission.microMissions.push_back(move);
     mission.microMissions.push_back(shoot);
+    mission.microMissions.push_back(firstMeteoroid);
     return mission;
 }

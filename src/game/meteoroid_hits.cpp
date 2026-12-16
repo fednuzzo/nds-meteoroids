@@ -84,11 +84,20 @@ std::vector<Meteoroid> splitOf(const Meteoroid& meteoroid, Difficulty difficulty
         const Vec3 start = meteoroid.position + side * (sign * startApartInRadii * radiusOf(size));
 
         Meteoroid piece = makeMeteoroid(0, size, static_cast<unsigned int>(random()), start);
-        piece.velocity = direction * speedOf(size);
+        piece.slow = meteoroid.slow;
+        piece.velocity = direction * paceOf(piece);
         piece.visibility = meteoroid.visibility;
         piece.entered = meteoroid.entered;
         piece.gotPast = meteoroid.gotPast;
         pieces.push_back(piece);
     }
     return pieces;
+}
+
+int hitsToClear(MeteoroidSize size, Difficulty difficulty)
+{
+    if (!breaksApart(size, difficulty)) {
+        return 1;
+    }
+    return 1 + 2 * hitsToClear(nextSizeDown(size), difficulty);
 }

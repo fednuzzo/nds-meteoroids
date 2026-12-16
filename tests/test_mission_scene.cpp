@@ -13,7 +13,7 @@ namespace {
 MissionScene tutorialScene(Difficulty difficulty = Difficulty::Normal)
 {
     MissionScene scene;
-    scene.start(tutorialMission({}), difficulty);
+    scene.start(tutorialMission({}, Difficulty::Normal), difficulty);
     return scene;
 }
 
@@ -143,7 +143,7 @@ TEST_CASE("starting a mission again begins from the start")
     wait(scene, 1.2f);
     scene.update(pressEsc(), 0.0f);
 
-    scene.start(tutorialMission({}), Difficulty::Easy);
+    scene.start(tutorialMission({}, Difficulty::Normal), Difficulty::Easy);
     REQUIRE(scene.objective().done == 0);
     REQUIRE_FALSE(scene.pauseMenu().isOpen());
     REQUIRE_THAT(scene.flight().camera().yaw(), WithinAbs(0.0f, 1e-6));

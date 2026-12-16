@@ -37,6 +37,11 @@ bool laserHits(Vec3 from, Vec3 to, const Meteoroid& meteoroid);
 // simply vanishes.
 bool breaksApart(MeteoroidSize size, Difficulty difficulty);
 
+// How many hits it takes to destroy a meteoroid of `size` and every piece
+// of it at `difficulty`: for a large one 3, 7, 15 or 31, from Facile to
+// Estrema.
+int hitsToClear(MeteoroidSize size, Difficulty difficulty);
+
 // The pieces of `meteoroid` when it is hit at `difficulty`: two of the next
 // size down, or none at all. They start at its place, fly off on either
 // side of its way at the speed of their size, each with a rock of its own

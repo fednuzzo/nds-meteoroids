@@ -70,6 +70,8 @@ public:
     static constexpr unsigned int distantStarSeed = 2026;
     // The small system of planets round the centre, always the same one.
     static constexpr unsigned int planetSystemSeed = 2027;
+    // The rock of the tutorial's first meteoroid.
+    static constexpr unsigned int firstMeteoroidSeed = 2084;
 
     // Moves everything on: the ship by `realSeconds` (turning, moving,
     // firing, as far as the mission's rules allow, and only while it is
@@ -97,6 +99,9 @@ public:
     // "Missione aggiornata!": it starts whenever a micro mission does,
     // the first one too, and runs in real time (src/game/mission_notice).
     const MissionNotice& missionNotice() const;
+    // Where the tutorial's slow meteoroids still whole are: each is a
+    // target the player is pointed to, in yellow.
+    std::vector<Vec3> slowMeteoroids() const;
     // What the player may do now: the rules of the micro mission under way,
     // or everything.
     MissionRules rules() const;

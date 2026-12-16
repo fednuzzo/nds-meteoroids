@@ -1,10 +1,12 @@
 #pragma once
 
+#include "difficulty.h"
 #include "objective_panel.h"
 #include "ring_gate.h"
 #include "vec3.h"
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -37,6 +39,11 @@ struct MicroMission {
     std::vector<Vec3> buoyPositions;
     std::vector<RingGate> rings;
     std::vector<Vec3> aliens;
+    // A large slow meteoroid that shows this far ahead of the ship when the
+    // micro mission starts, if any, and how many hits it takes to destroy
+    // it and all its pieces: each one counts as reached.
+    std::optional<float> slowMeteoroidAhead;
+    int meteoroidHits = 0;
     MissionRules rules;
 };
 
@@ -96,9 +103,17 @@ std::vector<RingGate> tutorialRings(Vec3 start);
 // inside the defence sphere.
 std::vector<Vec3> tutorialAliens(Vec3 start);
 
-// The tutorial, for a ship starting at `start` and looking towards -Z:
+namespace tutorial {
+// How far ahead of the ship the meteoroid of "Il primo meteoroide" shows.
+constexpr float firstMeteoroidAhead = 35.0f;
+} // namespace tutorial
+
+// The tutorial, for a ship starting at `start` and looking towards -Z, at
+// the campaign's `difficulty`:
 // "Guardati intorno", four buoys to find by looking round (left, right,
 // above, behind), without moving, firing or meteoroids; then "Muoviti", the
 // three rings to fly through, moving but without firing or meteoroids;
-// then "Spara", the three aliens to hit with the lasers, without meteoroids.
-Mission tutorialMission(Vec3 start);
+// then "Spara", the three aliens to hit with the lasers, without meteoroids;
+// then "Il primo meteoroide", a large slow one ahead to destroy with all
+// its pieces, as many as `difficulty` makes.
+Mission tutorialMission(Vec3 start, Difficulty difficulty);

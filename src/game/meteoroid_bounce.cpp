@@ -11,12 +11,13 @@ float weightOf(const Meteoroid& meteoroid)
     return radius * radius * radius;
 }
 
-// `velocity` brought to the speed of the meteoroid's size, keeping its way;
+// `velocity` brought to the meteoroid's own speed (its size's, or slow for
+// the tutorial's slow ones), keeping its way;
 // if it has next to no way left, it goes along `fallback` instead.
 Vec3 atSpeedOfSize(const Meteoroid& meteoroid, Vec3 velocity, Vec3 fallback)
 {
     const Vec3 way = length(velocity) > 1e-4f ? normalized(velocity) : fallback;
-    return way * speedOf(meteoroid.size);
+    return way * paceOf(meteoroid);
 }
 
 } // namespace

@@ -25,7 +25,7 @@ Mission twoSteps()
 
 TEST_CASE("the tutorial starts with Guardati intorno: four buoys, only looking")
 {
-    const Mission mission = tutorialMission({});
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
     REQUIRE(mission.microMissions.size() >= 1);
     const MicroMission& look = mission.microMissions[0];
     REQUIRE(look.name == "Guardati intorno");
@@ -42,7 +42,7 @@ TEST_CASE("the tutorial starts with Guardati intorno: four buoys, only looking")
 
 TEST_CASE("the tutorial's buoys wait round wherever the ship starts")
 {
-    const Mission mission = tutorialMission({10.0f, 0.0f, 0.0f});
+    const Mission mission = tutorialMission({10.0f, 0.0f, 0.0f}, Difficulty::Normal);
     REQUIRE(mission.microMissions[0].buoyPositions[0]
         == Vec3{10.0f - tutorial::buoyDistance, 0.0f, 0.0f});
 }
@@ -108,7 +108,7 @@ TEST_CASE("more buoys found than there are count only up to the objective")
 
 TEST_CASE("after Guardati intorno the tutorial goes on with Muoviti: three rings, moving but not firing")
 {
-    const Mission mission = tutorialMission({});
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
     REQUIRE(mission.microMissions.size() >= 2);
     REQUIRE(mission.microMissions[0].rings.empty());
 
@@ -155,8 +155,8 @@ TEST_CASE("the director counts buoys and rings together towards the objective")
 
 TEST_CASE("after Muoviti the tutorial goes on with Spara: three aliens to hit, without meteoroids")
 {
-    const Mission mission = tutorialMission({});
-    REQUIRE(mission.microMissions.size() == 3);
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    REQUIRE(mission.microMissions.size() >= 3);
     REQUIRE(mission.microMissions[0].aliens.empty());
     REQUIRE(mission.microMissions[1].aliens.empty());
 
@@ -201,4 +201,28 @@ TEST_CASE("the director counts the aliens too towards the objective")
     mixed.aliens = tutorialAliens({});
     MissionDirector director(Mission{"Prova", {mixed}});
     REQUIRE(director.objective().total == 6);
+}
+
+TEST_CASE("after Spara comes Il primo meteoroide: one large slow one, as many hits as the level makes")
+{
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    REQUIRE(mission.microMissions.size() == 4);
+    for (std::size_t i = 0; i < 3; ++i) {
+        REQUIRE_FALSE(mission.microMissions[i].slowMeteoroidAhead);
+        REQUIRE(mission.microMissions[i].meteoroidHits == 0);
+    }
+    const MicroMission& first = mission.microMissions[3];
+    REQUIRE(first.name == "Il primo meteoroide");
+    REQUIRE(first.description == "Distruggi il meteoroide e tutti i suoi frammenti");
+    REQUIRE(first.counterLabel == "Frammenti distrutti");
+    REQUIRE(first.slowMeteoroidAhead == tutorial::firstMeteoroidAhead);
+    REQUIRE(first.meteoroidHits == 7);
+    REQUIRE(first.rules.canMove);
+    REQUIRE(first.rules.canFire);
+    REQUIRE_FALSE(first.rules.meteoroids);
+
+    REQUIRE(tutorialMission({}, Difficulty::Easy).microMissions[3].meteoroidHits == 3);
+    REQUIRE(tutorialMission({}, Difficulty::Extreme).microMissions[3].meteoroidHits == 31);
+    MissionDirector director(Mission{"Prova", {first}});
+    REQUIRE(director.objective().total == 7);
 }

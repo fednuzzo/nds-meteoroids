@@ -536,6 +536,10 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
             if (const auto next = flight.aliens().next()) {
                 targets.push_back({markerFor(next->position), yellow});
             }
+            // And every piece of the tutorial's slow meteoroid still whole.
+            for (const Vec3& slow : flight.slowMeteoroids()) {
+                targets.push_back({markerFor(slow), yellow});
+            }
         }
         drawReticle(camera, view, flight.aimPoint(), flight.shield(),
             flight.shipInsideDefence(), targets, scale);
