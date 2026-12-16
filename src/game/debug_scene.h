@@ -148,6 +148,8 @@ public:
     // touches it destroys it, and it comes back at the centre once the
     // space round it is clear. R brings it back at once.
     const ShipLife& shipLife() const;
+    // Whether the ship is inside the defence sphere, where its shield charges.
+    bool shipInsideDefence() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 

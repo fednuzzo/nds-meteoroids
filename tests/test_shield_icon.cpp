@@ -81,3 +81,32 @@ TEST_CASE("the icon is a shield: flat on top, pointed at the bottom middle, the 
         REQUIRE(turn >= -1e-6f);
     }
 }
+
+TEST_CASE("the warning shows only while the ship is out of the defence sphere")
+{
+    REQUIRE(showShieldWarning(false));
+    REQUIRE_FALSE(showShieldWarning(true));
+}
+
+TEST_CASE("the warning is a triangle point up, with its exclamation mark inside it")
+{
+    using namespace shield_warning;
+    const std::vector<IconPoint> corners = shieldWarningTriangle();
+    REQUIRE(corners.size() == 3u);
+    REQUIRE(corners[0].across == 0.5f);
+    REQUIRE(corners[0].down == 0.0f);
+    REQUIRE(corners[1].down == 1.0f);
+    REQUIRE(corners[2].down == 1.0f);
+    REQUIRE(corners[1].across == 1.0f - corners[2].across); // the same on both sides
+
+    // The bar above the dot, both within the triangle: at height `down` the
+    // triangle is `down` wide round the middle, so the mark must be narrower.
+    REQUIRE(markTop < markBottom);
+    REQUIRE(markBottom < dotAt);
+    REQUIRE(dotAt < 1.0f);
+    REQUIRE(markThickness < markTop);
+    // Yellow: much red and green, little blue.
+    REQUIRE(colour.red > 0.9f);
+    REQUIRE(colour.green > 0.7f);
+    REQUIRE(colour.blue < 0.3f);
+}

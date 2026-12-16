@@ -7,7 +7,9 @@
 // guards while it is fully charged. A meteoroid that touches it then
 // bounces off, and the shield is spent; it charges again with the scene's
 // time, quicker at an easy level and slower at a hard one (5, 10, 15 or 30
-// seconds). Without it, a meteoroid reaches the ship (NDS-METEOR-53).
+// seconds), but only while the ship is inside the defence sphere: out of it
+// the charge stays as it is (NDS-METEOR-62). Without it, a meteoroid
+// reaches the ship (NDS-METEOR-53).
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace shield {
@@ -22,8 +24,10 @@ public:
     // How charged it is, from 0 (just spent) to 1 (full).
     float charge() const;
 
-    // Charges it on for `seconds` of the scene's time, as fast as `difficulty` says.
-    void update(float seconds, Difficulty difficulty);
+    // Charges it on for `seconds` of the scene's time, as fast as
+    // `difficulty` says, if the ship is `insideDefence`; out of the defence
+    // sphere the charge holds. The glow of a knock fades either way.
+    void update(float seconds, Difficulty difficulty, bool insideDefence = true);
 
     // A meteoroid knocked it from `towards`, a direction from its centre of
     // length 1: it is spent, and it glows there for a moment.

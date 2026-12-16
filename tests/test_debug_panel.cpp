@@ -165,6 +165,19 @@ TEST_CASE("while the shield charges, the panel shows how far it has got")
     REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 40%"));
     data.shieldCharge = 0.0f;
     REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 0%"));
+    REQUIRE(contains(debugPanelLines(data), "Scudo: 0%"));
+}
+
+TEST_CASE("out of the defence sphere, the panel says the shield does not charge")
+{
+    DebugPanelData data = sampleData();
+    data.distanceFromCentre = 80.0f;
+    data.shieldCharge = 0.4f;
+    REQUIRE(contains(debugPanelLines(data),
+        "Scudo: 40% (fuori dalla sfera di difesa, non si ricarica)"));
+    // Fully charged, there is nothing to say.
+    data.shieldCharge = 1.0f;
+    REQUIRE(contains(debugPanelLines(data), "Scudo: carico"));
 }
 
 TEST_CASE("while the ship is gone, the panel says it is waiting to come back")

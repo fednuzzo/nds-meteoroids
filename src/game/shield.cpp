@@ -12,13 +12,15 @@ float Shield::charge() const
     return charge_;
 }
 
-void Shield::update(float seconds, Difficulty difficulty)
+void Shield::update(float seconds, Difficulty difficulty, bool insideDefence)
 {
     if (seconds <= 0.0f) {
         return;
     }
     secondsSinceHit_ = std::min(secondsSinceHit_ + seconds, longAgo);
-    charge_ = std::min(charge_ + seconds / shieldRechargeSecondsOf(difficulty), 1.0f);
+    if (insideDefence) {
+        charge_ = std::min(charge_ + seconds / shieldRechargeSecondsOf(difficulty), 1.0f);
+    }
 }
 
 void Shield::hit(Vec3 towards)
