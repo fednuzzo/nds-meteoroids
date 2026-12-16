@@ -44,6 +44,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(meteoroids_logic STATIC
     src/game/aim.cpp
     src/game/app_icon.cpp
+    src/game/ico_file.cpp
     src/game/alien_target.cpp
     src/game/bonus.cpp
     src/game/bounds_sphere.cpp
@@ -110,22 +111,42 @@ target_include_directories(meteoroids_logic PUBLIC src)
 target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 
 # The app's icon is drawn by code while the game is built (NDS-METEOR-97):
-# meteoroids_icon paints it from src/game/app_icon into a set of pictures, and
-# macOS's iconutil turns them into Meteoroids.icns. Nothing goes into the
-# repository.
+# meteoroids_icon paints it from src/game/app_icon into a set of pictures,
+# which macOS's iconutil turns into Meteoroids.icns, and into Windows'
+# Meteoroids.ico, which goes inside Meteoroids.exe (NDS-METEOR-102). Nothing
+# goes into the repository.
+set(METEOROIDS_ICONSET ${CMAKE_BINARY_DIR}/Meteoroids.iconset)
+set(METEOROIDS_ICO ${CMAKE_BINARY_DIR}/Meteoroids.ico)
+if(CMAKE_CROSSCOMPILING)
+    # A build for Windows made on the Mac cannot run a Windows program: it
+    # uses the icon tool of the Mac's own build, in build/.
+    set(METEOROIDS_ICON_TOOL "${CMAKE_SOURCE_DIR}/build/meteoroids_icon" CACHE FILEPATH
+        "The icon tool built for the Mac, used by a build for another platform")
+    if(NOT EXISTS "${METEOROIDS_ICON_TOOL}")
+        message(FATAL_ERROR "The icon tool is not there: ${METEOROIDS_ICON_TOOL}\n"
+            "Build the Mac first (cmake -S . -B build && cmake --build build), "
+            "or give its place with -DMETEOROIDS_ICON_TOOL=<path>.")
+    endif()
+    set(METEOROIDS_ICON_COMMAND "${METEOROIDS_ICON_TOOL}")
+else()
+    add_executable(meteoroids_icon tools/make_icon.cpp)
+    target_link_libraries(meteoroids_icon PRIVATE meteoroids_logic raylib)
+    if(APPLE)
+        target_link_libraries(meteoroids_icon PRIVATE
+            "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
+    endif()
+    set(METEOROIDS_ICON_COMMAND meteoroids_icon)
+endif()
+
 set(METEOROIDS_ICON_FILES "")
 if(APPLE)
-    add_executable(meteoroids_icon tools/make_icon.cpp)
-    target_link_libraries(meteoroids_icon PRIVATE meteoroids_logic raylib
-        "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
-    set(METEOROIDS_ICONSET ${CMAKE_BINARY_DIR}/Meteoroids.iconset)
     set(METEOROIDS_ICNS ${CMAKE_BINARY_DIR}/Meteoroids.icns)
     add_custom_command(
-        OUTPUT ${METEOROIDS_ICNS}
+        OUTPUT ${METEOROIDS_ICNS} ${METEOROIDS_ICO}
         COMMAND ${CMAKE_COMMAND} -E rm -rf ${METEOROIDS_ICONSET}
-        COMMAND meteoroids_icon ${METEOROIDS_ICONSET}
+        COMMAND ${METEOROIDS_ICON_COMMAND} ${METEOROIDS_ICONSET} ${METEOROIDS_ICO}
         COMMAND iconutil --convert icns --output ${METEOROIDS_ICNS} ${METEOROIDS_ICONSET}
-        DEPENDS meteoroids_icon
+        DEPENDS ${METEOROIDS_ICON_COMMAND}
         COMMENT "Drawing the app's icon"
         VERBATIM
     )
@@ -134,6 +155,22 @@ if(APPLE)
         MACOSX_PACKAGE_LOCATION Resources
     )
     list(APPEND METEOROIDS_ICON_FILES ${METEOROIDS_ICNS})
+elseif(WIN32)
+    # The icon goes inside Meteoroids.exe through a resource file, compiled
+    # by MinGW's windres.
+    enable_language(RC)
+    add_custom_command(
+        OUTPUT ${METEOROIDS_ICO}
+        COMMAND ${CMAKE_COMMAND} -E rm -rf ${METEOROIDS_ICONSET}
+        COMMAND ${METEOROIDS_ICON_COMMAND} ${METEOROIDS_ICONSET} ${METEOROIDS_ICO}
+        DEPENDS ${METEOROIDS_ICON_COMMAND}
+        COMMENT "Drawing the executable's icon"
+        VERBATIM
+    )
+    set(METEOROIDS_RC ${CMAKE_BINARY_DIR}/Meteoroids.rc)
+    file(WRITE ${METEOROIDS_RC} "1 ICON \"${METEOROIDS_ICO}\"\n")
+    set_source_files_properties(${METEOROIDS_RC} PROPERTIES OBJECT_DEPENDS ${METEOROIDS_ICO})
+    list(APPEND METEOROIDS_ICON_FILES ${METEOROIDS_RC})
 endif()
 
 # The game: the logic, plus the drawing and input done with raylib. On the
@@ -244,6 +281,7 @@ add_executable(meteoroids_tests
     tests/test_aim.cpp
     tests/test_alien_target.cpp
     tests/test_app_icon.cpp
+    tests/test_ico_file.cpp
     tests/test_bonus.cpp
     tests/test_bounds_sphere.cpp
     tests/test_briefing.cpp
