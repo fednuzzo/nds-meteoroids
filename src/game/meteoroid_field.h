@@ -20,12 +20,12 @@ constexpr int mostLarge = 6;         // at most this many large ones in flight
 // The stretch of a path inside the sphere (its chord) is never shorter than
 // this many times the radius.
 constexpr float shortestChordInRadii = 1.0f;
-// How far from the centre a meteoroid is born, and vanishes: beyond the
-// sphere and the lasers' reach, nearer than the planets.
-constexpr float farDistance = 160.0f;
+// How far from the centre a meteoroid is born, and vanishes: well beyond
+// the sphere and the lasers' reach, among the planets' orbits.
+constexpr float farDistance = 240.0f;
 // Over this much of the way in from farDistance it fades from nothing to
 // solid, and over the same on the way out from solid to nothing.
-constexpr float fadeDistance = 40.0f;
+constexpr float fadeDistance = 60.0f;
 } // namespace meteoroid_field
 
 // How fast a meteoroid of `size` flies, in units per second of scene time:

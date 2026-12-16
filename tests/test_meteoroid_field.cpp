@@ -94,7 +94,7 @@ TEST_CASE("a meteoroid flies straight through the sphere and, out the other side
     bool wasInside = false;
     Vec3 last = first.position;
     int frames = 0;
-    while (findFirst() != nullptr && frames < 60 * 60) {
+    while (findFirst() != nullptr && frames < 60 * 120) {
         field.update(frame, bounds); // others are born meanwhile: they do not matter here
         if (const Meteoroid* now = findFirst()) {
             REQUIRE(length(normalized(now->position - last) - direction) < 1e-3f);
@@ -135,7 +135,7 @@ TEST_CASE("clearing the field takes every meteoroid away and the count back to z
 {
     MeteoroidField field;
     field.spawn(bounds);
-    for (int i = 0; i < 60 * 40; ++i) {
+    for (int i = 0; i < 60 * 60; ++i) {
         field.update(frame, bounds);
     }
     REQUIRE(field.passed() > 0);
@@ -179,7 +179,7 @@ TEST_CASE("a meteoroid counts as past once, on leaving the sphere, then flies on
     bool solidOnTheWay = false;
     bool countedWhileStillFlying = false;
     int frames = 0;
-    while (find() != nullptr && frames < 60 * 60) {
+    while (find() != nullptr && frames < 60 * 120) {
         field.update(frame, bounds);
         if (const Meteoroid* now = find()) {
             solidOnTheWay = solidOnTheWay || now->visibility == 1.0f;
