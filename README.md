@@ -268,6 +268,21 @@ ctest --test-dir build --output-on-failure
 
 It prints how many tests passed, and the details of any that failed.
 
+## Preflight before a release
+
+Before a version is promoted to `main`, its commit goes through a preflight
+reported to Quasar, the project's tracker: a script builds the commit from
+scratch in a separate checkout, runs the tests and sends Quasar the commands,
+their exit codes and durations, and the test totals. Quasar decides whether
+it is green, and the promotion request shows it.
+
+```sh
+QUASAR_TEST_RUN_URL=<reportUrl> QUASAR_TEST_RUN_TOKEN=<token> scripts/preflight.sh <sha>
+```
+
+The address and the one-use token come from Quasar for that commit. The
+script needs only `git`, `cmake`, `ctest`, `curl`, `jq` and `perl`.
+
 ## Contributing
 
 This repository is a showcase and is not open to outside contributions for now.

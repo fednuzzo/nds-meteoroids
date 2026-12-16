@@ -174,10 +174,16 @@ authorized.
 
 1. When the version is finished, `develop` moves forward to the version's
    branch (`develop-<version>`).
-2. Ask Quasar to promote `develop` to `main` (`request_promotion`).
-3. A person authorizes the promotion in Quasar's web app. Never push to
+2. The preflight (`NDS-METEOR-93`): ask Quasar for a test run token on the
+   commit at the tip of `develop` (`start_test_run` without an issue), then
+   run `scripts/preflight.sh <sha>` with `QUASAR_TEST_RUN_URL` and
+   `QUASAR_TEST_RUN_TOKEN` set. It builds that commit from scratch, runs the
+   tests and reports them to Quasar itself. Nobody reports a result by hand.
+3. Only with a green preflight, ask Quasar to promote `develop` to `main`
+   (`request_promotion`): the request shows the preflight.
+4. A person authorizes the promotion in Quasar's web app. Never push to
    `main` while the request is still waiting.
-4. Only then `main` moves forward to exactly the authorized commit, the
+5. Only then `main` moves forward to exactly the authorized commit, the
    commit gets the tag `release-<version>`, and the version is marked as
    released in Quasar.
 
