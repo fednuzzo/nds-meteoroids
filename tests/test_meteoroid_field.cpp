@@ -481,3 +481,115 @@ TEST_CASE("about one meteoroid in seven heads for the ship, and none when there 
         noShip.clear();
     }
 }
+
+TEST_CASE("more meteoroids head for the ship the farther it strays from the defence sphere")
+{
+    using namespace meteoroid_field;
+    REQUIRE_THAT(aimedShareAt(0.0f, 50.0f, 200.0f), WithinAbs(aimedShare, 1e-6));
+    REQUIRE_THAT(aimedShareAt(50.0f, 50.0f, 200.0f), WithinAbs(aimedShare, 1e-6));
+    REQUIRE_THAT(aimedShareAt(125.0f, 50.0f, 200.0f),
+        WithinAbs((aimedShare + farAimedShare) / 2.0f, 1e-6));
+    REQUIRE_THAT(aimedShareAt(200.0f, 50.0f, 200.0f), WithinAbs(farAimedShare, 1e-6));
+    REQUIRE_THAT(aimedShareAt(260.0f, 50.0f, 200.0f), WithinAbs(farAimedShare, 1e-6));
+    // With no exploration sphere beyond the defence, the share stays as it was.
+    REQUIRE_THAT(aimedShareAt(120.0f, 50.0f, 0.0f), WithinAbs(aimedShare, 1e-6));
+
+    // With the ship at the edge of the exploration sphere, about half head for it.
+    MeteoroidField field(2025);
+    const Vec3 ship{0.0f, 0.0f, -199.0f};
+    int aimed = 0;
+    constexpr int born = 2000;
+    for (int i = 0; i < born; ++i) {
+        field.update(1e-3f, bounds, Difficulty::Extreme, ship, 200.0f);
+        aimed += field.meteoroids().back().aimed ? 1 : 0;
+        field.clear();
+    }
+    const float share = static_cast<float>(aimed) / static_cast<float>(born);
+    REQUIRE(share > 0.40f);
+    REQUIRE(share < 0.60f);
+}
+
+TEST_CASE("no meteoroid is born near the ship, even with the ship far out by the edge")
+{
+    MeteoroidField field(2026);
+    const Vec3 ship{0.0f, 120.0f, -158.0f}; // about 198 from the centre
+    for (int i = 0; i < 2000; ++i) {
+        field.update(1e-3f, bounds, Difficulty::Extreme, ship, 200.0f);
+        const Meteoroid& newest = field.meteoroids().back();
+        REQUIRE(length(newest.position - ship) > meteoroid_field::clearOfShipAtBirth - 0.1f);
+        field.clear();
+    }
+}
+
+TEST_CASE("a meteoroid near the ship is solid, however far it is from the centre")
+{
+    MeteoroidField field(2027);
+    const Vec3 ship{0.0f, 0.0f, -195.0f};
+    Meteoroid rock = makeMeteoroid(0, MeteoroidSize::Large, 7, {0.0f, 20.0f, -230.0f});
+    rock.velocity = {};
+    rock.visibility = 0.0f;
+    field.add(rock);
+
+    // Hold off any new birth: one large meteoroid every few seconds would
+    // only crowd the test.
+    for (int f = 0; f < 60 * 3; ++f) {
+        field.update(frame, bounds, Difficulty::Easy, ship, 200.0f);
+    }
+    const auto it = std::find_if(field.meteoroids().begin(), field.meteoroids().end(),
+        [](const Meteoroid& m) { return m.velocity == Vec3{}; });
+    REQUIRE(it != field.meteoroids().end());
+    REQUIRE_THAT(it->visibility, WithinAbs(1.0, 1e-6));
+}
+
+TEST_CASE("a meteoroid's look never jumps, even when the ship moves far at once")
+{
+    MeteoroidField field(2028);
+    std::optional<Vec3> ship = Vec3{};
+    std::vector<std::pair<int, float>> before;
+    const float mostChange = frame / meteoroid_field::fadeSeconds + 1e-5f;
+
+    for (int f = 0; f < 60 * 40; ++f) {
+        // The ship sits at the centre, jumps to the edge, then is gone a while.
+        if (f == 60 * 15) {
+            ship = Vec3{0.0f, 0.0f, -199.0f};
+        }
+        if (f == 60 * 30) {
+            ship.reset();
+        }
+        field.update(frame, bounds, Difficulty::Extreme, ship, 200.0f);
+        for (const Meteoroid& meteoroid : field.meteoroids()) {
+            const auto was = std::find_if(before.begin(), before.end(),
+                [&](const auto& entry) { return entry.first == meteoroid.id; });
+            if (was != before.end()) {
+                REQUIRE(std::abs(meteoroid.visibility - was->second) <= mostChange);
+            }
+        }
+        before.clear();
+        for (const Meteoroid& meteoroid : field.meteoroids()) {
+            before.emplace_back(meteoroid.id, meteoroid.visibility);
+        }
+    }
+}
+
+TEST_CASE("a meteoroid far from the centre stays while it is near the ship, and goes once far from both")
+{
+    MeteoroidField field(2029);
+    const Vec3 ship{0.0f, 0.0f, -199.0f};
+    Meteoroid rock = makeMeteoroid(0, MeteoroidSize::Large, 9, {0.0f, 0.0f, -245.0f});
+    rock.velocity = {0.0f, 0.0f, -8.0f}; // going away from the centre
+    field.add(rock);
+    auto rockIsThere = [&field] {
+        return std::any_of(field.meteoroids().begin(), field.meteoroids().end(),
+            [](const Meteoroid& m) { return m.velocity == Vec3{0.0f, 0.0f, -8.0f}; });
+    };
+
+    field.update(frame, bounds, Difficulty::Easy, ship, 200.0f);
+    REQUIRE(rockIsThere()); // 46 from the ship: still in view
+
+    // At 8 units a second it is 240 from the ship after about 25 seconds,
+    // then fades away and is gone.
+    for (int f = 0; f < 60 * 40; ++f) {
+        field.update(frame, bounds, Difficulty::Easy, ship, 200.0f);
+    }
+    REQUIRE_FALSE(rockIsThere());
+}

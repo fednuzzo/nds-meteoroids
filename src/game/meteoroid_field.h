@@ -10,11 +10,12 @@
 #include <vector>
 
 // The meteoroids in flight (Federico's decision): they are born far outside
-// the boundary sphere and fly straight through it, never just grazing it,
+// the defence sphere and fly straight through it, never just grazing it,
 // and whatever comes out the other side has got past. They do not come back
 // in from the opposite side: the player's aim is to let as few past as
-// possible. Far away they fade in as they come and fade out as they go, so
-// none pops out of nothing. Everything follows the scene's time.
+// possible. Far from the ship they fade in as they come and fade out as they
+// go, so none pops out of nothing, wherever the ship flies in the exploration
+// sphere. Everything follows the scene's time.
 // The lasers break them apart (src/game/meteoroid_hits): the pieces fly on
 // like the others, and those that come out of the sphere count as past too.
 // Two that touch bounce off each other, whole.
@@ -26,6 +27,17 @@ namespace meteoroid_field {
 // This share of those born head straight for the ship, wherever it is at
 // that moment, so that standing still is not safe (Federico's decision).
 constexpr float aimedShare = 0.15f;
+// Out of the defence sphere the share grows with the ship's distance from
+// it, up to this much at the edge of the exploration sphere: straying far
+// from the defence is risky (NDS-METEOR-58).
+constexpr float farAimedShare = 0.5f;
+// No meteoroid is born nearer than this to the ship: none pops up beside it.
+constexpr float clearOfShipAtBirth = 120.0f;
+// How many places are tried for a birth clear of the ship.
+constexpr int birthTries = 16;
+// However the distance to the ship changes, a meteoroid's visibility never
+// goes from nothing to solid, or back, in less than this many seconds.
+constexpr float fadeSeconds = 2.0f;
 // The stretch of a path inside the sphere (its chord) is never shorter than
 // this many times the radius.
 constexpr float shortestChordInRadii = 1.0f;
@@ -41,9 +53,15 @@ constexpr float fadeDistance = 60.0f;
 // the smaller, the faster, from 8 for a large one to 20 for a tiny one.
 float speedOf(MeteoroidSize size);
 
-// How solid a meteoroid is at `distance` from the centre: nothing at
-// farDistance, fully solid from fadeDistance nearer in, smoothly between.
+// How solid a meteoroid is at `distance` from whoever looks (the ship, or
+// the centre when there is none): nothing at farDistance, fully solid from
+// fadeDistance nearer in, smoothly between.
 float visibilityAt(float distance);
+
+// The share of those born that head for the ship, when the ship is
+// `shipDistance` from the centre: aimedShare inside the defence sphere of
+// `defenceRadius`, growing evenly to farAimedShare at `explorationRadius`.
+float aimedShareAt(float shipDistance, float defenceRadius, float explorationRadius);
 
 class MeteoroidField {
 public:
@@ -51,13 +69,16 @@ public:
 
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid as often as `difficulty` says while there is room, some of
-    // them aimed at the `ship` if it is there, every meteoroid
-    // along its path and turning, those that touch bouncing off each other
-    // (src/game/meteoroid_bounce), fading in or out; those once in the
-    // sphere and then out of it counted as past, and those faded away
-    // taken away.
+    // them aimed at the `ship` if it is there (more of them the farther it
+    // is from `bounds`, up to the edge at `explorationRadius`), none born
+    // near it; every meteoroid along its path and turning, those that touch
+    // bouncing off each other (src/game/meteoroid_bounce), fading in or out
+    // with the distance from the ship; those once in the sphere and then
+    // out of it counted as past, and those faded away taken away.
+    // While the ship is gone, where it was last stands in for it.
     void update(float seconds, const BoundsSphere& bounds,
-        Difficulty difficulty = Difficulty::Easy, std::optional<Vec3> ship = std::nullopt);
+        Difficulty difficulty = Difficulty::Easy, std::optional<Vec3> ship = std::nullopt,
+        float explorationRadius = 0.0f);
 
     // The lasers against the meteoroids, after both have moved: every laser
     // whose sweep this frame touches a meteoroid vanishes (it stops at the
@@ -66,9 +87,11 @@ public:
     // many meteoroids were hit.
     int hitWith(Lasers& lasers, Difficulty difficulty);
 
-    // A large meteoroid born now, far outside `bounds`, on a path through it.
-    void spawn(const BoundsSphere& bounds);
-    // A large meteoroid born now, as far out, heading straight for `target`.
+    // A large meteoroid born now, far outside `bounds`, on a path through it,
+    // and if it can be, not nearer than clearOfShipAtBirth to `awayFrom`.
+    void spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom = std::nullopt);
+    // A large meteoroid born now, as far out, heading straight for `target`,
+    // and if it can be, not nearer than clearOfShipAtBirth to it.
     void spawnAimedAt(const BoundsSphere& bounds, Vec3 target);
     // Puts `meteoroid` in flight just as it is, with a new id of its own.
     void add(Meteoroid meteoroid);
@@ -99,6 +122,9 @@ private:
     static constexpr float longAgo = 1000.0f;
     float sinceSpawn_ = longAgo; // so the first comes at once
     int nextId_ = 1;
+    // Where the ship was last seen: it stands in for the ship while the
+    // ship is gone. Nothing before the ship was ever seen.
+    std::optional<Vec3> lastShip_;
     int passed_ = 0;
     int destroyed_ = 0;
 };
