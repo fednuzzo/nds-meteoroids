@@ -53,7 +53,8 @@ int MissionDirector::done() const
 
 int MissionDirector::total() const
 {
-    return static_cast<int>(current().buoyPositions.size() + current().rings.size());
+    const MicroMission& micro = current();
+    return static_cast<int>(micro.buoyPositions.size() + micro.rings.size() + micro.aliens.size());
 }
 
 bool MissionDirector::objectiveReached() const
@@ -87,6 +88,18 @@ std::vector<RingGate> tutorialRings(Vec3 start)
     return {ahead, side, up};
 }
 
+std::vector<Vec3> tutorialAliens(Vec3 start)
+{
+    return {
+        // Ahead and a little to the left...
+        start + Vec3{-12.0f, 0.0f, -20.0f},
+        // ...far out to the left and lower down...
+        start + Vec3{-25.0f, -10.0f, -8.0f},
+        // ...high up and farther ahead.
+        start + Vec3{-4.0f, 16.0f, -34.0f},
+    };
+}
+
 Mission tutorialMission(Vec3 start)
 {
     const float d = tutorial::buoyDistance;
@@ -114,9 +127,19 @@ Mission tutorialMission(Vec3 start)
     move.rules.canFire = false;
     move.rules.meteoroids = false;
 
+    MicroMission shoot;
+    shoot.name = "Spara";
+    shoot.description = "Colpisci i bersagli con i laser: clic sinistro";
+    shoot.counterLabel = "Bersagli colpiti";
+    shoot.aliens = tutorialAliens(start);
+    shoot.rules.canMove = true;
+    shoot.rules.canFire = true;
+    shoot.rules.meteoroids = false;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
     mission.microMissions.push_back(move);
+    mission.microMissions.push_back(shoot);
     return mission;
 }

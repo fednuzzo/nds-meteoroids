@@ -31,11 +31,12 @@ struct MicroMission {
     std::string name;         // "Guardati intorno"
     std::string description;  // "Individua i 4 indicatori muovendo il mouse"
     std::string counterLabel; // "Indicatori individuati"
-    // The indicators it puts on the stage: buoys to find and rings to fly
-    // through, in order. Its objective is to reach them all, so the counter
-    // goes up to their number.
+    // The indicators it puts on the stage: buoys to find, rings to fly
+    // through and aliens to hit, these last two in order. Its objective is
+    // to reach them all, so the counter goes up to their number.
     std::vector<Vec3> buoyPositions;
     std::vector<RingGate> rings;
+    std::vector<Vec3> aliens;
     MissionRules rules;
 };
 
@@ -89,8 +90,15 @@ constexpr float buoyDistance = 30.0f;
 // between 20 and 28 units away, inside the defence sphere.
 std::vector<RingGate> tutorialRings(Vec3 start);
 
+// The tutorial's three aliens, for a ship starting at `start` and looking
+// towards -Z: to the left of the rings and well apart from each other (some
+// 20 units or more), nearer to farther (about 23, 28 and 38 units away),
+// inside the defence sphere.
+std::vector<Vec3> tutorialAliens(Vec3 start);
+
 // The tutorial, for a ship starting at `start` and looking towards -Z:
 // "Guardati intorno", four buoys to find by looking round (left, right,
 // above, behind), without moving, firing or meteoroids; then "Muoviti", the
-// three rings to fly through, moving but without firing or meteoroids.
+// three rings to fly through, moving but without firing or meteoroids;
+// then "Spara", the three aliens to hit with the lasers, without meteoroids.
 Mission tutorialMission(Vec3 start);

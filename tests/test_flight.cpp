@@ -4,6 +4,7 @@
 #include "game/flight.h"
 
 #include <algorithm>
+#include <cmath>
 #include <numbers>
 
 using Catch::Matchers::WithinAbs;
@@ -45,6 +46,31 @@ bool flyTo(Flight& flight, Vec3 target)
         flight.update(frame, frame, input, Difficulty::Normal);
     }
     return false;
+}
+
+// Turns the ship at once to look at `target`, and fires until the alien
+// whose turn it is has been hit, or a second has passed. Says how many
+// indicators were reached meanwhile.
+int shootAt(Flight& flight, Vec3 target)
+{
+    const FreeCamera& camera = flight.camera();
+    const Vec3 to = normalized(target - camera.position());
+    float turn = std::atan2(to.x, -to.z) - camera.yaw();
+    turn = std::remainder(turn, 2.0f * std::numbers::pi_v<float>);
+    FlightInput look;
+    look.camera.lookRight = turn / FreeCamera::lookSensitivity;
+    look.camera.lookUp = (std::asin(to.y) - camera.pitch()) / FreeCamera::lookSensitivity;
+    flight.update(0.0f, 0.0f, look, Difficulty::Normal);
+
+    const int before = flight.aliens().hitCount();
+    FlightInput fire;
+    fire.fire = true;
+    int reached = 0;
+    for (int i = 0; i < 60 && flight.aliens().hitCount() == before; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, fire, Difficulty::Normal);
+        reached += flight.indicatorsReached();
+    }
+    return reached;
 }
 
 } // namespace
@@ -154,5 +180,44 @@ TEST_CASE("in Muoviti the ship flies through the three rings, one at a time, up 
     REQUIRE(flight.missionDirector()->done() == 3);
     REQUIRE(flight.missionDirector()->objectiveReached());
     REQUIRE(flight.lasers().inFlight().empty());
+    REQUIRE(flight.meteoroids().empty());
+}
+
+TEST_CASE("Guardati intorno and Muoviti put no aliens on the stage")
+{
+    Flight flight;
+    const Mission tutorial = tutorialMission(flight.bounds().centre);
+    flight.startMission(tutorial);
+    REQUIRE(flight.aliens().size() == 0);
+    flight.startMission(Mission{"Prova", {tutorial.microMissions[1]}});
+    REQUIRE(flight.aliens().size() == 0);
+}
+
+TEST_CASE("after Muoviti comes Spara where the ship is, and the ship hits the three aliens one at a time")
+{
+    Flight flight;
+    const Mission tutorial = tutorialMission(flight.bounds().centre);
+    flight.startMission(Mission{"Prova", {tutorial.microMissions[1], tutorial.microMissions[2]}});
+
+    // Muoviti, the three rings.
+    REQUIRE(flyTo(flight, {0.0f, 0.0f, -26.0f}));
+    REQUIRE(flyTo(flight, {8.0f, 0.0f, -20.0f}));
+    REQUIRE(flyTo(flight, {22.0f, 0.0f, -20.0f}));
+    REQUIRE(flyTo(flight, {15.0f, 6.0f, -20.0f}));
+    REQUIRE(flyTo(flight, {15.0f, 18.0f, -20.0f}));
+    // "Completato" for two seconds (they may have passed while the ship
+    // came to rest), then Spara, with the ship where it is.
+    for (int i = 0; i < 150 && flight.missionDirector()->currentIndex() == 0; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+    }
+    REQUIRE(flight.missionDirector()->current().name == "Spara");
+    REQUIRE(length(flight.camera().position() - Vec3{15.0f, 18.0f, -20.0f}) < 1.0f);
+    REQUIRE(flight.aliens().size() == 3);
+    REQUIRE(flight.missionDirector()->objective().total == 3);
+    for (int target = 0; target < 3; ++target) {
+        REQUIRE(shootAt(flight, flight.aliens().next()->position) == 1);
+        REQUIRE(flight.missionDirector()->done() == target + 1);
+    }
+    REQUIRE(flight.missionDirector()->objectiveReached());
     REQUIRE(flight.meteoroids().empty());
 }

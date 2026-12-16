@@ -117,8 +117,8 @@ public:
     // one to the side and one higher up, flown through in order. R makes
     // them yellow again.
     const RingCourse& rings() const;
-    // The aliens under test: three ahead of the start and to the left, away
-    // from the rings, hit with the lasers in order. R makes them yellow again.
+    // The aliens under test: three to the left of the rings, well apart from
+    // each other, hit with the lasers in order. R makes them yellow again.
     const AlienCourse& aliens() const;
     // What the objectives' panel shows: the objective of the micro mission
     // under way while the tutorial runs; otherwise a trial one, find the

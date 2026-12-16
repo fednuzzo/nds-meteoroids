@@ -927,7 +927,7 @@ TEST_CASE("a ring flown through is an indicator reached, for the ding")
     REQUIRE(reached == 1);
 }
 
-TEST_CASE("three aliens wait ahead and to the left; the lasers hit the first, and R makes them yellow again")
+TEST_CASE("three aliens wait to the left of the rings; the lasers hit the first, and R makes them yellow again")
 {
     DebugScene scene;
     REQUIRE(scene.aliens().size() == 3);
