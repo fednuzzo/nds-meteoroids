@@ -117,8 +117,7 @@ void DebugScene::guardShip(float sceneSeconds)
     // The shield charges, but only inside the defence sphere; fully
     // charged, it turns away the first meteoroid that touches it, and is spent.
     const Vec3 shipAt = shipPose().position;
-    const bool insideDefence = length(shipAt - bounds_.centre) <= bounds_.radius;
-    shield_.update(sceneSeconds, difficulty_, insideDefence);
+    shield_.update(sceneSeconds, difficulty_, shipInsideDefence());
     // The ship's own speed counts: flying into a meteoroid is a knock too.
     const Vec3 shipVelocity = motion_.velocity();
     if (shield_.charged()) {
@@ -274,6 +273,11 @@ const FreeCamera& DebugScene::camera() const
 const BoundsSphere& DebugScene::bounds() const
 {
     return bounds_;
+}
+
+bool DebugScene::shipInsideDefence() const
+{
+    return length(shipPose().position - bounds_.centre) <= bounds_.radius;
 }
 
 const BoundsSphere& DebugScene::exploration() const

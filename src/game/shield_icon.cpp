@@ -44,3 +44,13 @@ std::vector<IconPoint> shieldIconOutline()
     }
     return outline;
 }
+
+bool showShieldWarning(bool insideDefence)
+{
+    return !insideDefence;
+}
+
+std::vector<IconPoint> shieldWarningTriangle()
+{
+    return {{0.5f, 0.0f}, {0.0f, 1.0f}, {1.0f, 1.0f}};
+}

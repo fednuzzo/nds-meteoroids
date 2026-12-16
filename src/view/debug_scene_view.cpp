@@ -218,10 +218,45 @@ void drawShieldIcon(const Shield& shield, Vector2 reticle, float ringRadius, con
     }
 }
 
+// The warning beside the shield's icon while the ship is out of the defence
+// sphere: a yellow triangle with a black exclamation mark.
+void drawShieldWarning(Vector2 reticle, float ringRadius, const UiScale& scale)
+{
+    namespace look = shield_warning;
+    const float left = reticle.x + ringRadius + static_cast<float>(scale.px(shield_icon::gap))
+        + static_cast<float>(scale.px(shield_icon::width)) + static_cast<float>(scale.px(look::gap));
+    const auto width = static_cast<float>(scale.px(look::width));
+    const auto height = static_cast<float>(scale.px(look::height));
+    const float top = reticle.y - height / 2.0f;
+    auto onScreen = [&](IconPoint point) {
+        return Vector2{left + point.across * width, top + point.down * height};
+    };
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    const Color yellow{level(look::colour.red), level(look::colour.green), level(look::colour.blue),
+        level(shield_icon::opacity)};
+    const Color black = Fade(BLACK, shield_icon::opacity);
+
+    const std::vector<IconPoint> corners = shieldWarningTriangle();
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    DrawTriangle(onScreen(corners[0]), onScreen(corners[1]), onScreen(corners[2]), yellow);
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+    const float thickness = std::max(1.0f, scale.factor());
+    for (std::size_t i = 0; i < corners.size(); ++i) {
+        DrawLineEx(onScreen(corners[i]), onScreen(corners[(i + 1) % corners.size()]), thickness, black);
+    }
+    // The exclamation mark: a short bar and a dot below it.
+    const float markWidth = std::max(1.0f, look::markThickness * width);
+    DrawLineEx(onScreen({0.5f, look::markTop}), onScreen({0.5f, look::markBottom}), markWidth, black);
+    DrawCircleV(onScreen({0.5f, look::dotAt}), markWidth * 0.6f, black);
+}
+
 // The reticle where the guns are aiming, unless that point is behind the eye,
-// with the shield's icon beside it.
+// with the shield's icon beside it, and the warning when the shield cannot
+// charge.
 void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
-    const UiScale& scale)
+    bool insideDefence, const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -240,6 +275,9 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
         DrawLineEx(outer, inner, thickness, colour);
     }
     drawShieldIcon(shield, middle, radius, scale);
+    if (showShieldWarning(insideDefence)) {
+        drawShieldWarning(middle, radius, scale);
+    }
 }
 
 // The info panel in the top-left corner: a dark, see-through box with the
@@ -323,7 +361,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 
     if (toggles.aim && shipThere) {
-        drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(), scale);
+        drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(),
+            debugScene.shipInsideDefence(), scale);
     }
 
     const int labelSize = scale.px(labelFontSize);

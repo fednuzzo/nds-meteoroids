@@ -105,7 +105,8 @@ and is spent, then it charges again with the scene's time, in 5, 10, 15 or 30
 seconds from Facile to Estrema, but only while the ship is inside the defence
 sphere: out of it the charge holds where it is. The panel shows its charge, and a small shield
 icon beside the reticle is green while it is charged and goes from red to
-yellow while it charges.
+yellow while it charges; out of the defence sphere a yellow triangle with a
+black exclamation mark beside it warns that the shield will not charge.
 Without its shield, a meteoroid that touches the ship destroys it and bounces
 off whole: the ship vanishes in an orange flash, and some two seconds later it
 comes back at the centre of the sphere with its shield charged, once no

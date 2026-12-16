@@ -576,9 +576,11 @@ TEST_CASE("in the debug scene the shield charges only inside the defence sphere"
         }
     };
 
+    REQUIRE(scene.shipInsideDefence());
     // Out of the defence sphere, a meteoroid spends the shield.
     runClear(forward, 8.0f);
     REQUIRE(distance() > scene.bounds().radius + 10.0f);
+    REQUIRE_FALSE(scene.shipInsideDefence());
     const Vec3 shipAt = scene.shipPose().position;
     scene.meteoroidFieldForTests().add(thrownAt(shipAt, {6.0f, 0.0f, 0.0f}, MeteoroidSize::Small));
     REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
@@ -596,6 +598,7 @@ TEST_CASE("in the debug scene the shield charges only inside the defence sphere"
         scene.meteoroidFieldForTests().clear();
     }
     REQUIRE(distance() < scene.bounds().radius);
+    REQUIRE(scene.shipInsideDefence());
     runClear(DebugSceneInput{}, 6.0f);
     REQUIRE(scene.shield().charged());
 }
