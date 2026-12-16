@@ -258,7 +258,9 @@ open build/Meteoroids.app
 The first command prepares the build in the `build` folder, the second
 compiles the game as a Mac app, `build/Meteoroids.app`, with its music,
 sounds and logo inside, and the third starts it (or double-click it in the
-Finder). It runs on macOS 26.0 or later, on Apple Silicon.
+Finder). It runs on macOS 26.0 or later, on Apple Silicon. The app's icon, a
+glowing wireframe meteoroid, is drawn by code during the build
+(`tools/make_icon.cpp`); no picture of it is kept in the repository.
 
 ## Running the tests
 
