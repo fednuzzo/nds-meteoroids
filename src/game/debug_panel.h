@@ -22,6 +22,8 @@ struct DebugPanelData {
     bool timePaused = false;
     bool timeSlowMotion = false;
     float sceneSeconds = 0.0f; // scene time passed so far
+    int meteoroidsInFlight = 0;
+    int meteoroidsPassed = 0;  // got past: out the other side of the sphere
 };
 
 // Gathers the panel's numbers from the scene and the frame rate.

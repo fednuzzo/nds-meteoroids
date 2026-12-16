@@ -1,0 +1,197 @@
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+
+#include "game/meteoroid_field.h"
+
+#include <cmath>
+
+using Catch::Matchers::WithinAbs;
+
+namespace {
+
+const BoundsSphere bounds{};
+constexpr float frame = 1.0f / 60.0f;
+
+// The chord a straight path from `start` along `direction` cuts through the
+// sphere: zero if it misses.
+float chordOf(Vec3 start, Vec3 direction)
+{
+    const Vec3 toCentre = bounds.centre - start;
+    const float along = dot(toCentre, direction);
+    const Vec3 closest = start + direction * along;
+    const float offset = length(closest - bounds.centre);
+    if (offset >= bounds.radius) {
+        return 0.0f;
+    }
+    return 2.0f * std::sqrt(bounds.radius * bounds.radius - offset * offset);
+}
+
+} // namespace
+
+TEST_CASE("a meteoroid is born far outside the sphere, see-through, heading in, on a path never shorter than the radius")
+{
+    MeteoroidField field(123);
+    for (int i = 0; i < 300; ++i) {
+        field.spawn(bounds);
+    }
+    for (const Meteoroid& meteoroid : field.meteoroids()) {
+        REQUIRE(meteoroid.size == MeteoroidSize::Large);
+        const Vec3 fromCentre = meteoroid.position - bounds.centre;
+        REQUIRE_THAT(length(fromCentre), WithinAbs(meteoroid_field::farDistance, 1e-2));
+        REQUIRE(meteoroid.visibility == 0.0f);
+        REQUIRE(dot(fromCentre, meteoroid.velocity) < 0.0f); // towards the sphere
+        const Vec3 direction = normalized(meteoroid.velocity);
+        REQUIRE(chordOf(meteoroid.position, direction)
+            >= meteoroid_field::shortestChordInRadii * bounds.radius - 1e-3f);
+    }
+}
+
+TEST_CASE("the smaller a meteoroid, the faster it flies")
+{
+    REQUIRE(speedOf(MeteoroidSize::Large) == 8.0f);
+    REQUIRE(speedOf(MeteoroidSize::Medium) > speedOf(MeteoroidSize::Large));
+    REQUIRE(speedOf(MeteoroidSize::Normal) > speedOf(MeteoroidSize::Medium));
+    REQUIRE(speedOf(MeteoroidSize::Small) > speedOf(MeteoroidSize::Normal));
+    REQUIRE(speedOf(MeteoroidSize::Tiny) > speedOf(MeteoroidSize::Small));
+
+    MeteoroidField field;
+    field.spawn(bounds);
+    REQUIRE_THAT(length(field.meteoroids()[0].velocity), WithinAbs(8.0, 1e-4));
+}
+
+TEST_CASE("a large meteoroid is born at once, then every five seconds, never more than six at a time")
+{
+    MeteoroidField field;
+    field.update(frame, bounds);
+    REQUIRE(field.meteoroids().size() == 1);
+    field.update(meteoroid_field::spawnSeconds - 2.0f * frame, bounds);
+    REQUIRE(field.meteoroids().size() == 1);
+    field.update(2.0f * frame, bounds);
+    REQUIRE(field.meteoroids().size() == 2);
+
+    for (int i = 0; i < 20; ++i) {
+        field.update(meteoroid_field::spawnSeconds / 4.0f, bounds);
+        REQUIRE(field.meteoroids().size() <= static_cast<std::size_t>(meteoroid_field::mostLarge));
+    }
+}
+
+TEST_CASE("a meteoroid flies straight through the sphere and, out the other side, has got past")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    const Meteoroid first = field.meteoroids()[0];
+    const Vec3 direction = normalized(first.velocity);
+
+    auto findFirst = [&field, &first]() -> const Meteoroid* {
+        for (const Meteoroid& meteoroid : field.meteoroids()) {
+            if (meteoroid.id == first.id) {
+                return &meteoroid;
+            }
+        }
+        return nullptr;
+    };
+
+    bool wasInside = false;
+    Vec3 last = first.position;
+    int frames = 0;
+    while (findFirst() != nullptr && frames < 60 * 120) {
+        field.update(frame, bounds); // others are born meanwhile: they do not matter here
+        if (const Meteoroid* now = findFirst()) {
+            REQUIRE(length(normalized(now->position - last) - direction) < 1e-3f);
+            wasInside = wasInside || length(now->position - bounds.centre) < bounds.radius;
+            last = now->position;
+        }
+        ++frames;
+    }
+    REQUIRE(findFirst() == nullptr);
+    REQUIRE(wasInside);
+    REQUIRE(field.passed() >= 1);
+    // It left from the far side, moving away.
+    REQUIRE(length(last - bounds.centre) > bounds.radius);
+    REQUIRE(dot(last - bounds.centre, direction) > 0.0f);
+}
+
+TEST_CASE("with no time, nothing moves and nothing is born")
+{
+    MeteoroidField field;
+    field.update(0.0f, bounds);
+    REQUIRE(field.meteoroids().empty());
+    field.spawn(bounds);
+    const Vec3 before = field.meteoroids()[0].position;
+    field.update(0.0f, bounds);
+    REQUIRE(field.meteoroids()[0].position == before);
+}
+
+TEST_CASE("every meteoroid has its own number and its own rock")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    field.spawn(bounds);
+    REQUIRE(field.meteoroids()[0].id != field.meteoroids()[1].id);
+    REQUIRE(field.meteoroids()[0].seed != field.meteoroids()[1].seed);
+}
+
+TEST_CASE("clearing the field takes every meteoroid away and the count back to zero")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    for (int i = 0; i < 60 * 60; ++i) {
+        field.update(frame, bounds);
+    }
+    REQUIRE(field.passed() > 0);
+    field.clear();
+    REQUIRE(field.meteoroids().empty());
+    REQUIRE(field.passed() == 0);
+    field.update(frame, bounds);
+    REQUIRE(field.meteoroids().size() == 1);
+}
+
+TEST_CASE("far away a meteoroid fades in as it comes and out as it goes, smoothly")
+{
+    using namespace meteoroid_field;
+    REQUIRE(visibilityAt(farDistance) == 0.0f);
+    REQUIRE(visibilityAt(farDistance + 10.0f) == 0.0f);
+    REQUIRE(visibilityAt(farDistance - fadeDistance) == 1.0f);
+    REQUIRE(visibilityAt(0.0f) == 1.0f);
+    float before = 0.0f;
+    for (float distance = farDistance; distance >= farDistance - fadeDistance; distance -= 1.0f) {
+        const float now = visibilityAt(distance);
+        REQUIRE(now >= before);
+        REQUIRE(now - before < 0.06f); // no jumps
+        before = now;
+    }
+}
+
+TEST_CASE("a meteoroid counts as past once, on leaving the sphere, then flies on and fades away far off")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    const int id = field.meteoroids()[0].id;
+    auto find = [&field, id]() -> const Meteoroid* {
+        for (const Meteoroid& meteoroid : field.meteoroids()) {
+            if (meteoroid.id == id) {
+                return &meteoroid;
+            }
+        }
+        return nullptr;
+    };
+
+    bool solidOnTheWay = false;
+    bool countedWhileStillFlying = false;
+    int frames = 0;
+    while (find() != nullptr && frames < 60 * 120) {
+        field.update(frame, bounds);
+        if (const Meteoroid* now = find()) {
+            solidOnTheWay = solidOnTheWay || now->visibility == 1.0f;
+            if (now->gotPast) {
+                countedWhileStillFlying = true;
+                const float distance = length(now->position - bounds.centre);
+                REQUIRE(distance > bounds.radius);
+            }
+        }
+        ++frames;
+    }
+    REQUIRE(find() == nullptr);
+    REQUIRE(solidOnTheWay);
+    REQUIRE(countedWhileStillFlying);
+}

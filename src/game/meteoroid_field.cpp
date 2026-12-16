@@ -1,0 +1,129 @@
+#include "meteoroid_field.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace {
+
+constexpr std::array<float, meteoroidSizeCount> speeds = {8.0f, 10.0f, 13.0f, 16.0f, 20.0f};
+
+Vec3 randomDirection(std::mt19937& random)
+{
+    std::normal_distribution<float> gauss(0.0f, 1.0f);
+    for (;;) {
+        const Vec3 v{gauss(random), gauss(random), gauss(random)};
+        if (length(v) > 1e-3f) {
+            return normalized(v);
+        }
+    }
+}
+
+// Any direction at right angles to `direction` (of length 1).
+Vec3 sideways(Vec3 direction, std::mt19937& random)
+{
+    for (;;) {
+        const Vec3 side = cross(direction, randomDirection(random));
+        if (length(side) > 1e-3f) {
+            return normalized(side);
+        }
+    }
+}
+
+} // namespace
+
+float speedOf(MeteoroidSize size)
+{
+    return speeds[static_cast<std::size_t>(size)];
+}
+
+float visibilityAt(float distance)
+{
+    using namespace meteoroid_field;
+    const float t = std::clamp((farDistance - distance) / fadeDistance, 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t); // eases in and out
+}
+
+MeteoroidField::MeteoroidField(unsigned int seed)
+    : random_(seed)
+{
+}
+
+void MeteoroidField::spawn(const BoundsSphere& bounds)
+{
+    using namespace meteoroid_field;
+    std::uniform_real_distribution<float> unit(0.0f, 1.0f);
+    const float radius = bounds.radius;
+
+    // The path misses the centre by `offset` at most, so that the chord
+    // 2·√(R² − offset²) is never shorter than the shortest allowed.
+    const float halfChord = shortestChordInRadii * radius / 2.0f;
+    const float farthestOffset = std::sqrt(radius * radius - halfChord * halfChord);
+    const float offset = farthestOffset * std::sqrt(unit(random_)); // even over the disc
+
+    const Vec3 direction = randomDirection(random_);
+    const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
+    const MeteoroidSize size = MeteoroidSize::Large;
+    // Born on its path where it is farDistance from the centre, coming in.
+    const float before = std::sqrt(farDistance * farDistance - offset * offset);
+    const Vec3 start = closest - direction * before;
+
+    Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
+    meteoroid.velocity = direction * speedOf(size);
+    meteoroid.visibility = 0.0f;
+    meteoroids_.push_back(meteoroid);
+    ++nextId_;
+}
+
+void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
+{
+    if (seconds <= 0.0f) {
+        return;
+    }
+    sinceSpawn_ += seconds;
+    const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
+        [](const Meteoroid& m) { return m.size == MeteoroidSize::Large; });
+    if (sinceSpawn_ >= meteoroid_field::spawnSeconds && large < meteoroid_field::mostLarge) {
+        spawn(bounds);
+        sinceSpawn_ = 0.0f;
+    }
+
+    for (Meteoroid& meteoroid : meteoroids_) {
+        meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
+        spin(meteoroid, seconds);
+        const Vec3 fromCentre = meteoroid.position - bounds.centre;
+        const float distance = length(fromCentre);
+        meteoroid.visibility = visibilityAt(distance);
+
+        // Out the other side: wholly outside the sphere, flying away from it.
+        const bool goingAway = dot(fromCentre, meteoroid.velocity) > 0.0f;
+        if (!meteoroid.gotPast && goingAway
+            && distance > bounds.radius + radiusOf(meteoroid.size)) {
+            meteoroid.gotPast = true;
+            ++passed_;
+        }
+    }
+
+    // Faded away, far off and still going.
+    std::erase_if(meteoroids_, [&bounds](const Meteoroid& meteoroid) {
+        const Vec3 fromCentre = meteoroid.position - bounds.centre;
+        return dot(fromCentre, meteoroid.velocity) > 0.0f
+            && length(fromCentre) >= meteoroid_field::farDistance;
+    });
+}
+
+const std::vector<Meteoroid>& MeteoroidField::meteoroids() const
+{
+    return meteoroids_;
+}
+
+int MeteoroidField::passed() const
+{
+    return passed_;
+}
+
+void MeteoroidField::clear()
+{
+    meteoroids_.clear();
+    passed_ = 0;
+    sinceSpawn_ = meteoroid_field::spawnSeconds;
+}
