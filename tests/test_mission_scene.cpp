@@ -58,12 +58,12 @@ TEST_CASE("a mission starts the tutorial on Guardati intorno, at the campaign's 
     REQUIRE(scene.isMouseCaptured());
 }
 
-TEST_CASE("a mission shows everything but the debug scene's centre marker and panel")
+TEST_CASE("a mission shows everything but the defence sphere's circles, the centre marker and the panel")
 {
     const DebugToggles shown = MissionScene::shown();
+    REQUIRE_FALSE(shown.boundsSphere);
     REQUIRE_FALSE(shown.centreMarker);
     REQUIRE_FALSE(shown.infoPanel);
-    REQUIRE(shown.boundsSphere);
     REQUIRE(shown.distantStars);
     REQUIRE(shown.sun);
     REQUIRE(shown.planets);

@@ -31,7 +31,8 @@ mission's text, and "Inizia missione", with no way back. The mission is
 played in a scene of its own, out of the debug scene, at the level chosen:
 the ship, the sky, the spheres, the buoys and their markers, the reticle,
 the shield and the score as in the debug scene, with the objectives' panel
-on the left, but no info panel, no centre marker and no test keys (Space, T,
+on the left, but no defence sphere's circles, no info panel, no centre
+marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno".
 "Debug" opens the debug scene, the test bench where game elements are tried

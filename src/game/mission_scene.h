@@ -33,8 +33,8 @@ enum class MissionSceneRequest {
 // looks is drawn in src/view/mission_scene_view.
 class MissionScene {
 public:
-    // What a mission shows: everything but the debug scene's centre marker
-    // and info panel.
+    // What a mission shows: everything but the debug scene's own aids, the
+    // defence sphere's circles, the centre marker and the info panel.
     static DebugToggles shown();
 
     // Starts `mission` from the start at `difficulty`: the ship at the

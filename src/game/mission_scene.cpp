@@ -5,6 +5,7 @@
 DebugToggles MissionScene::shown()
 {
     DebugToggles toggles;
+    toggles.boundsSphere = false;
     toggles.centreMarker = false;
     toggles.infoPanel = false;
     return toggles;
