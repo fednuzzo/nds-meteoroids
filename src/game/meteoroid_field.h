@@ -72,6 +72,10 @@ public:
     // none touched.
     std::optional<Vec3> bounceOffSphere(Vec3 centre, float radius);
 
+    // Whether no meteoroid is within `radius` of `centre`, counting its own
+    // size: room for the ship to come back.
+    bool clearAround(Vec3 centre, float radius) const;
+
     const std::vector<Meteoroid>& meteoroids() const;
     // How many have got past so far.
     int passed() const;

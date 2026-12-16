@@ -65,6 +65,8 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.meteoroidsPassed = scene.meteoroidField().passed();
     data.meteoroidsDestroyed = scene.meteoroidField().destroyed();
     data.shieldCharge = scene.shield().charge();
+    data.shipDestroyed = scene.shipLife().destroyed();
+    data.shipAlive = scene.shipLife().alive();
     return data;
 }
 
@@ -106,6 +108,8 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         const int percent = static_cast<int>(data.shieldCharge * 100.0f);
         lines.push_back(std::format("Scudo: {}%", percent));
     }
+    lines.push_back(std::format("Navetta distrutta {} volte{}", data.shipDestroyed,
+        data.shipAlive ? "" : ", in attesa del ritorno"));
 
     lines.push_back("");
     lines.insert(lines.end(), keyLines.begin(), keyLines.end());

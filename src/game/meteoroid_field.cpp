@@ -199,6 +199,13 @@ std::optional<Vec3> MeteoroidField::bounceOffSphere(Vec3 centre, float radius)
     return std::nullopt;
 }
 
+bool MeteoroidField::clearAround(Vec3 centre, float radius) const
+{
+    return std::none_of(meteoroids_.begin(), meteoroids_.end(), [&](const Meteoroid& meteoroid) {
+        return length(meteoroid.position - centre) < radius + radiusOf(meteoroid.size);
+    });
+}
+
 const std::vector<Meteoroid>& MeteoroidField::meteoroids() const
 {
     return meteoroids_;
