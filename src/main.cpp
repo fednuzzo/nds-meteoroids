@@ -9,6 +9,7 @@
 #include "game/menu_sound.h"
 #include "game/mission_scene.h"
 #include "game/now_playing.h"
+#include "game/victory_sound.h"
 #include "game/options_screen.h"
 #include "game/resolutions.h"
 #include "game/screen_flow.h"
@@ -60,6 +61,12 @@ public:
     }
     SoundVoices(const SoundVoices&) = delete;
     SoundVoices& operator=(const SoundVoices&) = delete;
+
+    // Whether the sound could be loaded.
+    bool loaded() const
+    {
+        return !voices_.empty();
+    }
 
     // Plays the sound on the next voice.
     void play()
@@ -302,6 +309,9 @@ int main()
     SoundVoices explosion(explosionSound, explosion_sound::voices);
     // The ding of an indicator reached (NDS-METEOR-79).
     SoundVoices ding(objectiveSound, objective_sound::voices);
+    // The victory jingle (NDS-METEOR-90): once, as a victory screen opens.
+    SoundVoices victory(victorySound, 1);
+    VictoryJingle victoryJingle;
     // After the flight's step: a shot for each pair of lasers fired; one
     // explosion if there were any, and one ding if an indicator was reached,
     // as several in the same frame would only stack the same sound on itself.
@@ -335,6 +345,15 @@ int main()
 
     // WindowShouldClose() turns true when the window is closed.
     while (!quitChosen && !WindowShouldClose()) {
+        // A victory screen that opens plays the jingle, and the music waits
+        // for it (NDS-METEOR-90); without its file the music does not wait.
+        const bool musicWasHeld = victoryJingle.holdsMusic();
+        if (victoryJingle.update(screen, GetFrameTime())) {
+            victory.play();
+            if (!victory.loaded()) {
+                victoryJingle.finish();
+            }
+        }
         // A screen with the other track stops the one playing and starts its
         // own from the beginning, and the note shows it.
         LoadedTrack& wanted = musicFor(screen);
@@ -344,12 +363,22 @@ int main()
             }
             playing = &wanted;
             musicSeconds = 0.0f;
-            if (playing->valid) {
+            if (playing->valid && !victoryJingle.holdsMusic()) {
                 PlayMusicStream(playing->music);
                 nowPlaying.show();
             }
         }
-        if (playing->valid) {
+        if (victoryJingle.holdsMusic()) {
+            if (playing->valid && IsMusicStreamPlaying(playing->music)) {
+                StopMusicStream(playing->music);
+            }
+        } else if (musicWasHeld && playing->valid) {
+            // The jingle is over: the track starts again from the beginning.
+            PlayMusicStream(playing->music);
+            musicSeconds = 0.0f;
+            nowPlaying.show();
+        }
+        if (playing->valid && !victoryJingle.holdsMusic()) {
             UpdateMusicStream(playing->music);
             // When the track wraps round, the note shows it again.
             const float playedSeconds = GetMusicTimePlayed(playing->music);
@@ -530,6 +559,7 @@ int main()
     shot.unload();
     explosion.unload();
     ding.unload();
+    victory.unload();
     CloseAudioDevice();
     unloadPlanets();
     unloadMeteoroids();
