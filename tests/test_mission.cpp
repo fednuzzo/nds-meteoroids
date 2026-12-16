@@ -230,7 +230,7 @@ TEST_CASE("after Spara comes Il primo meteoroide: one large slow one, as many hi
 TEST_CASE("after Il primo meteoroide comes Lo scudo: two steps, no firing, moving allowed")
 {
     const Mission mission = tutorialMission({}, Difficulty::Normal);
-    REQUIRE(mission.microMissions.size() == 5);
+    REQUIRE(mission.microMissions.size() >= 5);
     for (std::size_t i = 0; i < 4; ++i) {
         REQUIRE_FALSE(mission.microMissions[i].shieldDrill);
     }
@@ -244,5 +244,25 @@ TEST_CASE("after Il primo meteoroide comes Lo scudo: two steps, no firing, movin
     REQUIRE_FALSE(shield.rules.canFire);
     REQUIRE_FALSE(shield.rules.meteoroids);
     MissionDirector director(Mission{"Prova", {shield}});
+    REQUIRE(director.objective().total == 2);
+}
+
+TEST_CASE("after Lo scudo comes Fuori dalla sfera di difesa: out through a ring and back, two steps")
+{
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    REQUIRE(mission.microMissions.size() == 6);
+    for (std::size_t i = 0; i < 5; ++i) {
+        REQUIRE_FALSE(mission.microMissions[i].leaveAndReturn);
+    }
+    const MicroMission& outside = mission.microMissions[5];
+    REQUIRE(outside.name == "Fuori dalla sfera di difesa");
+    REQUIRE(outside.description == "Esci dalla sfera di difesa attraverso l'anello: fuori lo scudo non si "
+                                   "ricarica. Poi rientra seguendo il segnalino azzurro");
+    REQUIRE(outside.counterLabel == "Passi completati");
+    REQUIRE(outside.leaveAndReturn);
+    REQUIRE(outside.rules.canMove);
+    REQUIRE(outside.rules.canFire);
+    REQUIRE_FALSE(outside.rules.meteoroids);
+    MissionDirector director(Mission{"Prova", {outside}});
     REQUIRE(director.objective().total == 2);
 }

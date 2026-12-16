@@ -48,6 +48,9 @@ struct MicroMission {
     // away (a first step), then a shield recharge shows ahead, and taking it
     // is the second.
     bool shieldDrill = false;
+    // Leaving and coming back: a ring out of the defence sphere to fly
+    // through (a first step), then back inside it (the second).
+    bool leaveAndReturn = false;
     MissionRules rules;
 };
 
@@ -117,6 +120,10 @@ constexpr float drillMeteoroidAhead = 40.0f;
 constexpr float drillBonusAhead = 15.0f;
 // The two steps of the drill.
 constexpr int drillSteps = 2;
+// In "Fuori dalla sfera di difesa": how far from the defence sphere's
+// centre the ring stands to fly out through, and the two steps.
+constexpr float exitRingDistance = 60.0f;
+constexpr int leaveAndReturnSteps = 2;
 } // namespace tutorial
 
 // The tutorial, for a ship starting at `start` and looking towards -Z, at
@@ -127,5 +134,6 @@ constexpr int drillSteps = 2;
 // then "Spara", the three aliens to hit with the lasers, without meteoroids;
 // then "Il primo meteoroide", a large slow one ahead to destroy with all
 // its pieces, as many as `difficulty` makes; then "Lo scudo", a meteoroid
-// to let the shield turn away and a shield recharge to take.
+// to let the shield turn away and a shield recharge to take; then "Fuori
+// dalla sfera di difesa", out through a ring and back inside.
 Mission tutorialMission(Vec3 start, Difficulty difficulty);

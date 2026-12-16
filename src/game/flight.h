@@ -184,6 +184,9 @@ private:
     // Moves the drill on: a knock on the shield, a recharge taken, a
     // meteoroid that went by. Says how many of its steps were reached.
     int stepShieldDrill(bool shieldKnocked, int bonusesTaken);
+    // Moves on "Fuori dalla sfera di difesa": once out through its ring,
+    // the ship back inside the defence sphere. Says whether that was reached.
+    bool stepLeaveAndReturn();
     std::vector<PlanetPlan> planetPlans() const;
     // Puts the micro mission under way on the stage: its buoys.
     void stageMicroMission();
@@ -215,6 +218,7 @@ private:
     enum class DrillStage { None, Incoming, RechargeOut, Done };
     DrillStage drill_ = DrillStage::None;
     int drillMeteoroidId_ = 0;                  // the one heading for the ship
+    bool awaitingReturn_ = false;               // out through the ring, not back yet
     int bonusesTaken_ = 0;                      // in the last update
     std::optional<MissionDirector> mission_;    // the mission, once started
     MissionNotice notice_;                      // of each new micro mission

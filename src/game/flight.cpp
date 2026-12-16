@@ -72,6 +72,9 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
         shieldKnocked = guardShip(sceneSeconds, difficulty);
     }
     indicatorsReached_ += stepShieldDrill(shieldKnocked, bonusesTaken_);
+    if (stepLeaveAndReturn()) {
+        ++indicatorsReached_;
+    }
     // Destroyed, the ship comes back at the centre once it has waited and
     // no meteoroid is near: with its shield charged and its gaze as it was.
     // There is no game over.
@@ -163,6 +166,18 @@ void Flight::launchDrillMeteoroid()
     drillMeteoroidId_ = meteoroidField_.meteoroids().back().id;
 }
 
+bool Flight::stepLeaveAndReturn()
+{
+    if (!awaitingReturn_ || rings_.passedCount() == 0 || !shipLife_.alive()) {
+        return false;
+    }
+    if (!shipInsideDefence()) {
+        return false;
+    }
+    awaitingReturn_ = false;
+    return true;
+}
+
 int Flight::stepShieldDrill(bool shieldKnocked, int bonusesTaken)
 {
     switch (drill_) {
@@ -221,6 +236,7 @@ void Flight::reset()
     aliens_ = AlienCourse{};
     bonuses_.clear();
     drill_ = DrillStage::None;
+    awaitingReturn_ = false;
     notice_.stop();
     elapsed_ = 0.0f;
 }
@@ -278,6 +294,17 @@ void Flight::stageMicroMission()
     aliens_ = AlienCourse(mission_->current().aliens);
     bonuses_.clear();
     drill_ = DrillStage::None;
+    awaitingReturn_ = false;
+    // Leaving and coming back: a spent shield, and a ring out of the defence
+    // sphere, straight ahead along the level, facing outwards.
+    if (mission_->current().leaveAndReturn) {
+        const Vec3 forward = camera_.forward();
+        Vec3 level{forward.x, 0.0f, forward.z};
+        level = length(level) > 1e-3f ? normalized(level) : Vec3{0.0f, 0.0f, -1.0f};
+        shield_.hit(level * -1.0f);
+        rings_ = RingCourse({RingGate{bounds_.centre + level * tutorial::exitRingDistance, level}});
+        awaitingReturn_ = true;
+    }
     // The shield drill: a charged shield, and a meteoroid heading for the ship.
     if (mission_->current().shieldDrill) {
         meteoroidField_.clear();
