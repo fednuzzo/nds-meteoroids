@@ -14,6 +14,7 @@
 #include "planet_particles.h"
 #include "planet_system.h"
 #include "scene_clock.h"
+#include "score.h"
 #include "shield.h"
 #include "ship_life.h"
 #include "ship_bank.h"
@@ -150,6 +151,9 @@ public:
     const ShipLife& shipLife() const;
     // Whether the ship is inside the defence sphere, where its shield charges.
     bool shipInsideDefence() const;
+    // The score: the points of every meteoroid the lasers hit, half of them
+    // while the ship is out of the defence sphere. R sets it back to zero.
+    const Score& score() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -201,6 +205,7 @@ private:
     MeteoroidField meteoroidField_; // follows the scene's time
     Shield shield_;                 // so does the shield
     ShipLife shipLife_;             // and whether the ship is there
+    Score score_;
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

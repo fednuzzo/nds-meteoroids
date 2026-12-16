@@ -189,7 +189,7 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     });
 }
 
-int MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
+std::vector<MeteoroidSize> MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
 {
     const std::vector<Laser>& flying = lasers.inFlight();
     std::vector<std::size_t> spentLasers;
@@ -217,18 +217,18 @@ int MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
         }
     }
     if (spentLasers.empty()) {
-        return 0;
+        return {};
     }
     lasers.removeAt(spentLasers);
 
-    int hits = 0;
+    std::vector<MeteoroidSize> hits;
     std::vector<Meteoroid> remaining;
     for (std::size_t m = 0; m < meteoroids_.size(); ++m) {
         if (!isHit[m]) {
             remaining.push_back(meteoroids_[m]);
             continue;
         }
-        ++hits;
+        hits.push_back(meteoroids_[m].size);
         for (Meteoroid piece : splitOf(meteoroids_[m], difficulty,
                  static_cast<unsigned int>(random_()))) {
             piece.id = nextId_;
@@ -237,7 +237,7 @@ int MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
         }
     }
     meteoroids_ = std::move(remaining);
-    destroyed_ += hits;
+    destroyed_ += static_cast<int>(hits.size());
     return hits;
 }
 

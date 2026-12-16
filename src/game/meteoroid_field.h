@@ -83,9 +83,9 @@ public:
     // The lasers against the meteoroids, after both have moved: every laser
     // whose sweep this frame touches a meteoroid vanishes (it stops at the
     // first one on its way), and every meteoroid hit is destroyed, giving
-    // way to its pieces at `difficulty` (src/game/meteoroid_hits). Says how
-    // many meteoroids were hit.
-    int hitWith(Lasers& lasers, Difficulty difficulty);
+    // way to its pieces at `difficulty` (src/game/meteoroid_hits). Says the
+    // size of each meteoroid hit, for the score.
+    std::vector<MeteoroidSize> hitWith(Lasers& lasers, Difficulty difficulty);
 
     // A large meteoroid born now, far outside `bounds`, on a path through it,
     // and if it can be, not nearer than clearOfShipAtBirth to `awayFrom`.

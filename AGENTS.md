@@ -65,17 +65,21 @@ title.
     flies freely in the much larger exploration sphere round it (radius 200),
     whose edge warns with a grid before the ship gets there. Planets, sun and
     stars are backdrop, far beyond it (`NDS-METEOR-60`).
-  - Staying near the defence sphere pays (`NDS-METEOR-61`, `NDS-METEOR-62`):
+  - Staying near the defence sphere pays (`NDS-METEOR-61`, `NDS-METEOR-62`,
+    `NDS-METEOR-66`):
     the shield charges only inside it; the farther out the ship, the more
     meteoroids head for it, from 15% inside up to 50% at the edge; no
-    meteoroid is born near the ship. Points, once they exist, will count in
-    full only near the defence sphere.
+    meteoroid is born near the ship; a hit scores only half out of it.
   - Finding the way (`NDS-METEOR-63`): out of the defence sphere its centre
     is a target, marked on the screen when in view and pointed at by an
     arrow round the reticle when not, with the distance beside it; the
     sphere's circles grow bolder from afar.
-- Still to be decided, so still the baseline: the points for each size, the
-  lives and the rest of the campaign.
+  - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
+    size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
+    while the ship is out of the defence sphere. It shows top right like an
+    old arcade, eight digits from 00000000.
+- Still to be decided, so still the baseline: the lives and the rest of the
+  campaign.
 
 ## Look
 

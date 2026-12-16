@@ -602,3 +602,55 @@ TEST_CASE("in the debug scene the shield charges only inside the defence sphere"
     runClear(DebugSceneInput{}, 6.0f);
     REQUIRE(scene.shield().charged());
 }
+
+namespace {
+
+// Puts a tiny meteoroid, standing still, where the guns aim, fires, and runs
+// the scene until it is hit: at Facile a tiny one hit simply vanishes.
+void fireAtTinyMeteoroid(DebugScene& scene)
+{
+    Meteoroid target = makeMeteoroid(0, MeteoroidSize::Tiny, 91, scene.aimPoint());
+    target.velocity = {};
+    scene.meteoroidFieldForTests().clear();
+    scene.meteoroidFieldForTests().add(target);
+    DebugSceneInput click;
+    click.fire = true;
+    scene.update(click, 1.0f / 60.0f);
+    const int before = scene.meteoroidField().destroyed();
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f,
+        [&] { return scene.meteoroidField().destroyed() > before; }));
+}
+
+} // namespace
+
+TEST_CASE("the score starts at zero, grows by a meteoroid's points when hit, and R sets it back")
+{
+    DebugScene scene;
+    scene.setDifficulty(Difficulty::Easy);
+    REQUIRE(scene.score().value() == 0);
+
+    fireAtTinyMeteoroid(scene);
+    REQUIRE(scene.shipInsideDefence());
+    REQUIRE(scene.score().value() == pointsFor(MeteoroidSize::Tiny));
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.score().value() == 0);
+}
+
+TEST_CASE("out of the defence sphere a meteoroid hit scores half")
+{
+    DebugScene scene;
+    scene.setDifficulty(Difficulty::Easy);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    for (float passed = 0.0f; passed < 8.0f; passed += 1.0f / 60.0f) {
+        scene.update(forward, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear();
+    }
+    REQUIRE_FALSE(scene.shipInsideDefence());
+
+    fireAtTinyMeteoroid(scene);
+    REQUIRE(scene.score().value() == pointsFor(MeteoroidSize::Tiny) / 2);
+}

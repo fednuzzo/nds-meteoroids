@@ -58,7 +58,11 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     meteoroidField_.update(sceneSeconds, bounds_, difficulty_, ship, exploration_.radius);
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
-    meteoroidField_.hitWith(lasers_, difficulty_);
+    // Every meteoroid hit scores the points of its size, half of them out of
+    // the defence sphere.
+    for (const MeteoroidSize size : meteoroidField_.hitWith(lasers_, difficulty_)) {
+        score_.add(pointsFor(size, shipInsideDefence()));
+    }
 
     if (shipLife_.alive()) {
         guardShip(sceneSeconds);
@@ -145,6 +149,7 @@ void DebugScene::reset()
     meteoroidField_.clear();
     shield_.reset();
     shipLife_.reset();
+    score_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -273,6 +278,11 @@ const FreeCamera& DebugScene::camera() const
 const BoundsSphere& DebugScene::bounds() const
 {
     return bounds_;
+}
+
+const Score& DebugScene::score() const
+{
+    return score_;
 }
 
 bool DebugScene::shipInsideDefence() const
