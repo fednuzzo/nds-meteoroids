@@ -92,8 +92,15 @@ title.
     by flying into it, and shooting it does nothing. The shield recharge, a
     light blue shield in the coin, fills the shield at once. When bonuses
     show up in the game is still to be decided.
+  - The campaign opens with a tutorial (`NDS-METEOR-67`, `NDS-METEOR-68` to
+    `NDS-METEOR-91`): "Nuova campagna", the choice of the level, a briefing,
+    then seven micro missions, each with its objective: looking round,
+    moving, shooting, the first meteoroid, the shield, out of the defence
+    sphere and defending the sphere. There is no game over: a destroyed ship
+    comes back at the centre. A last screen closes it, with a victory
+    jingle, and goes back to the title.
 - Still to be decided, so still the baseline: the lives and the rest of the
-  campaign.
+  campaign after the tutorial.
 
 ## Look
 
