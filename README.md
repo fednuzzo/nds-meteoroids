@@ -281,20 +281,33 @@ tests are not built there; they run on the Mac.
 
 ## Building a package
 
-To play on another Mac, make a disk image of the app:
+To play on another computer, make the packages. One command builds the Mac
+and Windows, runs the tests and makes both (it needs MinGW-w64, see
+"Building for Windows"):
 
 ```sh
-cmake --build build --target package
+scripts/packages.sh
 ```
 
-It writes `build/Meteoroids-0.8.dmg` (the number is the game's version).
-Copy it to the other Mac (macOS 26.0 or later, Apple Silicon), open it and
-drag Meteoroids onto Applications. The app is signed with a local signature,
-not by an Apple developer account, so the first time macOS refuses to open
-it: open System Settings → Privacy & Security, and under "Security" choose
-"Open Anyway" for Meteoroids (or, in a terminal,
-`xattr -dr com.apple.quarantine /Applications/Meteoroids.app`). From then on
-it opens with a double-click. The disk image never goes into the repository.
+It writes them into `dist/` (the number is the game's version):
+
+- `Meteoroids-0.9-macos-arm64.dmg`, for a Mac (macOS 26.0 or later, Apple
+  Silicon): open it and drag Meteoroids onto Applications. The app is signed
+  with a local signature, not by an Apple developer account, so the first
+  time macOS refuses to open it: open System Settings → Privacy & Security,
+  and under "Security" choose "Open Anyway" for Meteoroids (or, in a
+  terminal, `xattr -dr com.apple.quarantine /Applications/Meteoroids.app`).
+  From then on it opens with a double-click.
+- `Meteoroids-0.9-windows-x64.zip`, for a Windows PC (Windows 10 or later,
+  64-bit): unzip it anywhere and start `Meteoroids.exe` in the `Meteoroids`
+  folder. The game is not signed, so the first time Windows SmartScreen
+  says it protected the PC: choose "More info" ("Ulteriori informazioni"),
+  then "Run anyway" ("Esegui comunque").
+
+Either can also be made alone, in its build folder:
+`cmake --build build --target package` for the Mac,
+`cmake --build build-windows --target package` for Windows. The packages
+never go into the repository.
 
 ## Running the tests
 

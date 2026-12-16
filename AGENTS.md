@@ -180,14 +180,23 @@ title.
 - One exception from the past: `develop-0.1` was cut from `main`, because
   `develop` did not exist yet.
 
-## The package for another Mac
+## The packages
 
-`cmake --build build --target package` makes `build/Meteoroids-<version>.dmg`
-(CPack's DragNDrop, no new dependency): the app, signed with a local
-signature (`codesign --sign -`, no Apple account), and a link to
-Applications (`NDS-METEOR-98`). It stays in the build folder and never goes
-into the repository. On another Mac macOS asks once to allow it (System
-Settings → Privacy & Security → Open Anyway); the README says how.
+`scripts/packages.sh` makes both packages and copies them into `dist/`
+(`NDS-METEOR-103`); `cmake --build <folder> --target package` makes either
+one in its build folder. Neither ever goes into the repository.
+
+- For the Mac, `Meteoroids-<version>-macos-arm64.dmg` (CPack's DragNDrop,
+  no new dependency): the app, signed with a local signature
+  (`codesign --sign -`, no Apple account), and a link to Applications
+  (`NDS-METEOR-98`). On another Mac macOS asks once to allow it (System
+  Settings → Privacy & Security → Open Anyway).
+- For Windows, `Meteoroids-<version>-windows-x64.zip` (CPack's ZIP, no new
+  dependency): one folder, `Meteoroids`, with `Meteoroids.exe` and its
+  `assets`. It is not signed: the first time Windows SmartScreen asks to
+  confirm ("More info" → "Run anyway").
+
+The README says how to open both.
 
 ## Releasing a version
 
