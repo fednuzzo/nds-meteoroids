@@ -1,8 +1,8 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
-#include "game/home_arrow.h"
 #include "game/shield_icon.h"
+#include "game/target_marker.h"
 #include "game/ui_scale.h"
 #include "laser_view.h"
 #include "meteoroid_view.h"
@@ -17,6 +17,8 @@
 #include "rlgl.h"
 
 #include <algorithm>
+#include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -261,51 +263,81 @@ void drawShieldWarning(Vector2 reticle, float ringRadius, const UiScale& scale)
     DrawCircleV(onScreen({0.5f, look::dotAt}), markWidth * 0.6f, black);
 }
 
-// Round the reticle's middle, the arrow towards the defence sphere's
-// centre and, beyond its tip, how far it is.
-void drawHomeArrow(Vector2 middle, ScreenDirection way, float distance, const UiScale& scale)
+// The distance to a target, written `gap` pixels beyond `from` along `along`,
+// centred on that line.
+void drawTargetDistance(float distance, Vector2 from, Vector2 along, const UiScale& scale,
+    Color colour)
 {
-    namespace look = home_arrow;
-    const auto ring = static_cast<float>(scale.px(look::ringRadius));
-    const auto length = static_cast<float>(scale.px(look::length));
-    const auto halfWidth = static_cast<float>(scale.px(look::width)) / 2.0f;
-    const Vector2 along{way.right, way.down};
-    const Vector2 across{-way.down, way.right};
-    const Vector2 base{middle.x + along.x * ring, middle.y + along.y * ring};
-    const Vector2 tip{base.x + along.x * length, base.y + along.y * length};
-    const Vector2 left{base.x + across.x * halfWidth, base.y + across.y * halfWidth};
-    const Vector2 right{base.x - across.x * halfWidth, base.y - across.y * halfWidth};
-    const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
-        static_cast<unsigned char>(255.0f * look::opacity)};
-
-    rlDrawRenderBatchActive();
-    rlDisableBackfaceCulling();
-    DrawTriangle(tip, left, right, colour);
-    rlDrawRenderBatchActive();
-    rlEnableBackfaceCulling();
-    const float thickness = std::max(1.0f, scale.factor());
-    const Color edge = Fade(BLACK, look::opacity);
-    DrawLineEx(tip, left, thickness, edge);
-    DrawLineEx(left, right, thickness, edge);
-    DrawLineEx(right, tip, thickness, edge);
-
-    // The distance just beyond the tip, centred on the arrow's line.
-    const std::string text = homeDistanceText(distance);
-    const int fontSize = scale.px(look::fontSize);
+    const std::string text = targetDistanceText(distance);
+    const int fontSize = scale.px(target_marker::fontSize);
     const float textWidth = static_cast<float>(MeasureText(text.c_str(), fontSize));
     const float textHeight = static_cast<float>(fontSize);
-    const float reach = static_cast<float>(scale.px(look::textGap))
+    const float reach = static_cast<float>(scale.px(target_marker::textGap))
         + 0.5f * (std::abs(along.x) * textWidth + std::abs(along.y) * textHeight);
-    const Vector2 at{tip.x + along.x * reach, tip.y + along.y * reach};
+    const Vector2 at{from.x + along.x * reach, from.y + along.y * reach};
     DrawText(text.c_str(), static_cast<int>(at.x - textWidth / 2.0f),
         static_cast<int>(at.y - textHeight / 2.0f), fontSize, colour);
 }
 
+// A filled triangle with a thin dark edge, whichever way round it turns.
+void drawOutlinedTriangle(Vector2 a, Vector2 b, Vector2 c, Color fill, const UiScale& scale)
+{
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    DrawTriangle(a, b, c, fill);
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+    const float thickness = std::max(1.0f, scale.factor());
+    const Color edge = Fade(BLACK, target_marker::opacity);
+    DrawLineEx(a, b, thickness, edge);
+    DrawLineEx(b, c, thickness, edge);
+    DrawLineEx(c, a, thickness, edge);
+}
+
+// A target (src/game/target_marker): in view, a light blue diamond right on
+// it; out of view, an arrow circling the reticle's `middle`, pointing the
+// way to turn. Either way its distance is written beside it.
+void drawTargetMarker(const TargetMarker& target, Vector2 middle, const UiScale& scale)
+{
+    namespace look = target_marker;
+    const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
+        static_cast<unsigned char>(255.0f * look::opacity)};
+
+    if (target.inView) {
+        const Vector2 at{target.across * static_cast<float>(GetScreenWidth()),
+            target.down * static_cast<float>(GetScreenHeight())};
+        const auto size = static_cast<float>(scale.px(look::markerSize));
+        const auto corners = targetMarkerCorners();
+        auto corner = [&](std::size_t i) {
+            return Vector2{at.x + corners[i].right * size, at.y + corners[i].down * size};
+        };
+        // The diamond's outline only, so the target itself shows through.
+        const float thickness = std::max(2.0f, 2.0f * scale.factor());
+        for (std::size_t i = 0; i < corners.size(); ++i) {
+            DrawLineEx(corner(i), corner((i + 1) % corners.size()), thickness, colour);
+        }
+        drawTargetDistance(target.distance, {at.x, at.y + 0.5f * size}, {0.0f, 1.0f}, scale, colour);
+        return;
+    }
+
+    const auto ring = static_cast<float>(scale.px(look::ringRadius));
+    const auto length = static_cast<float>(scale.px(look::arrowLength));
+    const auto halfWidth = static_cast<float>(scale.px(look::arrowWidth)) / 2.0f;
+    const Vector2 along{target.arrow.right, target.arrow.down};
+    const Vector2 across{-along.y, along.x};
+    const Vector2 base{middle.x + along.x * ring, middle.y + along.y * ring};
+    const Vector2 tip{base.x + along.x * length, base.y + along.y * length};
+    const Vector2 left{base.x + across.x * halfWidth, base.y + across.y * halfWidth};
+    const Vector2 right{base.x - across.x * halfWidth, base.y - across.y * halfWidth};
+    drawOutlinedTriangle(tip, left, right, colour, scale);
+    drawTargetDistance(target.distance, tip, along, scale, colour);
+}
+
 // The reticle where the guns are aiming, unless that point is behind the eye,
 // with the shield's icon beside it, the warning when the shield cannot
-// charge, and, out of the defence sphere, the arrow back to its centre.
+// charge, and the marker of the target there is, if any.
 void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
-    bool insideDefence, Vec3 home, float homeDistance, const UiScale& scale)
+    bool insideDefence, const std::optional<TargetMarker>& target, const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -327,8 +359,8 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
     if (showShieldWarning(insideDefence)) {
         drawShieldWarning(middle, radius, scale);
     }
-    if (!insideDefence) {
-        drawHomeArrow(middle, homeArrowDirection(view, home), homeDistance, scale);
+    if (target) {
+        drawTargetMarker(*target, middle, scale);
     }
 }
 
@@ -418,8 +450,16 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 
     if (toggles.aim && shipThere) {
+        // Out of the defence sphere, its centre is the target to find.
+        std::optional<TargetMarker> target;
+        if (!debugScene.shipInsideDefence()) {
+            const float aspect = static_cast<float>(GetScreenWidth())
+                / static_cast<float>(GetScreenHeight());
+            target = targetMarker(view, debugScene.bounds().centre,
+                ship_view::verticalFieldOfViewDegrees, aspect);
+        }
         drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(),
-            debugScene.shipInsideDefence(), debugScene.bounds().centre, shipDistance, scale);
+            debugScene.shipInsideDefence(), target, scale);
     }
 
     const int labelSize = scale.px(labelFontSize);
