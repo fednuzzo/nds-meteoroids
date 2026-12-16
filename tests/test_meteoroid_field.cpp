@@ -47,8 +47,8 @@ int flyUntilHit(MeteoroidField& field, Lasers& lasers, Difficulty difficulty)
 {
     for (int i = 0; i < 120 && !lasers.inFlight().empty(); ++i) {
         lasers.update(frame, bounds);
-        if (const int hits = field.hitWith(lasers, difficulty)) {
-            return hits;
+        if (const auto hits = field.hitWith(lasers, difficulty); !hits.empty()) {
+            return static_cast<int>(hits.size());
         }
     }
     return 0;
@@ -592,4 +592,17 @@ TEST_CASE("a meteoroid far from the centre stays while it is near the ship, and 
         field.update(frame, bounds, Difficulty::Easy, ship, 200.0f);
     }
     REQUIRE_FALSE(rockIsThere());
+}
+
+TEST_CASE("the lasers say the size of each meteoroid they hit, for the score")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    Lasers lasers = firedAt(field.meteoroids()[0].position);
+    std::vector<MeteoroidSize> hits;
+    for (int i = 0; i < 120 && hits.empty() && !lasers.inFlight().empty(); ++i) {
+        lasers.update(frame, bounds);
+        hits = field.hitWith(lasers, Difficulty::Easy);
+    }
+    REQUIRE(hits == std::vector<MeteoroidSize>{MeteoroidSize::Large});
 }

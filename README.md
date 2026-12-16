@@ -97,6 +97,10 @@ then they fade away far off. A laser that touches a meteoroid vanishes, and the
 meteoroid breaks into two of the next size down, flying off on either side of
 its way, as many times as the level of difficulty says; the last size of the
 level, hit, simply vanishes. The panel counts the meteoroids destroyed too.
+Every meteoroid hit scores the points of its size, large 50, medium 100,
+normal 150, small 200, tiny 250, half of them while the ship is out of the
+defence sphere; the score shows top right like an old arcade, eight digits
+from 00000000, always, and R sets it back to zero.
 Two meteoroids that touch bounce off each other, whole: the larger turns less,
 the smaller more, and each flies on at the speed of its size.
 The ship has a shield, a see-through bubble that guards it only while fully

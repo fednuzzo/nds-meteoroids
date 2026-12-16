@@ -1,6 +1,7 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
+#include "game/score.h"
 #include "game/shield_icon.h"
 #include "game/target_marker.h"
 #include "game/ui_scale.h"
@@ -28,6 +29,9 @@ namespace {
 // Sizes in the 3D scene are in world units and need no scaling.
 constexpr int labelFontSize = 24;
 constexpr int labelTop = 16;
+// The score, top right like an old arcade (NDS-METEOR-66).
+constexpr int scoreFontSize = 36;
+constexpr int scoreMargin = 16;
 
 constexpr float centreMarkerLength = 1.0f;
 constexpr int sphereCircleSegments = 64;
@@ -465,6 +469,12 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     const int labelSize = scale.px(labelFontSize);
     const int labelX = (GetScreenWidth() - MeasureText(DebugScene::labelText, labelSize)) / 2;
     DrawText(DebugScene::labelText, labelX, scale.px(labelTop), labelSize, YELLOW);
+
+    // The score is always there, whatever the options say.
+    const std::string score = scoreText(debugScene.score().value());
+    const int scoreSize = scale.px(scoreFontSize);
+    const int scoreX = GetScreenWidth() - scale.px(scoreMargin) - MeasureText(score.c_str(), scoreSize);
+    DrawText(score.c_str(), scoreX, scale.px(scoreMargin), scoreSize, WHITE);
 
     if (toggles.infoPanel) {
         drawInfoPanel(debugScene, scale);
