@@ -10,9 +10,10 @@
 
 // The user's settings, saved to a JSON file and read back the next time the
 // game starts (ADR-8). Plain C++: no raylib here, so it can be tested
-// without a window. The file lives in the user's folder,
-// ~/Library/Application Support/Meteoroids (NDS-METEOR-96): inside the app
-// nothing may be written.
+// without a window. The file lives in the user's data folder: on the Mac
+// ~/Library/Application Support/Meteoroids (NDS-METEOR-96), since inside the
+// app nothing may be written; on Windows %APPDATA%\Meteoroids
+// (NDS-METEOR-101).
 //
 // The file looks like this:
 //   { "sfera_dei_confini": true, "riferimento_al_centro": true,
@@ -61,11 +62,19 @@ Settings loadSettings(const std::filesystem::path& path);
 // not be written; the game goes on anyway.
 bool saveSettings(const std::filesystem::path& path, const Settings& settings);
 
-// Where the settings live (NDS-METEOR-96, ADR-8).
+// Where the settings live (NDS-METEOR-96, NDS-METEOR-101, ADR-8).
 
-// The folder of the settings, given the user's home folder:
+// The name of the settings' folder, the same on every platform.
+inline constexpr const char* settingsFolderName = "Meteoroids";
+
+// On the Mac, the folder of the settings given the user's home folder:
 // <home>/Library/Application Support/Meteoroids.
 std::filesystem::path settingsDirectory(const std::filesystem::path& home);
+
+// On Windows, the folder of the settings given the user's data folder
+// (%APPDATA%, usually C:\Users\<name>\AppData\Roaming):
+// <appData>\Meteoroids.
+std::filesystem::path windowsSettingsDirectory(const std::filesystem::path& appData);
 
 // Where an older game kept its settings, given the folder of the executable:
 // next to it and, when it is inside an app (…/X.app/Contents/MacOS), next to

@@ -214,14 +214,28 @@ void applyGraphics(const GraphicsSettings& graphics)
 // drawing in src/view.
 int main()
 {
-    // The user's settings live in ~/Library/Application Support/Meteoroids:
-    // read now, written again whenever an option changes (ADR-8). A file an
-    // older game kept next to itself is brought over once (NDS-METEOR-96).
-    // Without a home folder they stay next to the executable, as before.
+    // The user's settings live in the user's data folder, on the Mac
+    // ~/Library/Application Support/Meteoroids and on Windows
+    // %APPDATA%\Meteoroids (NDS-METEOR-101): read now, written again whenever
+    // an option changes (ADR-8). A file an older game kept next to itself is
+    // brought over once (NDS-METEOR-96). Without that folder they stay next
+    // to the executable, as before.
     const std::filesystem::path executableDirectory(GetApplicationDirectory());
     std::filesystem::path settingsPath = executableDirectory / settingsFileName;
-    if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
-        const std::filesystem::path wanted = settingsDirectory(home) / settingsFileName;
+#ifdef _WIN32
+    // Read as wide characters, so that a user name with accents still works.
+    const wchar_t* appData = _wgetenv(L"APPDATA");
+    const bool hasDataFolder = appData != nullptr && *appData != L'\0';
+    const std::filesystem::path dataFolder =
+        hasDataFolder ? windowsSettingsDirectory(appData) : std::filesystem::path();
+#else
+    const char* home = std::getenv("HOME");
+    const bool hasDataFolder = home != nullptr && *home != '\0';
+    const std::filesystem::path dataFolder =
+        hasDataFolder ? settingsDirectory(home) : std::filesystem::path();
+#endif
+    if (hasDataFolder) {
+        const std::filesystem::path wanted = dataFolder / settingsFileName;
         if (prepareSettingsFile(wanted, olderSettingsFiles(executableDirectory))) {
             settingsPath = wanted;
         }
