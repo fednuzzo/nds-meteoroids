@@ -32,7 +32,7 @@ The options are reached from the title and from the pause menu. They have three
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel, the stars, the sun, the planets, the ship, the reticle and the buoys, each ON or OFF) and "Gioco" (the level of
+panel, the stars, the sun, the planets, the ship, the reticle, the buoys and the objectives' panel, each ON or OFF) and "Gioco" (the level of
 difficulty: Facile, Normale, Difficile or Estrema, which says how many times a
 meteoroid that is hit breaks apart). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
@@ -127,7 +127,11 @@ to the left, to the right, above and behind. Each is a small wireframe
 octahedron, glowing and slowly turning, yellow until it is found: keep the
 reticle on it for a second and it turns green on the way, and stays green.
 One the reticle leaves too soon goes back to yellow; R makes them all
-yellow again.
+yellow again. On the left, under the info panel (or in its place when it is
+off), the objectives' panel shows a trial objective: its name in yellow,
+"Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
+il mouse", the count of the buoys found so far, and "Completato" in green
+once all four are found.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

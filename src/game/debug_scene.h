@@ -9,6 +9,7 @@
 #include "free_camera.h"
 #include "lasers.h"
 #include "meteoroid_field.h"
+#include "objective_panel.h"
 #include "menu.h"
 #include "pause_menu.h"
 #include "planet.h"
@@ -162,6 +163,9 @@ public:
     // each for a second. They follow the scene's time; R makes them yellow
     // again.
     const Buoys& buoys() const;
+    // A trial objective for the objectives' panel: find the four buoys,
+    // counted as they are found, reached when all four are.
+    Objective objective() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 

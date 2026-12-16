@@ -49,6 +49,7 @@ add_library(meteoroids_logic STATIC
     src/game/meteoroid_field.cpp
     src/game/meteoroid_hits.cpp
     src/game/noise.cpp
+    src/game/objective_panel.cpp
     src/game/now_playing.cpp
     src/game/options_menu.cpp
     src/game/options_screen.cpp
@@ -76,6 +77,7 @@ add_library(meteoroids_logic STATIC
     src/game/studio_badge.cpp
     src/game/sun_light.cpp
     src/game/target_marker.cpp
+    src/game/text_wrap.cpp
     src/game/title_screen.cpp
     src/game/twinkle.cpp
     src/game/ui_scale.cpp
@@ -94,6 +96,7 @@ add_executable(meteoroids
     src/view/meteoroid_view.cpp
     src/view/shield_view.cpp
     src/view/now_playing_view.cpp
+    src/view/objective_panel_view.cpp
     src/view/options_view.cpp
     src/view/planet_view.cpp
     src/view/ship_view.cpp
@@ -150,6 +153,7 @@ add_executable(meteoroids_tests
     tests/test_meteoroid_field.cpp
     tests/test_meteoroid_hits.cpp
     tests/test_noise.cpp
+    tests/test_objective_panel.cpp
     tests/test_now_playing.cpp
     tests/test_options_menu.cpp
     tests/test_options_screen.cpp
@@ -177,6 +181,7 @@ add_executable(meteoroids_tests
     tests/test_studio_badge.cpp
     tests/test_sun_light.cpp
     tests/test_target_marker.cpp
+    tests/test_text_wrap.cpp
     tests/test_title_screen.cpp
     tests/test_twinkle.cpp
     tests/test_ui_scale.cpp

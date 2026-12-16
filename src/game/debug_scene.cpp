@@ -201,6 +201,18 @@ const Buoys& DebugScene::buoys() const
     return buoys_;
 }
 
+Objective DebugScene::objective() const
+{
+    Objective objective;
+    objective.name = "Guardati intorno";
+    objective.description = "Individua i 4 indicatori muovendo il mouse";
+    objective.counterLabel = "Indicatori individuati";
+    objective.done = buoys_.spottedCount();
+    objective.total = static_cast<int>(buoys_.buoys().size());
+    objective.completed = objective.done == objective.total;
+    return objective;
+}
+
 Vec3 DebugScene::firstGaze()
 {
     return normalized(Vec3{-0.4f, -0.12f, -0.9f});
