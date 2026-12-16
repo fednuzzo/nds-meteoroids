@@ -142,3 +142,19 @@ TEST_CASE("the grid shows round the ship only, as strongly as the edge warns")
     const Vec3 between = ship + Vec3{(clearReach + fadedReach) / 2.0f, 0.0f, 0.0f};
     REQUIRE_THAT(gridOpacityAt(between, ship, 1.0f), WithinAbs(0.5, tolerance));
 }
+
+TEST_CASE("the grid of the exploration edge is fine, its cells under 20 units across")
+{
+    using namespace exploration_edge;
+    const BoundsSphere wide{{}, 200.0f};
+    const auto lines = gridLines(wide, meridians, parallels, segmentsPerLine);
+
+    // Across the equator, between two neighbouring meridians.
+    const std::size_t middle = lines[0].size() / 2;
+    REQUIRE(length(lines[0][middle] - lines[1][middle]) < 20.0f);
+    // Between two neighbouring parallels, along a meridian.
+    const std::size_t firstParallel = static_cast<std::size_t>(meridians);
+    REQUIRE(length(lines[firstParallel][0] - lines[firstParallel + 1][0]) < 20.0f);
+    // And each line stays round: its stretches are short too.
+    REQUIRE(length(lines[0][middle] - lines[0][middle + 1]) < 10.0f);
+}

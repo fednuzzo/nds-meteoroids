@@ -24,9 +24,9 @@ namespace exploration_edge {
 // How far from the edge the grid starts to show.
 constexpr float warningDistance = 40.0f;
 // The grid: meridians all round, and parallels from pole to pole.
-constexpr int meridians = 36;  // one every 10 degrees
-constexpr int parallels = 17;  // one every 10 degrees, poles left out
-constexpr int segmentsPerLine = 72;
+constexpr int meridians = 72;  // one every 5 degrees
+constexpr int parallels = 35;  // one every 5 degrees, poles left out
+constexpr int segmentsPerLine = 144;
 // Round the ship the grid is at full strength out to `clearReach`, then
 // fades out by `fadedReach`: only the stretch of edge ahead of the ship shows.
 constexpr float clearReach = 30.0f;
