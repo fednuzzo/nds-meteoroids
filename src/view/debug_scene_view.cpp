@@ -8,6 +8,7 @@
 #include "game/ui_scale.h"
 #include "laser_view.h"
 #include "meteoroid_view.h"
+#include "objective_panel_view.h"
 #include "menu_view.h"
 #include "planet_view.h"
 #include "shield_view.h"
@@ -404,8 +405,8 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
 }
 
 // The info panel in the top-left corner: a dark, see-through box with the
-// lines of text composed by the game logic.
-void drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
+// lines of text composed by the game logic. Says where its bottom edge is.
+int drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
 {
     const std::vector<std::string> lines =
         debugPanelLines(debugPanelData(debugScene, GetFPS()));
@@ -430,6 +431,7 @@ void drawInfoPanel(const DebugScene& debugScene, const UiScale& scale)
         DrawText(line.c_str(), left + padding, top + padding + i * lineHeight,
             fontSize, WHITE);
     }
+    return top + height;
 }
 
 } // namespace
@@ -517,8 +519,14 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     const int scoreX = GetScreenWidth() - scale.px(scoreMargin) - MeasureText(score.c_str(), scoreSize);
     DrawText(score.c_str(), scoreX, scale.px(scoreMargin), scoreSize, WHITE);
 
+    // The objectives' panel goes where the info panel is, or under it when
+    // both show.
+    int objectiveTop = scale.px(objective_panel::top);
     if (toggles.infoPanel) {
-        drawInfoPanel(debugScene, scale);
+        objectiveTop = drawInfoPanel(debugScene, scale) + scale.px(objective_panel::gapBelowInfoPanel);
+    }
+    if (toggles.objectives) {
+        drawObjectivePanel(debugScene.objective(), objectiveTop, scale);
     }
 
     if (showPauseMenu && debugScene.pauseMenu().isOpen()) {

@@ -16,7 +16,7 @@ struct SettingKey {
     bool DebugToggles::*toggle;
 };
 
-constexpr std::array<SettingKey, 9> settingKeys = {{
+constexpr std::array<SettingKey, 10> settingKeys = {{
     {"sfera_dei_confini", &DebugToggles::boundsSphere},
     {"riferimento_al_centro", &DebugToggles::centreMarker},
     {"pannello_informazioni", &DebugToggles::infoPanel},
@@ -26,6 +26,7 @@ constexpr std::array<SettingKey, 9> settingKeys = {{
     {"navetta", &DebugToggles::ship},
     {"mirino", &DebugToggles::aim},
     {"boe", &DebugToggles::buoys},
+    {"obiettivi", &DebugToggles::objectives},
 }};
 
 // The graphics settings' names in the file.

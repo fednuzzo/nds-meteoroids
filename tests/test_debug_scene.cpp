@@ -729,3 +729,23 @@ TEST_CASE("R makes the buoys yellow again")
     scene.update(reset, 0.0f);
     REQUIRE(scene.buoys().spottedCount() == 0);
 }
+
+TEST_CASE("the trial objective counts the buoys found, and is reached with all four")
+{
+    DebugScene scene;
+    Objective objective = scene.objective();
+    REQUIRE(objective.name == "Guardati intorno");
+    REQUIRE(objective.description == "Individua i 4 indicatori muovendo il mouse");
+    REQUIRE(objective.done == 0);
+    REQUIRE(objective.total == 4);
+    REQUIRE_FALSE(objective.completed);
+
+    scene.meteoroidFieldForTests().clear();
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f);
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 1);
+
+    turnRight(scene, std::numbers::pi_v<float>); // towards -X
+    wait(scene, 1.2f);
+    REQUIRE(scene.objective().done == 2);
+}

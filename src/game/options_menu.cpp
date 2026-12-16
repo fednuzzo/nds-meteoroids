@@ -11,7 +11,7 @@ struct OptionEntry {
     bool DebugToggles::*toggle;
 };
 
-constexpr std::array<OptionEntry, 9> optionEntries = {{
+constexpr std::array<OptionEntry, 10> optionEntries = {{
     {OptionsMenu::boundsSphereLabel, &DebugToggles::boundsSphere},
     {OptionsMenu::centreMarkerLabel, &DebugToggles::centreMarker},
     {OptionsMenu::infoPanelLabel, &DebugToggles::infoPanel},
@@ -21,6 +21,7 @@ constexpr std::array<OptionEntry, 9> optionEntries = {{
     {OptionsMenu::shipLabel, &DebugToggles::ship},
     {OptionsMenu::aimLabel, &DebugToggles::aim},
     {OptionsMenu::buoysLabel, &DebugToggles::buoys},
+    {OptionsMenu::objectivesLabel, &DebugToggles::objectives},
 }};
 
 std::vector<std::string> entryTexts(const DebugToggles& toggles)
