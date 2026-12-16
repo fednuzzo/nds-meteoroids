@@ -96,6 +96,9 @@ public:
 
     // How much of the scene's time has passed since the start.
     float elapsedSeconds() const;
+    // How many pairs of lasers the ship fired in the last update (0 or 1):
+    // the game plays the shot's sound for each (src/game/laser_sound).
+    int shotsFired() const;
 
     const FreeCamera& camera() const;
     // The defence sphere: the meteoroids cross it, and the lasers reach as
@@ -170,4 +173,5 @@ private:
     RingCourse rings_;                          // passed by the ship's moves
     std::optional<MissionDirector> mission_;    // the mission, once started
     float elapsed_ = 0.0f;                      // the scene's time so far
+    int shotsFired_ = 0;                        // in the last update
 };

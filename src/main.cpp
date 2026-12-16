@@ -3,6 +3,7 @@
 #include "game/briefing.h"
 #include "game/debug_scene.h"
 #include "game/difficulty_screen.h"
+#include "game/laser_sound.h"
 #include "game/menu_sound.h"
 #include "game/mission_scene.h"
 #include "game/now_playing.h"
@@ -30,6 +31,7 @@
 
 #include <ctime>
 #include <filesystem>
+#include <vector>
 
 namespace {
 
@@ -237,6 +239,29 @@ int main()
             SetSoundVolume(click, menuClickSound.volume);
         }
     }
+    // The shot of the lasers (NDS-METEOR-77): a few voices of the same sound,
+    // so that a new shot does not cut the one before short.
+    const std::filesystem::path shotPath =
+        std::filesystem::path(GetApplicationDirectory()) / laserShotSound.file;
+    Sound shot{};
+    std::vector<Sound> shotVoices;
+    if (IsAudioDeviceReady() && FileExists(shotPath.c_str())) {
+        shot = LoadSound(shotPath.c_str());
+        if (IsSoundValid(shot)) {
+            for (int i = 0; i < laser_sound::voices; ++i) {
+                shotVoices.push_back(LoadSoundAlias(shot));
+                SetSoundVolume(shotVoices.back(), laserShotSound.volume);
+            }
+        }
+    }
+    std::size_t nextShotVoice = 0;
+    // Plays the shot once for each pair of lasers the flight fired.
+    auto playShots = [&](const Flight& flight) {
+        for (int i = 0; i < flight.shotsFired() && !shotVoices.empty(); ++i) {
+            PlaySound(shotVoices[nextShotVoice]);
+            nextShotVoice = (nextShotVoice + 1) % shotVoices.size();
+        }
+    };
     // Clicks if a menu was used in this frame; Esc only where it does something.
     auto clickIfUsed = [&](const MenuInput& input, bool escCounts = true) {
         if (clickLoaded && menuClicks(input, escCounts)) {
@@ -356,6 +381,7 @@ int main()
                     clickIfUsed(input.menu);
                 }
                 const MissionSceneRequest request = missionScene.update(input, GetFrameTime());
+                playShots(missionScene.flight());
                 screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
                 if (request == MissionSceneRequest::OpenOptions) {
                     const Resolution screenNow = screenSize();
@@ -369,6 +395,7 @@ int main()
                     clickIfUsed(input.menu);
                 }
                 const DebugSceneRequest request = debugScene.update(input, GetFrameTime());
+                playShots(debugScene.flight());
                 screenInput.backToTitleChosen =
                     request == DebugSceneRequest::BackToTitle;
                 if (request == DebugSceneRequest::OpenOptions) {
@@ -432,6 +459,12 @@ int main()
     }
     if (clickLoaded) {
         UnloadSound(click);
+    }
+    for (Sound& voice : shotVoices) {
+        UnloadSoundAlias(voice);
+    }
+    if (!shotVoices.empty()) {
+        UnloadSound(shot);
     }
     CloseAudioDevice();
     unloadPlanets();

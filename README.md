@@ -98,7 +98,8 @@ ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
 keys are let go. A left click fires a pair of red, glowing lasers from its guns towards the
-reticle, with a short flash at each muzzle, up to three pairs a second; each
+reticle, with a short flash at each muzzle and the sound of the shot
+("Laser" by ahmed_abdulaal, from Pixabay), up to three pairs a second; each
 laser flies four times the defence sphere's radius (200 units), past its edge, and
 follows the scene's time. Meteoroids, each a lump of rock of its own,
 come from far away, fading in, and fly straight through the defence sphere

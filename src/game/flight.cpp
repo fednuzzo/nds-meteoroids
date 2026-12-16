@@ -6,6 +6,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     Difficulty difficulty)
 {
     const MissionRules allowed = rules();
+    shotsFired_ = 0;
 
     // While the ship is destroyed nothing moves it and nothing fires.
     if (shipLife_.alive()) {
@@ -89,8 +90,8 @@ void Flight::steerShip(const FlightInput& input, float seconds, const MissionRul
     const float goingForward = dot(motion_.velocity(), camera_.forward()) / ShipMotion::topSpeed;
     bank_.update(camera_.yaw() - yawBefore, goingForward, seconds);
 
-    if (input.fire && rules.canFire) {
-        lasers_.fire(ship_, shipPose(), aimPoint());
+    if (input.fire && rules.canFire && lasers_.fire(ship_, shipPose(), aimPoint())) {
+        ++shotsFired_;
     }
 }
 
@@ -172,6 +173,11 @@ MissionRules Flight::rules() const
 float Flight::elapsedSeconds() const
 {
     return elapsed_;
+}
+
+int Flight::shotsFired() const
+{
+    return shotsFired_;
 }
 
 SceneLight Flight::sceneLight(Vec3 centre)
