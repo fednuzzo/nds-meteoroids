@@ -79,7 +79,9 @@ title.
     is a target, marked on the screen when in view and pointed at by an
     arrow round the reticle when not, with the distance beside it. In the
     debug scene the sphere's circles grow bolder from afar; a mission does
-    not draw them (`NDS-METEOR-72`).
+    not draw them (`NDS-METEOR-72`), but in the phases that show it the
+    defence sphere is a fine see-through grid, for now in "Difendi la
+    sfera" of the tutorial (`NDS-METEOR-91`).
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an

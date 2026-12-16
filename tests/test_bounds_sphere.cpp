@@ -158,3 +158,18 @@ TEST_CASE("the grid of the exploration edge is fine, its cells under 20 units ac
     // And each line stays round: its stretches are short too.
     REQUIRE(length(lines[0][middle] - lines[0][middle + 1]) < 10.0f);
 }
+
+TEST_CASE("the defence sphere's grid is as fine as the exploration edge's, on the sphere itself")
+{
+    const BoundsSphere defence{};
+    const auto grid = gridLines(defence, defence_grid::meridians, defence_grid::parallels,
+        defence_grid::segmentsPerLine);
+    REQUIRE(grid.size() == static_cast<std::size_t>(defence_grid::meridians + defence_grid::parallels));
+    for (const auto& line : grid) {
+        for (const Vec3& point : line) {
+            REQUIRE_THAT(length(point - defence.centre), Catch::Matchers::WithinAbs(defence.radius, 1e-3));
+        }
+    }
+    REQUIRE(defence_grid::meridians == exploration_edge::meridians);
+    REQUIRE(defence_grid::parallels == exploration_edge::parallels);
+}

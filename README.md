@@ -201,7 +201,8 @@ shield holds its charge, with its warning beside the reticle. Back inside,
 following the light blue marker, is the second, and the shield charges
 again. Last, "Difendi la sfera": the true stream of meteoroids at the
 campaign's level, with the shield and the score as ever; ten meteoroids hit,
-of any size, each with a ding ("Meteoroidi colpiti"). After it the tutorial
+of any size, each with a ding ("Meteoroidi colpiti"); here the defence
+sphere shows as a fine, faint light blue grid. After it the tutorial
 stays on "Completato" for now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be

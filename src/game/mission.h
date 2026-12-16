@@ -51,6 +51,8 @@ struct MicroMission {
     // Leaving and coming back: a ring out of the defence sphere to fly
     // through (a first step), then back inside it (the second).
     bool leaveAndReturn = false;
+    // The defence sphere is shown, as a fine see-through grid.
+    bool showDefenceSphere = false;
     MissionRules rules;
 };
 

@@ -104,6 +104,9 @@ public:
     // "Missione aggiornata!": it starts whenever a micro mission does,
     // the first one too, and runs in real time (src/game/mission_notice).
     const MissionNotice& missionNotice() const;
+    // Whether the defence sphere is to be shown as a grid: in the micro
+    // missions that show it.
+    bool showsDefenceSphere() const;
     // Where the tutorial's slow meteoroids still whole are: each is a
     // target the player is pointed to, in yellow.
     std::vector<Vec3> slowMeteoroids() const;

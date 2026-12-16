@@ -33,6 +33,15 @@ constexpr float clearReach = 30.0f;
 constexpr float fadedReach = 90.0f;
 } // namespace exploration_edge
 
+// The defence sphere shown as a fine see-through grid, in the phases of a
+// mission that show it (NDS-METEOR-91): meridians and parallels every 5
+// degrees, like the exploration edge.
+namespace defence_grid {
+constexpr int meridians = 72;
+constexpr int parallels = 35;
+constexpr int segmentsPerLine = 72;
+} // namespace defence_grid
+
 // Seen from out of the defence sphere, its circles are drawn as several
 // rings side by side, so it is easy to spot even from the edge of the
 // exploration sphere (NDS-METEOR-63).
