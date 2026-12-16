@@ -85,7 +85,7 @@ TEST_CASE("after the numbers, the panel lists every key of the scene")
     REQUIRE(anyLineStartsWith(lines, "Tab"));
     REQUIRE(anyLineStartsWith(lines, "Esc"));
     REQUIRE(anyLineStartsWith(lines, "Clic"));
-    REQUIRE(anyLineStartsWith(lines, "Meteoroidi in volo 0, passati 0"));
+    REQUIRE(anyLineStartsWith(lines, "Meteoroidi in volo 0, passati 0, distrutti 0"));
     // The pause menu has taken Backspace's place.
     REQUIRE_FALSE(anyLineStartsWith(lines, "Backspace"));
 }

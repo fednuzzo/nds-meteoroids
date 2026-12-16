@@ -63,6 +63,7 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.sceneSeconds = scene.clock().elapsedSeconds();
     data.meteoroidsInFlight = static_cast<int>(scene.meteoroids().size());
     data.meteoroidsPassed = scene.meteoroidField().passed();
+    data.meteoroidsDestroyed = scene.meteoroidField().destroyed();
     return data;
 }
 
@@ -96,8 +97,8 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         lines.push_back("Tempo: normale");
     }
     lines.push_back(std::format("Tempo della scena {} s", oneDecimal(data.sceneSeconds)));
-    lines.push_back(std::format("Meteoroidi in volo {}, passati {}",
-        data.meteoroidsInFlight, data.meteoroidsPassed));
+    lines.push_back(std::format("Meteoroidi in volo {}, passati {}, distrutti {}",
+        data.meteoroidsInFlight, data.meteoroidsPassed, data.meteoroidsDestroyed));
 
     lines.push_back("");
     lines.insert(lines.end(), keyLines.begin(), keyLines.end());

@@ -84,6 +84,9 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     const float sceneSeconds = clock_.advance(seconds);
     lasers_.update(sceneSeconds, bounds_);
     meteoroidField_.update(sceneSeconds, bounds_);
+    // Once both have moved, the lasers break the meteoroids they touch, as
+    // many times as the level of difficulty says.
+    meteoroidField_.hitWith(lasers_, difficulty_);
     return DebugSceneRequest::None;
 }
 

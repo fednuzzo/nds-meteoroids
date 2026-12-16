@@ -1,7 +1,11 @@
 #include "meteoroid_field.h"
 
+#include "meteoroid_hits.h"
+
 #include <algorithm>
 #include <cmath>
+#include <limits>
+#include <optional>
 
 namespace {
 
@@ -93,10 +97,14 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         const float distance = length(fromCentre);
         meteoroid.visibility = visibilityAt(distance);
+        if (distance < bounds.radius) {
+            meteoroid.entered = true;
+        }
 
-        // Out the other side: wholly outside the sphere, flying away from it.
+        // Out the other side: once in, now wholly outside the sphere, flying
+        // away from it. A piece born outside and going away never entered.
         const bool goingAway = dot(fromCentre, meteoroid.velocity) > 0.0f;
-        if (!meteoroid.gotPast && goingAway
+        if (meteoroid.entered && !meteoroid.gotPast && goingAway
             && distance > bounds.radius + radiusOf(meteoroid.size)) {
             meteoroid.gotPast = true;
             ++passed_;
@@ -111,6 +119,58 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
     });
 }
 
+int MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
+{
+    const std::vector<Laser>& flying = lasers.inFlight();
+    std::vector<std::size_t> spentLasers;
+    std::vector<bool> isHit(meteoroids_.size(), false);
+
+    for (std::size_t l = 0; l < flying.size(); ++l) {
+        const Laser& laser = flying[l];
+        const Vec3 from = laser.sweptFrom();
+        // The first meteoroid on its way, if it touches any.
+        std::optional<std::size_t> first;
+        float firstAlong = std::numeric_limits<float>::max();
+        for (std::size_t m = 0; m < meteoroids_.size(); ++m) {
+            if (!laserHits(from, laser.head, meteoroids_[m])) {
+                continue;
+            }
+            const float along = dot(meteoroids_[m].position - from, laser.direction);
+            if (along < firstAlong) {
+                firstAlong = along;
+                first = m;
+            }
+        }
+        if (first) {
+            isHit[*first] = true;
+            spentLasers.push_back(l);
+        }
+    }
+    if (spentLasers.empty()) {
+        return 0;
+    }
+    lasers.removeAt(spentLasers);
+
+    int hits = 0;
+    std::vector<Meteoroid> remaining;
+    for (std::size_t m = 0; m < meteoroids_.size(); ++m) {
+        if (!isHit[m]) {
+            remaining.push_back(meteoroids_[m]);
+            continue;
+        }
+        ++hits;
+        for (Meteoroid piece : splitOf(meteoroids_[m], difficulty,
+                 static_cast<unsigned int>(random_()))) {
+            piece.id = nextId_;
+            ++nextId_;
+            remaining.push_back(piece);
+        }
+    }
+    meteoroids_ = std::move(remaining);
+    destroyed_ += hits;
+    return hits;
+}
+
 const std::vector<Meteoroid>& MeteoroidField::meteoroids() const
 {
     return meteoroids_;
@@ -121,9 +181,15 @@ int MeteoroidField::passed() const
     return passed_;
 }
 
+int MeteoroidField::destroyed() const
+{
+    return destroyed_;
+}
+
 void MeteoroidField::clear()
 {
     meteoroids_.clear();
     passed_ = 0;
+    destroyed_ = 0;
     sinceSpawn_ = meteoroid_field::spawnSeconds;
 }
