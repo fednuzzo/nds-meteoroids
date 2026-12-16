@@ -1,5 +1,6 @@
 #include "flight.h"
 
+#include <algorithm>
 #include <utility>
 
 void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& input,
@@ -66,15 +67,11 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     if (countsMeteoroids) {
         indicatorsReached_ += hitsNow;
     }
-    // The mission under way counts the buoys found, the rings flown through
-    // and the aliens hit, and moves on when its objective has been reached for a while.
-    if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
-        stageMicroMission();
-    }
-
+    bool shieldKnocked = false;
     if (shipLife_.alive()) {
-        guardShip(sceneSeconds, difficulty);
+        shieldKnocked = guardShip(sceneSeconds, difficulty);
     }
+    indicatorsReached_ += stepShieldDrill(shieldKnocked, bonusesTaken_);
     // Destroyed, the ship comes back at the centre once it has waited and
     // no meteoroid is near: with its shield charged and its gaze as it was.
     // There is no game over.
@@ -83,6 +80,13 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     if (shipLife_.update(sceneSeconds, centreIsClear)) {
         camera_.setPosition(bounds_.centre);
         shield_.reset();
+    }
+
+    // Last, the mission under way counts what was reached in this step
+    // (buoys, rings, aliens, meteoroid hits, the shield drill), and moves on
+    // when its objective has been reached for a while.
+    if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
+        stageMicroMission();
     }
 }
 
@@ -123,7 +127,7 @@ void Flight::steerShip(const FlightInput& input, float seconds, const MissionRul
     }
 }
 
-void Flight::guardShip(float sceneSeconds, Difficulty difficulty)
+bool Flight::guardShip(float sceneSeconds, Difficulty difficulty)
 {
     // The shield charges, but only inside the defence sphere; fully
     // charged, it turns away the first meteoroid that touches it, and is spent.
@@ -134,8 +138,9 @@ void Flight::guardShip(float sceneSeconds, Difficulty difficulty)
     if (shield_.charged()) {
         if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius, shipVelocity)) {
             shield_.hit(*struck);
+            return true;
         }
-        return;
+        return false;
     }
     // Without it, a meteoroid that touches the hull bounces off whole, and
     // the ship is destroyed.
@@ -145,6 +150,59 @@ void Flight::guardShip(float sceneSeconds, Difficulty difficulty)
         motion_.reset();
         bank_.reset();
     }
+    return false;
+}
+
+void Flight::launchDrillMeteoroid()
+{
+    const Vec3 ship = shipPose().position;
+    const Vec3 at = ship + camera_.forward() * tutorial::drillMeteoroidAhead;
+    Meteoroid meteoroid = makeMeteoroid(0, MeteoroidSize::Large, drillMeteoroidSeed, at);
+    meteoroid.velocity = normalized(ship - at) * speedOf(MeteoroidSize::Large);
+    meteoroidField_.add(meteoroid);
+    drillMeteoroidId_ = meteoroidField_.meteoroids().back().id;
+}
+
+int Flight::stepShieldDrill(bool shieldKnocked, int bonusesTaken)
+{
+    switch (drill_) {
+    case DrillStage::None:
+    case DrillStage::Done:
+        return 0;
+    case DrillStage::Incoming: {
+        if (shieldKnocked) {
+            // Turned away: now the recharge shows ahead and higher up, off
+            // the way the meteoroid goes on, so as not to meet it again.
+            drill_ = DrillStage::RechargeOut;
+            const Vec3 way = normalized(camera_.forward() + cross(camera_.right(), camera_.forward()));
+            const Vec3 at = shipPose().position + way * tutorial::drillBonusAhead;
+            bonuses_.add(Bonus{BonusKind::ShieldRecharge, at});
+            return 1;
+        }
+        // Dodged: once it has gone by, another one comes.
+        if (!shipLife_.alive()) {
+            return 0;
+        }
+        const Vec3 ship = shipPose().position;
+        const auto& all = meteoroidField_.meteoroids();
+        const auto it = std::find_if(all.begin(), all.end(),
+            [&](const Meteoroid& m) { return m.id == drillMeteoroidId_; });
+        const bool wentBy = it == all.end()
+            || (dot(it->position - ship, it->velocity) > 0.0f
+                && length(it->position - ship) > tutorial::drillBonusAhead);
+        if (wentBy) {
+            launchDrillMeteoroid();
+        }
+        return 0;
+    }
+    case DrillStage::RechargeOut:
+        if (bonusesTaken > 0) {
+            drill_ = DrillStage::Done;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
 }
 
 void Flight::reset()
@@ -162,6 +220,7 @@ void Flight::reset()
     rings_ = RingCourse{};
     aliens_ = AlienCourse{};
     bonuses_.clear();
+    drill_ = DrillStage::None;
     notice_.stop();
     elapsed_ = 0.0f;
 }
@@ -218,6 +277,14 @@ void Flight::stageMicroMission()
     rings_ = RingCourse(mission_->current().rings);
     aliens_ = AlienCourse(mission_->current().aliens);
     bonuses_.clear();
+    drill_ = DrillStage::None;
+    // The shield drill: a charged shield, and a meteoroid heading for the ship.
+    if (mission_->current().shieldDrill) {
+        meteoroidField_.clear();
+        shield_.reset();
+        launchDrillMeteoroid();
+        drill_ = DrillStage::Incoming;
+    }
     // A slow meteoroid ahead of the ship, alone, drifting across its view.
     if (const auto ahead = mission_->current().slowMeteoroidAhead) {
         meteoroidField_.clear();

@@ -206,7 +206,7 @@ TEST_CASE("the director counts the aliens too towards the objective")
 TEST_CASE("after Spara comes Il primo meteoroide: one large slow one, as many hits as the level makes")
 {
     const Mission mission = tutorialMission({}, Difficulty::Normal);
-    REQUIRE(mission.microMissions.size() == 4);
+    REQUIRE(mission.microMissions.size() >= 4);
     for (std::size_t i = 0; i < 3; ++i) {
         REQUIRE_FALSE(mission.microMissions[i].slowMeteoroidAhead);
         REQUIRE(mission.microMissions[i].meteoroidHits == 0);
@@ -225,4 +225,24 @@ TEST_CASE("after Spara comes Il primo meteoroide: one large slow one, as many hi
     REQUIRE(tutorialMission({}, Difficulty::Extreme).microMissions[3].meteoroidHits == 31);
     MissionDirector director(Mission{"Prova", {first}});
     REQUIRE(director.objective().total == 7);
+}
+
+TEST_CASE("after Il primo meteoroide comes Lo scudo: two steps, no firing, moving allowed")
+{
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    REQUIRE(mission.microMissions.size() == 5);
+    for (std::size_t i = 0; i < 4; ++i) {
+        REQUIRE_FALSE(mission.microMissions[i].shieldDrill);
+    }
+    const MicroMission& shield = mission.microMissions[4];
+    REQUIRE(shield.name == "Lo scudo");
+    REQUIRE(shield.description
+        == "Resta fermo: lascia che lo scudo respinga il meteoroide, poi raccogli il bonus per ricaricarlo");
+    REQUIRE(shield.counterLabel == "Passi completati");
+    REQUIRE(shield.shieldDrill);
+    REQUIRE(shield.rules.canMove);
+    REQUIRE_FALSE(shield.rules.canFire);
+    REQUIRE_FALSE(shield.rules.meteoroids);
+    MissionDirector director(Mission{"Prova", {shield}});
+    REQUIRE(director.objective().total == 2);
 }

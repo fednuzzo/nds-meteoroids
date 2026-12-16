@@ -44,6 +44,10 @@ struct MicroMission {
     // it and all its pieces: each one counts as reached.
     std::optional<float> slowMeteoroidAhead;
     int meteoroidHits = 0;
+    // The shield drill: a meteoroid heads for the ship, the shield turns it
+    // away (a first step), then a shield recharge shows ahead, and taking it
+    // is the second.
+    bool shieldDrill = false;
     MissionRules rules;
 };
 
@@ -106,6 +110,13 @@ std::vector<Vec3> tutorialAliens(Vec3 start);
 namespace tutorial {
 // How far ahead of the ship the meteoroid of "Il primo meteoroide" shows.
 constexpr float firstMeteoroidAhead = 35.0f;
+// In "Lo scudo": how far ahead of the ship the meteoroid is born that heads
+// for it, and how far the shield recharge then shows, ahead and higher up,
+// off the way the meteoroid turned away goes on.
+constexpr float drillMeteoroidAhead = 40.0f;
+constexpr float drillBonusAhead = 15.0f;
+// The two steps of the drill.
+constexpr int drillSteps = 2;
 } // namespace tutorial
 
 // The tutorial, for a ship starting at `start` and looking towards -Z, at
@@ -115,5 +126,6 @@ constexpr float firstMeteoroidAhead = 35.0f;
 // three rings to fly through, moving but without firing or meteoroids;
 // then "Spara", the three aliens to hit with the lasers, without meteoroids;
 // then "Il primo meteoroide", a large slow one ahead to destroy with all
-// its pieces, as many as `difficulty` makes.
+// its pieces, as many as `difficulty` makes; then "Lo scudo", a meteoroid
+// to let the shield turn away and a shield recharge to take.
 Mission tutorialMission(Vec3 start, Difficulty difficulty);
