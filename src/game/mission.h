@@ -91,8 +91,9 @@ constexpr float buoyDistance = 30.0f;
 std::vector<RingGate> tutorialRings(Vec3 start);
 
 // The tutorial's three aliens, for a ship starting at `start` and looking
-// towards -Z: ahead and to the left, nearer to farther (about 25, 30 and 35
-// units away), inside the defence sphere and away from the rings.
+// towards -Z: to the left of the rings and well apart from each other (some
+// 20 units or more), nearer to farther (about 23, 28 and 38 units away),
+// inside the defence sphere.
 std::vector<Vec3> tutorialAliens(Vec3 start);
 
 // The tutorial, for a ship starting at `start` and looking towards -Z:

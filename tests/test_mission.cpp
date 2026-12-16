@@ -172,7 +172,7 @@ TEST_CASE("after Muoviti the tutorial goes on with Spara: three aliens to hit, w
     REQUIRE_FALSE(shoot.rules.meteoroids);
 }
 
-TEST_CASE("the tutorial's aliens wait ahead and to the left, nearer to farther, inside the defence sphere")
+TEST_CASE("the tutorial's aliens wait to the left, well apart, nearer to farther, inside the defence sphere")
 {
     const std::vector<Vec3> aliens = tutorialAliens({});
     REQUIRE(aliens.size() == 3);
@@ -184,6 +184,12 @@ TEST_CASE("the tutorial's aliens wait ahead and to the left, nearer to farther, 
         REQUIRE(length(alien) >= 20.0f);
         REQUIRE(length(alien) <= 40.0f);
         last = length(alien);
+    }
+    // Well apart from each other.
+    for (std::size_t a = 0; a < aliens.size(); ++a) {
+        for (std::size_t b = a + 1; b < aliens.size(); ++b) {
+            REQUIRE(length(aliens[a] - aliens[b]) >= 20.0f);
+        }
     }
     REQUIRE(tutorialAliens({5.0f, 0.0f, 0.0f})[0] == aliens[0] + Vec3{5.0f, 0.0f, 0.0f});
 }

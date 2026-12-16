@@ -115,8 +115,8 @@ const RingCourse& DebugScene::rings() const
 
 std::vector<Vec3> DebugScene::alienPositions(Vec3 centre)
 {
-    // The tutorial's: ahead and to the left, nearer to farther, away from
-    // the rings.
+    // The tutorial's: to the left of the rings, well apart, nearer to
+    // farther.
     return tutorialAliens(centre);
 }
 

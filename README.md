@@ -155,8 +155,8 @@ Three rings, thin wireframe doughnuts, wait ahead of the start: one straight
 ahead, one to the side and one higher up. They are flown through in order:
 only the next one shows, yellow and marked as a target; passed, it turns
 green and the next appears. R makes them yellow again; the "Boe" option
-shows and hides them with the buoys. Three aliens wait ahead and to the
-left: little pixel monsters of our own, drawn as a wireframe with some
+shows and hides them with the buoys. Three aliens wait to the left of the
+rings, well apart from each other: little pixel monsters of our own, drawn as a wireframe with some
 thickness and slowly turning, hit with the lasers in order; only the next
 one shows, yellow and marked as a target, and once hit it turns green and
 the laser vanishes. R makes them yellow again, and the "Boe" option shows

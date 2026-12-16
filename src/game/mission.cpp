@@ -91,9 +91,12 @@ std::vector<RingGate> tutorialRings(Vec3 start)
 std::vector<Vec3> tutorialAliens(Vec3 start)
 {
     return {
-        start + Vec3{-8.0f, 2.0f, -24.0f},
-        start + Vec3{-14.0f, -3.0f, -26.0f},
-        start + Vec3{-10.0f, 6.0f, -32.0f},
+        // Ahead and a little to the left...
+        start + Vec3{-12.0f, 0.0f, -20.0f},
+        // ...far out to the left and lower down...
+        start + Vec3{-25.0f, -10.0f, -8.0f},
+        // ...high up and farther ahead.
+        start + Vec3{-4.0f, 16.0f, -34.0f},
     };
 }
 
