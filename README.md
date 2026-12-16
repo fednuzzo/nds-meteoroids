@@ -262,6 +262,20 @@ Finder). It runs on macOS 26.0 or later, on Apple Silicon. The app's icon, a
 glowing wireframe meteoroid, is drawn by code during the build
 (`tools/make_icon.cpp`); no picture of it is kept in the repository.
 
+## Building for Windows
+
+The same Mac builds the game for Windows x64 too, with MinGW-w64:
+
+```sh
+brew install mingw-w64
+cmake -S . -B build-windows -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
+cmake --build build-windows
+```
+
+It writes `build-windows/Meteoroids.exe` with the `assets` folder next to
+it: copy both to a Windows PC (Windows 10 or later, 64-bit) and start
+`Meteoroids.exe`. The tests are not built there; they run on the Mac.
+
 ## Building a package
 
 To play on another Mac, make a disk image of the app:

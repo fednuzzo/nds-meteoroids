@@ -143,10 +143,14 @@ title.
 
 - C++20, built with CMake.
 - raylib for the window, 3D drawing and input.
-- Target: macOS 26.0 or later on Apple Silicon, built as an app,
+- Targets: macOS 26.0 or later on Apple Silicon, built as an app,
   `Meteoroids.app`, with the files not made by code inside it
-  (`Contents/Resources`) (`NDS-METEOR-95`). Do not add other platforms
-  unless an issue asks.
+  (`Contents/Resources`) (`NDS-METEOR-95`); and Windows x64,
+  `Meteoroids.exe` with `assets/` next to it, built on the Mac with
+  MinGW-w64 and `cmake/mingw-w64-x86_64.cmake` in `build-windows/`
+  (`NDS-METEOR-100`, ADR-14). The tests run on the Mac; the Windows build is
+  tried by hand on a Windows PC. Do not add other platforms unless an issue
+  asks.
 - Test framework and any other dependency: decided in an issue, never added silently.
 
 ## Shape of the code

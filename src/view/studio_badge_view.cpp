@@ -17,10 +17,10 @@ bool hasLogo()
 
 void loadStudioLogo(const std::filesystem::path& file)
 {
-    if (!FileExists(file.c_str())) {
+    if (!FileExists(file.string().c_str())) {
         return;
     }
-    logo = LoadTexture(file.c_str());
+    logo = LoadTexture(file.string().c_str());
     if (hasLogo()) {
         // The logo is drawn much smaller than its picture: smaller copies of
         // it, made once, keep it smooth at every size.
