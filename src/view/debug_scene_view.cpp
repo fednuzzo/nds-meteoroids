@@ -1,6 +1,7 @@
 #include "debug_scene_view.h"
 
 #include "game/debug_panel.h"
+#include "game/home_arrow.h"
 #include "game/shield_icon.h"
 #include "game/ui_scale.h"
 #include "laser_view.h"
@@ -95,13 +96,21 @@ void drawCircle(const BoundsSphere& sphere, Axis axis, Color colour)
     }
 }
 
-// The boundary sphere as three wireframe circles, one round each axis,
+// The defence sphere as three wireframe circles, one round each axis,
 // coloured like the centre marker: round X red, round Y green, round Z blue.
-void drawBoundsSphere(const BoundsSphere& sphere)
+// Seen from out of it each circle is drawn as several rings side by side,
+// about a pixel apart, so it stands out more the farther the ship is.
+void drawBoundsSphere(const BoundsSphere& sphere, float distanceFromCentre, float emphasis)
 {
-    drawCircle(sphere, Axis::X, RED);
-    drawCircle(sphere, Axis::Y, GREEN);
-    drawCircle(sphere, Axis::Z, BLUE);
+    const int extra = extraRingsFor(emphasis);
+    const float spacing = defence_sphere_look::ringSpacingPerDistance * distanceFromCentre;
+    for (int ring = -extra; ring <= extra; ++ring) {
+        BoundsSphere shifted = sphere;
+        shifted.radius = sphere.radius + static_cast<float>(ring) * spacing;
+        drawCircle(shifted, Axis::X, RED);
+        drawCircle(shifted, Axis::Y, GREEN);
+        drawCircle(shifted, Axis::Z, BLUE);
+    }
 }
 
 // The light grid on the edge of the exploration sphere, shown only as the
@@ -252,11 +261,51 @@ void drawShieldWarning(Vector2 reticle, float ringRadius, const UiScale& scale)
     DrawCircleV(onScreen({0.5f, look::dotAt}), markWidth * 0.6f, black);
 }
 
+// Round the reticle's middle, the arrow towards the defence sphere's
+// centre and, beyond its tip, how far it is.
+void drawHomeArrow(Vector2 middle, ScreenDirection way, float distance, const UiScale& scale)
+{
+    namespace look = home_arrow;
+    const auto ring = static_cast<float>(scale.px(look::ringRadius));
+    const auto length = static_cast<float>(scale.px(look::length));
+    const auto halfWidth = static_cast<float>(scale.px(look::width)) / 2.0f;
+    const Vector2 along{way.right, way.down};
+    const Vector2 across{-way.down, way.right};
+    const Vector2 base{middle.x + along.x * ring, middle.y + along.y * ring};
+    const Vector2 tip{base.x + along.x * length, base.y + along.y * length};
+    const Vector2 left{base.x + across.x * halfWidth, base.y + across.y * halfWidth};
+    const Vector2 right{base.x - across.x * halfWidth, base.y - across.y * halfWidth};
+    const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
+        static_cast<unsigned char>(255.0f * look::opacity)};
+
+    rlDrawRenderBatchActive();
+    rlDisableBackfaceCulling();
+    DrawTriangle(tip, left, right, colour);
+    rlDrawRenderBatchActive();
+    rlEnableBackfaceCulling();
+    const float thickness = std::max(1.0f, scale.factor());
+    const Color edge = Fade(BLACK, look::opacity);
+    DrawLineEx(tip, left, thickness, edge);
+    DrawLineEx(left, right, thickness, edge);
+    DrawLineEx(right, tip, thickness, edge);
+
+    // The distance just beyond the tip, centred on the arrow's line.
+    const std::string text = homeDistanceText(distance);
+    const int fontSize = scale.px(look::fontSize);
+    const float textWidth = static_cast<float>(MeasureText(text.c_str(), fontSize));
+    const float textHeight = static_cast<float>(fontSize);
+    const float reach = static_cast<float>(scale.px(look::textGap))
+        + 0.5f * (std::abs(along.x) * textWidth + std::abs(along.y) * textHeight);
+    const Vector2 at{tip.x + along.x * reach, tip.y + along.y * reach};
+    DrawText(text.c_str(), static_cast<int>(at.x - textWidth / 2.0f),
+        static_cast<int>(at.y - textHeight / 2.0f), fontSize, colour);
+}
+
 // The reticle where the guns are aiming, unless that point is behind the eye,
-// with the shield's icon beside it, and the warning when the shield cannot
-// charge.
+// with the shield's icon beside it, the warning when the shield cannot
+// charge, and, out of the defence sphere, the arrow back to its centre.
 void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
-    bool insideDefence, const UiScale& scale)
+    bool insideDefence, Vec3 home, float homeDistance, const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -277,6 +326,9 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
     drawShieldIcon(shield, middle, radius, scale);
     if (showShieldWarning(insideDefence)) {
         drawShieldWarning(middle, radius, scale);
+    }
+    if (!insideDefence) {
+        drawHomeArrow(middle, homeArrowDirection(view, home), homeDistance, scale);
     }
 }
 
@@ -322,6 +374,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
 
     const ViewPoint view = debugScene.viewPoint();
     const Camera3D camera = toRaylibCamera(view);
+    // How far the ship is from the defence sphere's centre: the arrow and
+    // the boldness of the sphere's circles follow it.
+    const float shipDistance = length(debugScene.shipPose().position - debugScene.bounds().centre);
     // The sky is far away: the scene is drawn out to the farthest stars,
     // and from a little nearer than raylib would, for more depth precision.
     rlSetClipPlanes(DebugScene::nearestDrawn, DebugScene::farthestDrawn);
@@ -347,7 +402,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawCentreMarker();
     }
     if (toggles.boundsSphere) {
-        drawBoundsSphere(debugScene.bounds());
+        drawBoundsSphere(debugScene.bounds(), shipDistance,
+            defenceSphereEmphasis(shipDistance, debugScene.bounds().radius,
+                debugScene.exploration().radius));
     }
     // Not an option: it warns the player of the edge.
     drawExplorationEdge(debugScene);
@@ -362,7 +419,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
 
     if (toggles.aim && shipThere) {
         drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(),
-            debugScene.shipInsideDefence(), scale);
+            debugScene.shipInsideDefence(), debugScene.bounds().centre, shipDistance, scale);
     }
 
     const int labelSize = scale.px(labelFontSize);

@@ -107,6 +107,10 @@ sphere: out of it the charge holds where it is. The panel shows its charge, and 
 icon beside the reticle is green while it is charged and goes from red to
 yellow while it charges; out of the defence sphere a yellow triangle with a
 black exclamation mark beside it warns that the shield will not charge.
+Out there, a small light blue arrow circling the reticle points the way back
+to the defence sphere's centre, with the distance beside it, and the defence
+sphere's three circles grow bolder the farther the ship is, so it is easy to
+spot even from the edge.
 Without its shield, a meteoroid that touches the ship destroys it and bounces
 off whole: the ship vanishes in an orange flash, and some two seconds later it
 comes back at the centre of the sphere with its shield charged, once no

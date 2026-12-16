@@ -40,6 +40,7 @@ add_library(meteoroids_logic STATIC
     src/game/difficulty.cpp
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
+    src/game/home_arrow.cpp
     src/game/laser_look.cpp
     src/game/lasers.cpp
     src/game/menu.cpp
@@ -138,6 +139,7 @@ add_executable(meteoroids_tests
     tests/test_difficulty.cpp
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
+    tests/test_home_arrow.cpp
     tests/test_laser_look.cpp
     tests/test_lasers.cpp
     tests/test_menu.cpp
