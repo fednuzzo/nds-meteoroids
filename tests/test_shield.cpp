@@ -100,3 +100,16 @@ TEST_CASE("out of the defence sphere the shield holds its charge, and the glow s
     shield.update(3.0f, Difficulty::Easy, true);
     REQUIRE(shield.charged());
 }
+
+TEST_CASE("a recharge fills the shield at once, glowing where it came from")
+{
+    Shield shield;
+    shield.hit({0.0f, 0.0f, -1.0f});
+    shield.update(1.0f, Difficulty::Extreme);
+    REQUIRE_FALSE(shield.charged());
+    shield.recharge({1.0f, 0.0f, 0.0f});
+    REQUIRE(shield.charged());
+    REQUIRE(shield.charge() == 1.0f);
+    REQUIRE(shield.secondsSinceHit() == 0.0f);
+    REQUIRE(shield.hitDirection() == Vec3{1.0f, 0.0f, 0.0f});
+}

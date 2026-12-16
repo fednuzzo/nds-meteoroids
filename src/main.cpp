@@ -310,7 +310,7 @@ int main()
         if (flight.explosions() > 0) {
             explosion.play();
         }
-        if (flight.indicatorsReached() > 0) {
+        if (flight.indicatorsReached() > 0 || flight.bonusesTaken() > 0) {
             ding.play();
         }
     };

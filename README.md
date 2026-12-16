@@ -164,7 +164,11 @@ thickness and slowly turning, hit with the lasers in order; only the next
 one shows, yellow and marked as a target, and once hit it turns green and
 the laser vanishes. R makes them yellow again, and the "Boe" option shows
 and hides them too. A buoy found, a ring flown through and an alien hit
-sound a ding ("Ding" by freesound_community, from Pixabay). On the left, under the info panel (or in its place when it is
+sound a ding ("Ding" by freesound_community, from Pixabay). A bonus waits
+ahead, below the way to the first ring: a light blue wireframe coin spinning
+on itself, with a 3D shield in its middle, marked as a target in its colour.
+Flying into it takes it, with a ding: it fills the shield at once, with its
+blue flash. R puts it back. On the left, under the info panel (or in its place when it is
 off), the objectives' panel shows a trial objective: its name in yellow,
 "Guardati intorno", what to do in white, "Individua i 4 indicatori muovendo
 il mouse", the count of the buoys found so far, and "Completato" in green

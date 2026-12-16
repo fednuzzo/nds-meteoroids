@@ -11,6 +11,7 @@ DebugScene::DebugScene(const DebugToggles& options)
     flight_.setBuoys(buoyPositions(flight_.bounds().centre));
     flight_.setRings(ringCourse(flight_.bounds().centre));
     flight_.setAliens(alienPositions(flight_.bounds().centre));
+    flight_.addBonus(Bonus{BonusKind::ShieldRecharge, bonusPosition(flight_.bounds().centre)});
 }
 
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
@@ -82,6 +83,7 @@ void DebugScene::reset()
     flight_.setBuoys(buoyPositions(flight_.bounds().centre));
     flight_.setRings(ringCourse(flight_.bounds().centre));
     flight_.setAliens(alienPositions(flight_.bounds().centre));
+    flight_.addBonus(Bonus{BonusKind::ShieldRecharge, bonusPosition(flight_.bounds().centre)});
 }
 
 void DebugScene::startTutorial()
@@ -118,6 +120,17 @@ std::vector<Vec3> DebugScene::alienPositions(Vec3 centre)
     // The tutorial's: to the left of the rings, well apart, nearer to
     // farther.
     return tutorialAliens(centre);
+}
+
+Vec3 DebugScene::bonusPosition(Vec3 centre)
+{
+    // Ahead and below the way to the first ring.
+    return centre + Vec3{0.0f, -6.0f, -14.0f};
+}
+
+const Bonuses& DebugScene::bonuses() const
+{
+    return flight_.bonuses();
 }
 
 const AlienCourse& DebugScene::aliens() const
