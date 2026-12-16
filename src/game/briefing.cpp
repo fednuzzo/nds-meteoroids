@@ -14,16 +14,27 @@ Briefing tutorialBriefing()
     };
 }
 
-BriefingScreen::BriefingScreen(Briefing briefing)
+Briefing tutorialDebriefing()
+{
+    return {
+        "Addestramento completato!",
+        "Ottimo lavoro, pilota! La NDS88 risponde ai tuoi comandi e tu sai "
+        "come usarla: guardarti intorno, muoverti, sparare, fidarti dello scudo "
+        "e tornare nella sfera di difesa. Lo sciame si avvicina: la Pattuglia "
+        "conta su di te.",
+    };
+}
+
+BriefingScreen::BriefingScreen(Briefing briefing, const char* entry)
     : briefing_(std::move(briefing))
-    , menu_({startEntry})
+    , menu_({entry})
 {
 }
 
 bool BriefingScreen::update(const MenuInput& input)
 {
     if (input.back) {
-        return false; // no way back from a briefing
+        return false; // no way back
     }
     return menu_.update(input).has_value();
 }

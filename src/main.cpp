@@ -246,6 +246,8 @@ int main()
     // briefing of its first mission, the tutorial.
     DifficultyScreen difficultyScreen;
     BriefingScreen briefingScreen(tutorialBriefing());
+    // The screen that closes the tutorial (NDS-METEOR-89).
+    BriefingScreen debriefingScreen(tutorialDebriefing(), BriefingScreen::backToTitleEntry);
     Difficulty campaignDifficulty = settings.difficulty;
     // The mission under way, out of the debug scene (NDS-METEOR-72).
     MissionScene missionScene;
@@ -427,6 +429,13 @@ int main()
                 }
                 break;
             }
+            case Screen::Debriefing: {
+                titleScreen.update(GetFrameTime(), MenuInput{});
+                const MenuInput menuInput = readMenuInput();
+                clickIfUsed(menuInput, false); // Esc does nothing here
+                screenInput.backToTitleChosen = debriefingScreen.update(menuInput);
+                break;
+            }
             case Screen::Mission: {
                 const MissionSceneInput input = readMissionSceneInput();
                 // The pause menu clicks: Esc opens it, then it is used.
@@ -436,6 +445,7 @@ int main()
                 const MissionSceneRequest request = missionScene.update(input, GetFrameTime());
                 playFlightSounds(missionScene.flight());
                 screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
+                screenInput.missionCompleted = request == MissionSceneRequest::Completed;
                 if (request == MissionSceneRequest::OpenOptions) {
                     const Resolution screenNow = screenSize();
                     options.open(settings, resolutionsThatFit(screenNow.width, screenNow.height));
@@ -488,6 +498,10 @@ int main()
         case Screen::Briefing:
             drawTitleScreen(titleScreen, false);
             drawBriefing(briefingScreen, UiScale(GetScreenHeight()));
+            break;
+        case Screen::Debriefing:
+            drawTitleScreen(titleScreen, false);
+            drawBriefing(debriefingScreen, UiScale(GetScreenHeight()));
             break;
         case Screen::Mission:
             drawMissionScene(missionScene, !options.isOpen());

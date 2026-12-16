@@ -19,7 +19,13 @@ Screen nextScreen(Screen current, const ScreenInput& input)
         // No way back from the briefing: the mission starts.
         return input.missionStarted ? Screen::Mission : Screen::Briefing;
     case Screen::Mission:
+        if (input.missionCompleted) {
+            return Screen::Debriefing;
+        }
         return input.backToTitleChosen ? Screen::Title : Screen::Mission;
+    case Screen::Debriefing:
+        // Its only entry, "Torna al titolo".
+        return input.backToTitleChosen ? Screen::Title : Screen::Debriefing;
     }
     return current;
 }
