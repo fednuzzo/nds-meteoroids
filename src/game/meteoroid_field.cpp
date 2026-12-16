@@ -189,10 +189,10 @@ void MeteoroidField::add(Meteoroid meteoroid)
     meteoroids_.push_back(meteoroid);
 }
 
-std::optional<Vec3> MeteoroidField::bounceOffSphere(Vec3 centre, float radius)
+std::optional<Vec3> MeteoroidField::bounceOffSphere(Vec3 centre, float radius, Vec3 sphereVelocity)
 {
     for (Meteoroid& meteoroid : meteoroids_) {
-        if (::bounceOffSphere(meteoroid, centre, radius)) {
+        if (::bounceOffSphere(meteoroid, centre, radius, sphereVelocity)) {
             return normalized(meteoroid.position - centre);
         }
     }

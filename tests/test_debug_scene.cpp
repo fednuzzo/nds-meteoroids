@@ -474,6 +474,24 @@ TEST_CASE("without its shield the ship is destroyed by a meteoroid, which bounce
     REQUIRE(scene.shipLife().destroyed() == 1);
 }
 
+TEST_CASE("without its shield the ship is destroyed also when it flies into a slower meteoroid")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    Vec3 shipAt = scene.shipPose().position;
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+
+    // Straight ahead, drifting away slower than the ship flies.
+    shipAt = scene.shipPose().position;
+    Meteoroid ahead = makeMeteoroid(0, MeteoroidSize::Large, 78, shipAt + scene.camera().forward() * 15.0f);
+    ahead.velocity = scene.camera().forward() * 3.0f;
+    scene.meteoroidFieldForTests().add(ahead);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    REQUIRE(runUntil(scene, forward, 5.0f, [&] { return !scene.shipLife().alive(); }));
+}
+
 TEST_CASE("R brings a destroyed ship back at once, with the count at zero")
 {
     DebugScene scene;

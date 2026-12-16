@@ -58,7 +58,7 @@ bool bounce(Meteoroid& a, Meteoroid& b)
     return true;
 }
 
-bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius)
+bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 sphereVelocity)
 {
     const Vec3 between = meteoroid.position - centre;
     const float distance = length(between);
@@ -68,9 +68,10 @@ bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius)
     }
     // From the sphere's centre out towards the meteoroid.
     const Vec3 outward = distance > 1e-6f ? between * (1.0f / distance) : Vec3{0.0f, 0.0f, -1.0f};
-    const float coming = -dot(meteoroid.velocity, outward);
+    // How fast they close in, seen from the sphere.
+    const float coming = -dot(meteoroid.velocity - sphereVelocity, outward);
     if (coming <= 0.0f) {
-        return false; // already moving away
+        return false; // already drawing apart
     }
     const Vec3 mirrored = meteoroid.velocity + outward * (2.0f * coming);
     meteoroid.velocity = atSpeedOfSize(meteoroid, mirrored, outward);

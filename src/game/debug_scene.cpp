@@ -115,16 +115,18 @@ void DebugScene::guardShip(float sceneSeconds)
     // The shield charges; fully charged, it turns away the first meteoroid
     // that touches it, and is spent.
     shield_.update(sceneSeconds, difficulty_);
+    // The ship's own speed counts: flying into a meteoroid is a knock too.
     const Vec3 shipAt = shipPose().position;
+    const Vec3 shipVelocity = motion_.velocity();
     if (shield_.charged()) {
-        if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius)) {
+        if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius, shipVelocity)) {
             shield_.hit(*struck);
         }
         return;
     }
     // Without it, a meteoroid that touches the hull bounces off whole, and
     // the ship is destroyed.
-    if (meteoroidField_.bounceOffSphere(shipAt, ship_life::hullRadius)) {
+    if (meteoroidField_.bounceOffSphere(shipAt, ship_life::hullRadius, shipVelocity)) {
         shipLife_.destroy(shipAt);
         motion_.reset();
         bank_.reset();

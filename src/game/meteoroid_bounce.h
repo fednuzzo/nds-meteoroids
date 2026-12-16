@@ -21,8 +21,10 @@ bool touching(const Meteoroid& a, const Meteoroid& b);
 // Says whether they bounced.
 bool bounce(Meteoroid& a, Meteoroid& b);
 
-// Bounces `meteoroid` off a sphere that does not move, such as the ship's
-// shield: if it touches the sphere and is coming at it, its way is mirrored
-// on the sphere's surface like a ball off a wall, it goes back to the speed
-// of its size, and it is pushed out just enough. Says whether it bounced.
-bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius);
+// Bounces `meteoroid` off a sphere that nothing can push, such as the ship's
+// shield or hull, moving at `sphereVelocity`: if they touch and are closing
+// in on each other (the meteoroid coming at the sphere, or the sphere
+// running into the meteoroid), its way is mirrored on the sphere's surface
+// like a ball off a wall, it goes back to the speed of its size, and it is
+// pushed out just enough. Says whether it bounced.
+bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 sphereVelocity = {});
