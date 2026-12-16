@@ -4,8 +4,10 @@
 // Plain C++: no raylib here, so it can be tested without a window.
 
 enum class Screen {
-    Title, // the title screen, where the game starts
-    Debug, // the debug scene, where game elements are tried one at a time
+    Title,            // the title screen, where the game starts
+    Debug,            // the debug scene, where game elements are tried one at a time
+    ChooseDifficulty, // "Nuova campagna": the level of difficulty of the campaign
+    Briefing,         // the briefing that opens a mission
 };
 
 // The screen shown when the game starts.
@@ -15,6 +17,10 @@ constexpr Screen firstScreen = Screen::Title;
 struct ScreenInput {
     bool debugChosen = false;       // "Debug" chosen in the title menu
     bool backToTitleChosen = false; // "Torna al titolo" chosen in the pause menu
+    bool newCampaignChosen = false; // "Nuova campagna" chosen in the title menu
+    bool difficultyChosen = false;  // a level chosen for the campaign
+    bool difficultyBack = false;    // Esc on the choice of the level
+    bool missionStarted = false;    // "Inizia missione" chosen in the briefing
 };
 
 // The screen to show next, given the current one and this frame's input.

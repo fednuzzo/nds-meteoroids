@@ -35,10 +35,12 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(meteoroids_logic STATIC
     src/game/aim.cpp
     src/game/bounds_sphere.cpp
+    src/game/briefing.cpp
     src/game/buoy.cpp
     src/game/debug_panel.cpp
     src/game/debug_scene.cpp
     src/game/difficulty.cpp
+    src/game/difficulty_screen.cpp
     src/game/distant_stars.cpp
     src/game/free_camera.cpp
     src/game/laser_look.cpp
@@ -90,6 +92,7 @@ target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 # The game: the logic, plus the drawing and input done with raylib.
 add_executable(meteoroids
     src/main.cpp
+    src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
     src/view/debug_scene_view.cpp
     src/view/laser_view.cpp
@@ -139,11 +142,13 @@ enable_testing()
 add_executable(meteoroids_tests
     tests/test_aim.cpp
     tests/test_bounds_sphere.cpp
+    tests/test_briefing.cpp
     tests/test_buoy.cpp
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_debug_toggles.cpp
     tests/test_difficulty.cpp
+    tests/test_difficulty_screen.cpp
     tests/test_distant_stars.cpp
     tests/test_free_camera.cpp
     tests/test_laser_look.cpp

@@ -23,10 +23,15 @@ This is a demonstration project, built on purpose. It is not a customer case.
 
 Early stage: the game opens on a title screen, with twinkling stars flying
 behind the name and a menu under it, moved with the arrow keys and confirmed with Enter.
+"Nuova campagna" starts a campaign: first the choice of the level of
+difficulty (Facile, Normale, Difficile, Estrema, starting from the one saved
+in the options; Esc goes back to the title), then the briefing of the first
+mission, the tutorial, over the title's stars: "Congratulazioni!", the
+mission's text, and "Inizia missione", with no way back. For now the mission
+runs in the debug scene, with the tutorial under way at the level chosen.
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
-"Esci" closes the game. Esc does not close the game. There is no match to
-play yet.
+"Esci" closes the game. Esc does not close the game.
 
 The options are reached from the title and from the pause menu. They have three
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
