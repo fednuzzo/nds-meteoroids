@@ -250,7 +250,7 @@ TEST_CASE("after Il primo meteoroide comes Lo scudo: two steps, no firing, movin
 TEST_CASE("after Lo scudo comes Fuori dalla sfera di difesa: out through a ring and back, two steps")
 {
     const Mission mission = tutorialMission({}, Difficulty::Normal);
-    REQUIRE(mission.microMissions.size() == 6);
+    REQUIRE(mission.microMissions.size() >= 6);
     for (std::size_t i = 0; i < 5; ++i) {
         REQUIRE_FALSE(mission.microMissions[i].leaveAndReturn);
     }
@@ -265,4 +265,23 @@ TEST_CASE("after Lo scudo comes Fuori dalla sfera di difesa: out through a ring 
     REQUIRE_FALSE(outside.rules.meteoroids);
     MissionDirector director(Mission{"Prova", {outside}});
     REQUIRE(director.objective().total == 2);
+}
+
+TEST_CASE("last comes Difendi la sfera: the true stream, ten meteoroids to hit")
+{
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    REQUIRE(mission.microMissions.size() == 7);
+    const MicroMission& defend = mission.microMissions[6];
+    REQUIRE(defend.name == "Difendi la sfera");
+    REQUIRE(defend.description == "Distruggi i meteoroidi che attraversano la sfera di difesa");
+    REQUIRE(defend.counterLabel == "Meteoroidi colpiti");
+    REQUIRE(defend.meteoroidHits == tutorial::defendHits);
+    REQUIRE_FALSE(defend.slowMeteoroidAhead);
+    REQUIRE(defend.rules.canMove);
+    REQUIRE(defend.rules.canFire);
+    REQUIRE(defend.rules.meteoroids);
+    // The same at every level.
+    REQUIRE(tutorialMission({}, Difficulty::Extreme).microMissions[6].meteoroidHits == 10);
+    MissionDirector director(Mission{"Prova", {defend}});
+    REQUIRE(director.objective().total == 10);
 }
