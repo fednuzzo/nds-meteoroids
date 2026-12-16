@@ -2,6 +2,7 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "game/meteoroid_field.h"
+#include "game/ship_model.h"
 
 #include <cmath>
 
@@ -24,6 +25,41 @@ float chordOf(Vec3 start, Vec3 direction)
         return 0.0f;
     }
     return 2.0f * std::sqrt(bounds.radius * bounds.radius - offset * offset);
+}
+
+// A pair of lasers fired from 30 units away straight at `target`.
+Lasers firedAt(Vec3 target)
+{
+    static const ShipModel ship = makeShipModel();
+    ShipPose pose;
+    pose.position = target + Vec3{0.0f, 0.0f, 30.0f};
+    pose.forward = {0.0f, 0.0f, -1.0f};
+    Lasers lasers;
+    lasers.fire(ship, pose, target);
+    return lasers;
+}
+
+// Flies `lasers` on, the meteoroids standing still, until they hit one:
+// says how many meteoroids were hit.
+int flyUntilHit(MeteoroidField& field, Lasers& lasers, Difficulty difficulty)
+{
+    for (int i = 0; i < 120 && !lasers.inFlight().empty(); ++i) {
+        lasers.update(frame, bounds);
+        if (const int hits = field.hitWith(lasers, difficulty)) {
+            return hits;
+        }
+    }
+    return 0;
+}
+
+const Meteoroid* findById(const MeteoroidField& field, int id)
+{
+    for (const Meteoroid& meteoroid : field.meteoroids()) {
+        if (meteoroid.id == id) {
+            return &meteoroid;
+        }
+    }
+    return nullptr;
 }
 
 } // namespace
@@ -194,4 +230,84 @@ TEST_CASE("a meteoroid counts as past once, on leaving the sphere, then flies on
     REQUIRE(find() == nullptr);
     REQUIRE(solidOnTheWay);
     REQUIRE(countedWhileStillFlying);
+}
+
+TEST_CASE("a laser that hits a meteoroid vanishes, and at Normale a large one gives way to two medium ones")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    const Meteoroid large = field.meteoroids()[0];
+    Lasers lasers = firedAt(large.position);
+    REQUIRE(flyUntilHit(field, lasers, Difficulty::Normal) == 1);
+
+    REQUIRE(lasers.inFlight().size() < 2); // the laser that hit is gone
+    REQUIRE(findById(field, large.id) == nullptr);
+    REQUIRE(field.meteoroids().size() == 2);
+    for (const Meteoroid& piece : field.meteoroids()) {
+        REQUIRE(piece.size == MeteoroidSize::Medium);
+        REQUIRE(piece.id > large.id); // ids are never reused
+    }
+    REQUIRE(field.meteoroids()[0].id != field.meteoroids()[1].id);
+    REQUIRE(field.destroyed() == 1);
+}
+
+TEST_CASE("at Facile a medium meteoroid hit simply vanishes")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    Lasers first = firedAt(field.meteoroids()[0].position);
+    REQUIRE(flyUntilHit(field, first, Difficulty::Easy) == 1);
+    REQUIRE(field.meteoroids().size() == 2);
+
+    const Meteoroid medium = field.meteoroids()[0];
+    Lasers second = firedAt(medium.position);
+    REQUIRE(flyUntilHit(field, second, Difficulty::Easy) == 1);
+    REQUIRE(findById(field, medium.id) == nullptr);
+    REQUIRE(field.meteoroids().size() == 1); // only the other medium one is left
+    REQUIRE(field.destroyed() == 2);
+}
+
+TEST_CASE("a laser that touches nothing flies on, and clear sets the destroyed back to zero")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    Lasers lasers = firedAt(field.meteoroids()[0].position + Vec3{30.0f, 0.0f, 0.0f});
+    REQUIRE(flyUntilHit(field, lasers, Difficulty::Normal) == 0);
+    REQUIRE(field.meteoroids().size() == 1);
+    REQUIRE(field.destroyed() == 0);
+
+    Lasers hitting = firedAt(field.meteoroids()[0].position);
+    REQUIRE(flyUntilHit(field, hitting, Difficulty::Normal) == 1);
+    REQUIRE(field.destroyed() == 1);
+    field.clear();
+    REQUIRE(field.destroyed() == 0);
+}
+
+TEST_CASE("the pieces of a meteoroid that has already got past are not counted again")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    const int id = field.meteoroids()[0].id;
+    for (int i = 0; i < 60 * 120; ++i) {
+        field.update(frame, bounds);
+        const Meteoroid* meteoroid = findById(field, id);
+        REQUIRE(meteoroid != nullptr);
+        if (meteoroid->gotPast) {
+            break;
+        }
+    }
+    const Meteoroid past = *findById(field, id);
+    REQUIRE(past.entered);
+    REQUIRE(past.gotPast);
+    const int passedBefore = field.passed();
+
+    Lasers lasers = firedAt(past.position);
+    REQUIRE(flyUntilHit(field, lasers, Difficulty::Normal) == 1);
+    for (const Meteoroid& meteoroid : field.meteoroids()) {
+        if (meteoroid.id > past.id && meteoroid.size == MeteoroidSize::Medium) {
+            REQUIRE(meteoroid.gotPast);
+        }
+    }
+    field.update(frame, bounds);
+    REQUIRE(field.passed() == passedBefore);
 }

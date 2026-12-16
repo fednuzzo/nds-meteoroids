@@ -28,8 +28,12 @@ struct Laser {
     Vec3 head;      // its front end
     Vec3 direction; // where it flies, of length 1
     float flown = 0.0f; // how far it has flown since it was fired
+    // Where its front end was before the last move: from its tail then to
+    // its head now is all it swept through, for hitting meteoroids.
+    Vec3 previousHead;
 
     Vec3 tail() const { return head - direction * laser_shot::length; }
+    Vec3 sweptFrom() const { return previousHead - direction * laser_shot::length; }
 };
 
 class Lasers {
@@ -46,6 +50,10 @@ public:
     // Moves the lasers on for `seconds` of the scene's time, and takes away
     // those that have flown their whole range, twice the sphere's radius.
     void update(float seconds, const BoundsSphere& bounds);
+
+    // Takes away the lasers at these places of inFlight(), such as those
+    // that have hit a meteoroid; the others keep their order.
+    void removeAt(std::vector<std::size_t> indices);
 
     // None flying any more.
     void clear();

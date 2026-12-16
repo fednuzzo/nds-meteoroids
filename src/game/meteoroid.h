@@ -51,7 +51,9 @@ struct Meteoroid {
     Vec3 position;
     Vec3 velocity;            // units per second of scene time
     float visibility = 1.0f;  // 0 see-through, 1 solid: they fade in and out far away
-    bool gotPast = false;     // it has come out of the sphere on the far side
+    bool entered = false;     // its centre has been inside the sphere
+    bool gotPast = false;     // it has come out of the sphere on the far side,
+                              // after entering it
     Vec3 spinAxis{0.0f, 1.0f, 0.0f}; // length 1
     float spinSpeed = 0.0f;   // radians per second of scene time
     float spinAngle = 0.0f;

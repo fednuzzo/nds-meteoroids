@@ -3,6 +3,8 @@
 
 #include "game/debug_scene.h"
 
+#include <cmath>
+#include <numbers>
 #include <string>
 
 using Catch::Matchers::WithinAbs;
@@ -339,6 +341,44 @@ TEST_CASE("in the debug scene meteoroids fly through the sphere with the scene's
     scene.update(reset, 0.0f);
     REQUIRE(scene.meteoroids().empty());
     REQUIRE(scene.meteoroidField().passed() == 0);
+}
+
+TEST_CASE("in the debug scene the lasers break the meteoroids, and R sets the destroyed back to zero")
+{
+    DebugScene scene;
+    // Each frame the player turns to where the nearest meteoroid will be
+    // when the lasers get there, and clicks.
+    bool hit = false;
+    for (int frame = 0; frame < 60 * 60 && !hit; ++frame) {
+        DebugSceneInput input;
+        const Vec3 eye = scene.camera().position();
+        const Meteoroid* target = nullptr;
+        for (const Meteoroid& meteoroid : scene.meteoroids()) {
+            if (target == nullptr
+                || length(meteoroid.position - eye) < length(target->position - eye)) {
+                target = &meteoroid;
+            }
+        }
+        if (target != nullptr && length(target->position - eye) < 80.0f) {
+            const float flight = length(target->position - eye) / laser_shot::speed;
+            const Vec3 to = normalized(target->position + target->velocity * flight - eye);
+            const float yaw = std::atan2(to.x, -to.z);
+            const float pitch = std::asin(to.y);
+            float turn = yaw - scene.camera().yaw();
+            turn = std::remainder(turn, 2.0f * std::numbers::pi_v<float>);
+            input.camera.lookRight = turn / FreeCamera::lookSensitivity;
+            input.camera.lookUp = (pitch - scene.camera().pitch()) / FreeCamera::lookSensitivity;
+            input.fire = true;
+        }
+        scene.update(input, 1.0f / 60.0f);
+        hit = scene.meteoroidField().destroyed() > 0;
+    }
+    REQUIRE(hit);
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.meteoroidField().destroyed() == 0);
 }
 
 TEST_CASE("the debug scene keeps the level of difficulty the game hands it")

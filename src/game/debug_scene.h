@@ -115,7 +115,8 @@ public:
     Vec3 aimPoint() const;
     // The lasers flying: they follow the scene's time, like the planets.
     const Lasers& lasers() const;
-    // The meteoroids flying through the sphere, and how many have got past.
+    // The meteoroids flying through the sphere, how many have got past and
+    // how many the lasers have destroyed.
     const std::vector<Meteoroid>& meteoroids() const;
     const MeteoroidField& meteoroidField() const;
 

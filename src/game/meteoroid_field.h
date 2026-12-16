@@ -1,6 +1,8 @@
 #pragma once
 
 #include "bounds_sphere.h"
+#include "difficulty.h"
+#include "lasers.h"
 #include "meteoroid.h"
 
 #include <random>
@@ -12,6 +14,8 @@
 // in from the opposite side: the player's aim is to let as few past as
 // possible. Far away they fade in as they come and fade out as they go, so
 // none pops out of nothing. Everything follows the scene's time.
+// The lasers break them apart (src/game/meteoroid_hits): the pieces fly on
+// like the others, and those that come out of the sphere count as past too.
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace meteoroid_field {
@@ -43,8 +47,16 @@ public:
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid every spawnSeconds while there is room, every meteoroid
     // along its path and turning, fading in or out; those out of the sphere
-    // on the far side counted as past, and those faded away taken away.
+    // once in and then out of the sphere on the far side counted as past,
+    // and those faded away taken away.
     void update(float seconds, const BoundsSphere& bounds);
+
+    // The lasers against the meteoroids, after both have moved: every laser
+    // whose sweep this frame touches a meteoroid vanishes (it stops at the
+    // first one on its way), and every meteoroid hit is destroyed, giving
+    // way to its pieces at `difficulty` (src/game/meteoroid_hits). Says how
+    // many meteoroids were hit.
+    int hitWith(Lasers& lasers, Difficulty difficulty);
 
     // A large meteoroid born now, far outside `bounds`, on a path through it.
     void spawn(const BoundsSphere& bounds);
@@ -52,8 +64,11 @@ public:
     const std::vector<Meteoroid>& meteoroids() const;
     // How many have got past so far.
     int passed() const;
+    // How many the lasers have hit so far: each one hit is gone, whether it
+    // broke into pieces or simply vanished.
+    int destroyed() const;
 
-    // Empty, with the count back to zero; the next one is born at once.
+    // Empty, with the counts back to zero; the next one is born at once.
     void clear();
 
 private:
@@ -62,4 +77,5 @@ private:
     float sinceSpawn_ = meteoroid_field::spawnSeconds; // so the first comes at once
     int nextId_ = 1;
     int passed_ = 0;
+    int destroyed_ = 0;
 };

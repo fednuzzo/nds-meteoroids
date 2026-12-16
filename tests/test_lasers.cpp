@@ -135,3 +135,37 @@ TEST_CASE("the time since the shot starts at a shot, follows the scene's time, a
     lasers.clear();
     REQUIRE(lasers.secondsSinceShot() > 1.0f);
 }
+
+TEST_CASE("a laser remembers where its head was before each move, so all it swept is known")
+{
+    Lasers lasers = firedFromCentre();
+    for (const Laser& laser : lasers.inFlight()) {
+        REQUIRE(laser.previousHead == laser.head); // so far it swept only itself
+        REQUIRE(length(laser.sweptFrom() - laser.tail()) < 1e-5f);
+    }
+    const Vec3 headBefore = lasers.inFlight()[0].head;
+    lasers.update(0.1f, bounds);
+    const Laser& moved = lasers.inFlight()[0];
+    REQUIRE(moved.previousHead == headBefore);
+    // From its tail before the move to its head after it.
+    REQUIRE_THAT(length(moved.head - moved.sweptFrom()),
+        WithinAbs(laser_shot::length + laser_shot::speed * 0.1f, 1e-3));
+}
+
+TEST_CASE("lasers that have hit something are taken away, and the others keep flying in order")
+{
+    Lasers lasers = firedFromCentre();
+    lasers.update(laser_shot::secondsBetweenShots, bounds);
+    lasers.fire(ship, atCentre, aimPoint(ship, atCentre));
+    REQUIRE(lasers.inFlight().size() == 4);
+    const Laser second = lasers.inFlight()[1];
+    const Laser fourth = lasers.inFlight()[3];
+
+    lasers.removeAt({2, 0, 2}); // in any order, even twice
+    REQUIRE(lasers.inFlight().size() == 2);
+    REQUIRE(lasers.inFlight()[0].head == second.head);
+    REQUIRE(lasers.inFlight()[1].head == fourth.head);
+
+    lasers.removeAt({7}); // nothing there: nothing happens
+    REQUIRE(lasers.inFlight().size() == 2);
+}
