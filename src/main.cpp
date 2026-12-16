@@ -151,6 +151,7 @@ int main()
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
     DebugScene debugScene(settings.interfaceOptions);
+    debugScene.setDifficulty(settings.difficulty);
     // The planets' meshes go to the graphics card once; their light is
     // worked out again as they move (src/view/planet_view).
     loadPlanets(debugScene.planets());
@@ -212,6 +213,7 @@ int main()
             if (options.update(readMenuInput(), settings) == OptionsScreenEvent::Changed) {
                 saveSettings(settingsPath, settings);
                 debugScene.setToggles(settings.interfaceOptions);
+                debugScene.setDifficulty(settings.difficulty);
                 applyGraphics(settings.graphics);
             }
             if (screen == Screen::Title) {

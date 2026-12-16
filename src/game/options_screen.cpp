@@ -7,6 +7,9 @@ namespace {
 // The entries of each level, in the order they are shown.
 constexpr std::size_t graphicsIndex = 0;
 constexpr std::size_t interfaceIndex = 1;
+constexpr std::size_t gameIndex = 2;
+
+constexpr std::size_t difficultyIndex = 0;
 
 constexpr std::size_t fullscreenIndex = 0;
 constexpr std::size_t resolutionIndex = 1;
@@ -24,10 +27,16 @@ std::string resolutionEntryText(int windowWidth, int windowHeight)
         + resolutionText({windowWidth, windowHeight});
 }
 
+std::string difficultyEntryText(Difficulty difficulty)
+{
+    return std::string(OptionsScreen::difficultyLabel) + ": " + labelOf(difficulty);
+}
+
 OptionsScreen::OptionsScreen(const Settings& settings)
-    : main_({graphicsEntry, interfaceEntry})
+    : main_({graphicsEntry, interfaceEntry, gameEntry})
     , graphics_({fullscreenEntryText(settings.graphics.fullscreen),
           resolutionEntryText(settings.graphics.windowWidth, settings.graphics.windowHeight)})
+    , game_({difficultyEntryText(settings.difficulty)})
     , interface_(settings.interfaceOptions)
 {
 }
@@ -51,6 +60,7 @@ void OptionsScreen::showSettings(const Settings& settings)
     graphics_.setEntry(fullscreenIndex, fullscreenEntryText(settings.graphics.fullscreen));
     graphics_.setEntry(resolutionIndex,
         resolutionEntryText(settings.graphics.windowWidth, settings.graphics.windowHeight));
+    game_.setEntry(difficultyIndex, difficultyEntryText(settings.difficulty));
     // Showing the interface options puts its selection back on top: do it
     // only while that level is not the one in use.
     if (level_ != OptionsLevel::Interface) {
@@ -70,6 +80,8 @@ const char* OptionsScreen::heading() const
         return graphicsHeading;
     case OptionsLevel::Interface:
         return interfaceHeading;
+    case OptionsLevel::Game:
+        return gameHeading;
     case OptionsLevel::Main:
         break;
     }
@@ -83,6 +95,8 @@ const Menu& OptionsScreen::menu() const
         return graphics_;
     case OptionsLevel::Interface:
         return interface_.menu();
+    case OptionsLevel::Game:
+        return game_;
     case OptionsLevel::Main:
         break;
     }
@@ -108,6 +122,9 @@ OptionsScreenEvent OptionsScreen::update(const MenuInput& input, Settings& setti
         } else if (chosen == interfaceIndex) {
             interface_.open(settings.interfaceOptions);
             level_ = OptionsLevel::Interface;
+        } else if (chosen == gameIndex) {
+            game_.selectFirst();
+            level_ = OptionsLevel::Game;
         }
         return OptionsScreenEvent::None;
     }
@@ -128,6 +145,18 @@ OptionsScreenEvent OptionsScreen::update(const MenuInput& input, Settings& setti
         } else {
             return OptionsScreenEvent::None;
         }
+        showSettings(settings);
+        return OptionsScreenEvent::Changed;
+    }
+    case OptionsLevel::Game: {
+        if (input.back) {
+            level_ = OptionsLevel::Main;
+            return OptionsScreenEvent::None;
+        }
+        if (game_.update(input) != difficultyIndex) {
+            return OptionsScreenEvent::None;
+        }
+        settings.difficulty = next(settings.difficulty);
         showSettings(settings);
         return OptionsScreenEvent::Changed;
     }

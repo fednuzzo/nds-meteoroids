@@ -33,7 +33,7 @@ TEST_CASE("the options start closed, and closed they do nothing")
     REQUIRE(options.update(esc, settings) == OptionsScreenEvent::None);
 }
 
-TEST_CASE("the options open on OPZIONI, with Grafica and Interfaccia")
+TEST_CASE("the options open on OPZIONI, with Grafica, Interfaccia and Gioco")
 {
     Settings settings;
     OptionsScreen options(settings);
@@ -42,7 +42,7 @@ TEST_CASE("the options open on OPZIONI, with Grafica and Interfaccia")
     REQUIRE(options.isOpen());
     REQUIRE(options.level() == OptionsLevel::Main);
     REQUIRE(std::string(options.heading()) == "OPZIONI");
-    REQUIRE(options.menu().entries() == std::vector<std::string>{"Grafica", "Interfaccia"});
+    REQUIRE(options.menu().entries() == std::vector<std::string>{"Grafica", "Interfaccia", "Gioco"});
     REQUIRE(options.menu().selectedIndex() == 0);
 }
 
@@ -190,4 +190,29 @@ TEST_CASE("the options open again on their first level and first entry")
     options.update(enter, settings);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
     REQUIRE(options.menu().selectedIndex() == 0);
+}
+
+TEST_CASE("Gioco shows the difficulty, and Enter moves it to the next level, round again")
+{
+    Settings settings;
+    OptionsScreen options(settings);
+    options.open(settings, choices);
+    options.update(down, settings);
+    options.update(down, settings);
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::None); // Gioco
+    REQUIRE(options.level() == OptionsLevel::Game);
+    REQUIRE(std::string(options.heading()) == "GIOCO");
+    REQUIRE(options.menu().entries() == std::vector<std::string>{"Difficoltà: Normale"});
+
+    REQUIRE(options.update(enter, settings) == OptionsScreenEvent::Changed);
+    REQUIRE(settings.difficulty == Difficulty::Hard);
+    REQUIRE(options.menu().entries()[0] == "Difficoltà: Difficile");
+    options.update(enter, settings);
+    REQUIRE(options.menu().entries()[0] == "Difficoltà: Estrema");
+    options.update(enter, settings);
+    REQUIRE(settings.difficulty == Difficulty::Easy);
+    REQUIRE(options.menu().entries()[0] == "Difficoltà: Facile");
+
+    REQUIRE(options.update(esc, settings) == OptionsScreenEvent::None);
+    REQUIRE(options.level() == OptionsLevel::Main);
 }

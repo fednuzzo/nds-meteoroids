@@ -31,6 +31,8 @@ constexpr std::array<SettingKey, 8> settingKeys = {{
 constexpr const char* fullscreenKey = "schermo_intero";
 constexpr const char* windowWidthKey = "finestra_larghezza";
 constexpr const char* windowHeightKey = "finestra_altezza";
+// The game's settings.
+constexpr const char* difficultyKey = "difficolta";
 
 } // namespace
 
@@ -43,6 +45,7 @@ std::string settingsToJson(const Settings& settings)
     json[fullscreenKey] = settings.graphics.fullscreen;
     json[windowWidthKey] = settings.graphics.windowWidth;
     json[windowHeightKey] = settings.graphics.windowHeight;
+    json[difficultyKey] = settingNameOf(settings.difficulty);
     return json.dump(2) + "\n";
 }
 
@@ -80,6 +83,13 @@ Settings settingsFromJson(std::string_view text)
             && w <= 100000 && h <= 100000) {
             settings.graphics.windowWidth = static_cast<int>(w);
             settings.graphics.windowHeight = static_cast<int>(h);
+        }
+    }
+    // The difficulty counts only as one of its known names.
+    const auto difficulty = json.find(difficultyKey);
+    if (difficulty != json.end() && difficulty->is_string()) {
+        if (const auto known = difficultyFromSettingName(difficulty->get<std::string>())) {
+            settings.difficulty = *known;
         }
     }
     return settings;

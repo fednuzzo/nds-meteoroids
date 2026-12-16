@@ -10,9 +10,10 @@
 
 // The options of the game, reached from the title and from the pause menu.
 // Three levels, all made with the reusable menu (ADR-6):
-//   "OPZIONI"      - "Grafica", "Interfaccia"
+//   "OPZIONI"      - "Grafica", "Interfaccia", "Gioco"
 //   "GRAFICA"      - full screen ON or OFF, and the size of the window
 //   "INTERFACCIA"  - what the debug scene shows, each ON or OFF
+//   "GIOCO"        - the level of difficulty
 // Esc goes back one level; from the first one it closes the options.
 // Plain C++: no raylib here, so it can be tested without a window.
 
@@ -20,6 +21,7 @@ enum class OptionsLevel {
     Main,      // "OPZIONI"
     Graphics,  // "GRAFICA"
     Interface, // "INTERFACCIA"
+    Game,      // "GIOCO"
 };
 
 // What happened in the options in one frame.
@@ -34,9 +36,12 @@ public:
     static constexpr const char* mainHeading = "OPZIONI";
     static constexpr const char* graphicsHeading = "GRAFICA";
     static constexpr const char* interfaceHeading = "INTERFACCIA";
+    static constexpr const char* gameHeading = "GIOCO";
 
     static constexpr const char* graphicsEntry = "Grafica";
     static constexpr const char* interfaceEntry = "Interfaccia";
+    static constexpr const char* gameEntry = "Gioco";
+    static constexpr const char* difficultyLabel = "Difficoltà";
     static constexpr const char* fullscreenLabel = "Schermo intero";
     static constexpr const char* resolutionLabel = "Risoluzione";
 
@@ -60,7 +65,8 @@ public:
 
     // Passes this frame's keys to the level shown now. Enter on an entry
     // changes that setting in `settings`: an interface option or full screen
-    // is switched, the resolution moves to the next size.
+    // is switched, the resolution moves to the next size, the difficulty to
+    // the next level.
     OptionsScreenEvent update(const MenuInput& input, Settings& settings);
 
 private:
@@ -68,6 +74,7 @@ private:
     OptionsLevel level_ = OptionsLevel::Main;
     Menu main_;
     Menu graphics_;
+    Menu game_;
     OptionsMenu interface_;
     std::vector<Resolution> resolutions_;
 };
@@ -75,3 +82,5 @@ private:
 // The entries of "GRAFICA": "Schermo intero: ON" and "Risoluzione: 1600x900".
 std::string fullscreenEntryText(bool fullscreen);
 std::string resolutionEntryText(int windowWidth, int windowHeight);
+// The entry of "GIOCO": "Difficoltà: Normale".
+std::string difficultyEntryText(Difficulty difficulty);
