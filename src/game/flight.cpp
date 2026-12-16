@@ -335,6 +335,11 @@ std::vector<Vec3> Flight::slowMeteoroids() const
     return positions;
 }
 
+bool Flight::showsDefenceSphere() const
+{
+    return mission_ && mission_->current().showDefenceSphere;
+}
+
 const MissionNotice& Flight::missionNotice() const
 {
     return notice_;

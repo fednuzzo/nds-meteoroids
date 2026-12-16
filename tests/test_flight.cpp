@@ -484,3 +484,16 @@ TEST_CASE("in Difendi la sfera the stream comes, and every meteoroid hit counts"
     REQUIRE(reached >= 7);
     REQUIRE(flight.missionDirector()->done() >= 7);
 }
+
+TEST_CASE("the flight shows the defence sphere only in a micro mission that shows it")
+{
+    Flight flight;
+    REQUIRE_FALSE(flight.showsDefenceSphere());
+    const Mission tutorial = tutorialMission(flight.bounds().centre, Difficulty::Normal);
+    flight.startMission(Mission{"Prova", {tutorial.microMissions[5]}});
+    REQUIRE_FALSE(flight.showsDefenceSphere());
+    flight.startMission(Mission{"Prova", {tutorial.microMissions[6]}});
+    REQUIRE(flight.showsDefenceSphere());
+    flight.reset();
+    REQUIRE_FALSE(flight.showsDefenceSphere());
+}

@@ -175,6 +175,7 @@ Mission tutorialMission(Vec3 start, Difficulty difficulty)
     defend.description = "Distruggi i meteoroidi che attraversano la sfera di difesa";
     defend.counterLabel = "Meteoroidi colpiti";
     defend.meteoroidHits = tutorial::defendHits;
+    defend.showDefenceSphere = true;
     defend.rules.canMove = true;
     defend.rules.canFire = true;
     defend.rules.meteoroids = true;

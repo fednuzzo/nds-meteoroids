@@ -285,3 +285,13 @@ TEST_CASE("last comes Difendi la sfera: the true stream, ten meteoroids to hit")
     MissionDirector director(Mission{"Prova", {defend}});
     REQUIRE(director.objective().total == 10);
 }
+
+TEST_CASE("only Difendi la sfera shows the defence sphere")
+{
+    const Mission mission = tutorialMission({}, Difficulty::Normal);
+    for (std::size_t i = 0; i + 1 < mission.microMissions.size(); ++i) {
+        REQUIRE_FALSE(mission.microMissions[i].showDefenceSphere);
+    }
+    REQUIRE(mission.microMissions.back().name == "Difendi la sfera");
+    REQUIRE(mission.microMissions.back().showDefenceSphere);
+}

@@ -36,6 +36,9 @@ constexpr int sphereCircleSegments = 64;
 // The grid on the edge of the exploration sphere: light blue, never solid.
 constexpr Color edgeGridColour{115, 190, 255, 255};
 constexpr float edgeGridOpacity = 0.7f;
+// The defence sphere's grid, when shown: light blue and faint, so as not to
+// hide the meteoroids.
+constexpr float defenceGridOpacity = 0.16f;
 
 // The stars' size grows with their distance, so that they look the same
 // wherever the sky is put: from 0.15 to 0.4 when they were 100 away.
@@ -150,6 +153,30 @@ void drawExplorationEdge(const Flight& flight)
         }
         if (l >= meridians) {
             drawStretch(line.back(), line.front()); // a parallel closes on itself
+        }
+    }
+}
+
+// The defence sphere as a fine see-through grid, in the phases of a mission
+// that show it.
+void drawDefenceGrid(const Flight& flight)
+{
+    if (!flight.showsDefenceSphere()) {
+        return;
+    }
+    // The sphere never changes: its grid is worked out once.
+    static const std::vector<std::vector<Vec3>> grid = gridLines(flight.bounds(),
+        defence_grid::meridians, defence_grid::parallels, defence_grid::segmentsPerLine);
+    const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
+        static_cast<unsigned char>(defenceGridOpacity * 255.0f)};
+    const std::size_t meridians = static_cast<std::size_t>(defence_grid::meridians);
+    for (std::size_t l = 0; l < grid.size(); ++l) {
+        const std::vector<Vec3>& line = grid[l];
+        for (std::size_t i = 0; i + 1 < line.size(); ++i) {
+            DrawLine3D(toRaylib(line[i]), toRaylib(line[i + 1]), colour);
+        }
+        if (l >= meridians) {
+            DrawLine3D(toRaylib(line.back()), toRaylib(line.front()), colour); // a parallel closes
         }
     }
 }
@@ -523,6 +550,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     }
     // Not an option: it warns the player of the edge.
     drawExplorationEdge(flight);
+    drawDefenceGrid(flight);
     // Last, since their light adds to everything behind them.
     drawLasers(flight.lasers(), flight.ship(), flight.shipPose(), camera);
     if (shipThere) {
