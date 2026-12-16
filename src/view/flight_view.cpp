@@ -1,5 +1,6 @@
 #include "flight_view.h"
 
+#include "game/alien_target.h"
 #include "game/buoy.h"
 #include "game/ring_gate.h"
 #include "game/score.h"
@@ -184,6 +185,31 @@ void drawRings(const RingCourse& rings)
 }
 
 // Their halo, added to whatever is behind them.
+// The aliens of the tutorial: pixel monsters in wireframe, yellow until a
+// laser hits them, then green, like the buoys.
+void drawAliens(const AlienCourse& aliens)
+{
+    auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+    for (const AlienTarget& alien : aliens.shown()) {
+        const Rgb colour = alien.hit ? buoy::found : buoy::waiting;
+        const Color line{level(colour.red), level(colour.green), level(colour.blue),
+            level(buoyLineOpacity)};
+        for (const auto& [from, to] : alienEdges(alien)) {
+            DrawLine3D(toRaylib(from), toRaylib(to), line);
+        }
+    }
+}
+
+// Their soft halo, as the buoys have.
+void drawAlienGlows(const AlienCourse& aliens, const Camera3D& camera)
+{
+    for (const AlienTarget& alien : aliens.shown()) {
+        const Rgb colour = alien.hit ? buoy::found : buoy::waiting;
+        drawStarGlow3D(camera, toRaylib(alien.position), buoyGlowReach * buoy::size,
+            StarTint{colour.red, colour.green, colour.blue}, buoyGlowStrength);
+    }
+}
+
 void drawBuoyGlows(const Buoys& buoys, const Camera3D& camera)
 {
     beginStarGlows();
@@ -448,6 +474,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     if (toggles.buoys) {
         drawBuoyFrames(flight.buoys());
         drawRings(flight.rings());
+        drawAliens(flight.aliens());
     }
     const bool shipThere = flight.shipLife().alive();
     if (toggles.ship && shipThere) {
@@ -471,6 +498,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     drawWreckFlash(flight.shipLife(), camera);
     if (toggles.buoys) {
         drawBuoyGlows(flight.buoys(), camera);
+        drawAlienGlows(flight.aliens(), camera);
     }
     EndMode3D();
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
@@ -497,6 +525,10 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
             // And the ring whose turn it is.
             if (const auto next = flight.rings().next()) {
                 targets.push_back({markerFor(next->centre), yellow});
+            }
+            // And the alien whose turn it is.
+            if (const auto next = flight.aliens().next()) {
+                targets.push_back({markerFor(next->position), yellow});
             }
         }
         drawReticle(camera, view, flight.aimPoint(), flight.shield(),

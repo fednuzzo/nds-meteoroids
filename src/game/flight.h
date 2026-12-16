@@ -1,6 +1,7 @@
 #pragma once
 
 #include "aim.h"
+#include "alien_target.h"
 #include "bounds_sphere.h"
 #include "buoy.h"
 #include "difficulty.h"
@@ -87,6 +88,8 @@ public:
     void setBuoys(const std::vector<Vec3>& positions);
     // A course of rings to fly through in order (none passed yet).
     void setRings(const std::vector<RingGate>& gates);
+    // A row of aliens to hit in order (none hit yet).
+    void setAliens(const std::vector<Vec3>& positions);
 
     // The mission under way, if any.
     const std::optional<MissionDirector>& missionDirector() const;
@@ -103,8 +106,8 @@ public:
     // meteoroid a laser hit and one for the ship destroyed. The game plays
     // the explosion's sound for them (src/game/explosion_sound).
     int explosions() const;
-    // How many indicators were reached in the last update: buoys found and
-    // rings flown through. The game plays a ding for them
+    // How many indicators were reached in the last update: buoys found,
+    // rings flown through and aliens hit. The game plays a ding for them
     // (src/game/objective_sound).
     int indicatorsReached() const;
 
@@ -144,6 +147,8 @@ public:
     const Buoys& buoys() const;
     // The rings to fly through: passed ones green, the next one yellow.
     const RingCourse& rings() const;
+    // The aliens to hit: hit ones green, the next one yellow.
+    const AlienCourse& aliens() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -179,6 +184,7 @@ private:
     Score score_;
     Buoys buoys_;                               // follow the scene's time
     RingCourse rings_;                          // passed by the ship's moves
+    AlienCourse aliens_;                        // hit by the lasers
     std::optional<MissionDirector> mission_;    // the mission, once started
     float elapsed_ = 0.0f;                      // the scene's time so far
     int shotsFired_ = 0;                        // in the last update

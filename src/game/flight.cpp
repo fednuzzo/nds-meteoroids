@@ -22,6 +22,10 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
 
     elapsed_ += sceneSeconds;
     lasers_.update(sceneSeconds, bounds_);
+    // The alien whose turn it is, hit by a laser, turns green.
+    if (aliens_.update(sceneSeconds, lasers_)) {
+        ++indicatorsReached_;
+    }
     // The buoys turn; the one the reticle is on, if the ship is there,
     // goes on towards being found.
     std::optional<Sightline> sight;
@@ -29,8 +33,8 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
         sight = Sightline{viewPoint().eye, aimPoint()};
     }
     indicatorsReached_ += buoys_.update(sceneSeconds, sight);
-    // The mission under way counts the buoys found and the rings flown
-    // through, and moves on when its objective has been reached for a while.
+    // The mission under way counts the buoys found, the rings flown through
+    // and the aliens hit, and moves on when its objective has been reached for a while.
     if (mission_ && mission_->update(sceneSeconds, indicatorsReached_)) {
         stageMicroMission();
     }
@@ -137,6 +141,7 @@ void Flight::reset()
     mission_.reset();
     buoys_ = Buoys{};
     rings_ = RingCourse{};
+    aliens_ = AlienCourse{};
     elapsed_ = 0.0f;
 }
 
@@ -161,10 +166,21 @@ const RingCourse& Flight::rings() const
     return rings_;
 }
 
+void Flight::setAliens(const std::vector<Vec3>& positions)
+{
+    aliens_ = AlienCourse(positions);
+}
+
+const AlienCourse& Flight::aliens() const
+{
+    return aliens_;
+}
+
 void Flight::stageMicroMission()
 {
     buoys_ = Buoys(mission_->current().buoyPositions);
     rings_ = RingCourse(mission_->current().rings);
+    aliens_ = AlienCourse{};
 }
 
 const std::optional<MissionDirector>& Flight::missionDirector() const
