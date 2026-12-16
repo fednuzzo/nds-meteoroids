@@ -15,6 +15,10 @@ constexpr int colourBuffer = 3;
 struct LoadedRock {
     MeteoroidShape shape;
     Mesh mesh{};
+    // Which rock it is: in two scenes (the debug scene and a mission) two
+    // different meteoroids may have the same id.
+    MeteoroidSize size{};
+    unsigned int seed = 0;
 };
 
 std::map<int, LoadedRock> rocks; // by meteoroid id
@@ -112,10 +116,19 @@ void drawMeteoroids(const std::vector<Meteoroid>& meteoroids, const SceneLight& 
 
     for (const Meteoroid& meteoroid : meteoroids) {
         auto found = rocks.find(meteoroid.id);
+        if (found != rocks.end()
+            && (found->second.size != meteoroid.size || found->second.seed != meteoroid.seed)) {
+            // Another meteoroid with the same id: its own rock replaces the old one.
+            UnloadMesh(found->second.mesh);
+            rocks.erase(found);
+            found = rocks.end();
+        }
         if (found == rocks.end()) {
             LoadedRock rock;
             rock.shape = makeMeteoroidShape(meteoroid.size, meteoroid.seed);
             rock.mesh = toMesh(rock.shape);
+            rock.size = meteoroid.size;
+            rock.seed = meteoroid.seed;
             found = rocks.emplace(meteoroid.id, std::move(rock)).first;
         }
         LoadedRock& rock = found->second;

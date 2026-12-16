@@ -1,0 +1,167 @@
+#pragma once
+
+#include "aim.h"
+#include "bounds_sphere.h"
+#include "buoy.h"
+#include "difficulty.h"
+#include "distant_stars.h"
+#include "free_camera.h"
+#include "lasers.h"
+#include "meteoroid_field.h"
+#include "mission.h"
+#include "objective_panel.h"
+#include "planet.h"
+#include "planet_particles.h"
+#include "planet_system.h"
+#include "score.h"
+#include "shield.h"
+#include "ship_bank.h"
+#include "ship_life.h"
+#include "ship_model.h"
+#include "ship_motion.h"
+#include "ship_view_point.h"
+#include "sun_light.h"
+
+#include <optional>
+#include <vector>
+
+// What the player does with the ship in one frame.
+struct FlightInput {
+    CameraInput camera; // moving and looking round
+    bool fire = false;  // a pair of lasers
+};
+
+// The flight: everything that happens in space, the same in the debug scene
+// and in a mission (NDS-METEOR-72). The ship flown by the player, the
+// defence sphere it guards and the exploration sphere it cannot leave, the
+// sky (stars, sun, planets), the lasers, the meteoroids, the shield, the
+// score, the buoys, and the mission under way, if any, whose rules say what
+// the player may do.
+// Plain C++: no raylib here, so it can be tested without a window. How it
+// looks is drawn in src/view/flight_view.
+//
+// It has two kinds of time: the ship turns and moves in real time, while
+// everything else follows the scene's time, which the debug scene can stop
+// or slow down (ADR-7) and a mission runs as real time.
+class Flight {
+public:
+    // How far from the centre the ship can fly: four times the radius of
+    // the defence sphere.
+    static constexpr float explorationRadius = 200.0f;
+
+    // The sky, from near to far: the defence sphere (radius 50), the
+    // exploration sphere (radius 200), then the backdrop: the planets
+    // (their centres between 480 and 1320, see src/game/planet_system),
+    // the sun, and the stars beyond them all. The sun is the only light of
+    // the scene (ADR-12).
+    static constexpr float sunDistance = 1800.0f;
+    static constexpr float sunRadius = 56.0f;
+    // Stars far beyond the sun, always the same ones.
+    static constexpr float distantStarRadius = 3200.0f;
+    // How near and how far the scene is drawn: nearer than the ship's own
+    // hull to the eye is never needed, and the farthest stars, seen from
+    // the edge of the exploration sphere, are well within reach.
+    static constexpr float nearestDrawn = 0.1f;
+    static constexpr float farthestDrawn = 5000.0f;
+    static constexpr int distantStarCount = 700;
+    static constexpr unsigned int distantStarSeed = 2026;
+    // The small system of planets round the centre, always the same one.
+    static constexpr unsigned int planetSystemSeed = 2027;
+
+    // Moves everything on: the ship by `realSeconds` (turning, moving,
+    // firing, as far as the mission's rules allow, and only while it is
+    // there), everything else by `sceneSeconds`, at `difficulty`.
+    void update(float realSeconds, float sceneSeconds, const FlightInput& input,
+        Difficulty difficulty);
+
+    // Back to the start: the ship at the centre with its first gaze, no
+    // lasers, no meteoroids, the shield charged, the score at zero, no
+    // mission and no buoys, the scene's time at zero.
+    void reset();
+
+    // Starts `mission`, from its first micro mission, whose buoys come on
+    // the stage and whose rules hold from now on.
+    void startMission(Mission mission);
+    // Buoys waiting at `positions` (none found yet).
+    void setBuoys(const std::vector<Vec3>& positions);
+
+    // The mission under way, if any.
+    const std::optional<MissionDirector>& missionDirector() const;
+    // What the player may do now: the rules of the micro mission under way,
+    // or everything.
+    MissionRules rules() const;
+
+    // How much of the scene's time has passed since the start.
+    float elapsedSeconds() const;
+
+    const FreeCamera& camera() const;
+    // The defence sphere: the meteoroids cross it, and the lasers reach as
+    // far as four times its radius.
+    const BoundsSphere& bounds() const;
+    // The exploration sphere, round the defence sphere: the ship cannot
+    // leave it, and its edge warns as the ship gets near.
+    const BoundsSphere& exploration() const;
+    // How strongly the edge of the exploration sphere warns now: 0 far
+    // from it, 1 on it.
+    float edgeWarning() const;
+    const std::vector<DistantStar>& distantStars() const;
+    // The light of the scene: where the sun is, its colour and strength.
+    const SceneLight& light() const;
+    const std::vector<SystemPlanet>& planets() const;
+    // Where each planet is at this moment of the scene's time.
+    std::vector<PlanetPose> planetPoses() const;
+    const std::vector<PlanetParticles>& planetParticles() const;
+    // The player's ship: where the player is, pointing where the player
+    // looks, leaning as it turns and as it goes forward or back.
+    const ShipModel& ship() const;
+    ShipPose shipPose() const;
+    // The view from just above and behind the ship's top, upright.
+    ViewPoint viewPoint() const;
+    Vec3 shipVelocity() const;
+    // Where the ship's guns are aiming: the point the reticle marks.
+    Vec3 aimPoint() const;
+    const Lasers& lasers() const;
+    const std::vector<Meteoroid>& meteoroids() const;
+    const MeteoroidField& meteoroidField() const;
+    const Shield& shield() const;
+    const ShipLife& shipLife() const;
+    bool shipInsideDefence() const;
+    const Score& score() const;
+    const Buoys& buoys() const;
+    // The meteoroids, to be moved about by the tests: never by the game.
+    MeteoroidField& meteoroidFieldForTests();
+
+private:
+    static SceneLight sceneLight(Vec3 centre);
+    // Where the player looks on entering, as a direction from the centre:
+    // the Earth starts there, ahead and a little to the left and below.
+    static Vec3 firstGaze();
+    void steerShip(const FlightInput& input, float seconds, const MissionRules& rules);
+    void guardShip(float sceneSeconds, Difficulty difficulty);
+    std::vector<PlanetPlan> planetPlans() const;
+    // Puts the micro mission under way on the stage: its buoys.
+    void stageMicroMission();
+
+    FreeCamera camera_;
+    BoundsSphere bounds_; // centred on the centre of the scene
+    BoundsSphere exploration_{bounds_.centre, explorationRadius};
+    // Made once, round the centre of the scene; they never move.
+    std::vector<DistantStar> distantStars_ = makeDistantStars(
+        bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
+    SceneLight light_ = sceneLight(bounds_.centre);
+    std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, planetSystemSeed,
+        firstGaze());
+    std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
+        planetPlans(), planetSystemSeed);
+    ShipModel ship_ = makeShipModel();
+    ShipBank bank_;       // follows real time, like the camera
+    ShipMotion motion_;   // so does the ship's speed
+    Lasers lasers_;       // these follow the scene's time
+    MeteoroidField meteoroidField_; // follows the scene's time
+    Shield shield_;                 // so does the shield
+    ShipLife shipLife_;             // and whether the ship is there
+    Score score_;
+    Buoys buoys_;                               // follow the scene's time
+    std::optional<MissionDirector> mission_;    // the mission, once started
+    float elapsed_ = 0.0f;                      // the scene's time so far
+};

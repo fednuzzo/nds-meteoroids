@@ -27,8 +27,13 @@ behind the name and a menu under it, moved with the arrow keys and confirmed wit
 difficulty (Facile, Normale, Difficile, Estrema, starting from the one saved
 in the options; Esc goes back to the title), then the briefing of the first
 mission, the tutorial, over the title's stars: "Congratulazioni!", the
-mission's text, and "Inizia missione", with no way back. For now the mission
-runs in the debug scene, with the tutorial under way at the level chosen.
+mission's text, and "Inizia missione", with no way back. The mission is
+played in a scene of its own, out of the debug scene, at the level chosen:
+the ship, the sky, the spheres, the buoys and their markers, the reticle,
+the shield and the score as in the debug scene, with the objectives' panel
+on the left, but no info panel, no centre marker and no test keys (Space, T,
+N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
+titolo"); there is no game over. The tutorial opens with "Guardati intorno".
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.

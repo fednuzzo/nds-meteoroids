@@ -16,9 +16,10 @@ Screen nextScreen(Screen current, const ScreenInput& input)
         }
         return input.difficultyBack ? Screen::Title : Screen::ChooseDifficulty;
     case Screen::Briefing:
-        // No way back from the briefing: the mission starts, for now in the
-        // debug scene with the tutorial under way.
-        return input.missionStarted ? Screen::Debug : Screen::Briefing;
+        // No way back from the briefing: the mission starts.
+        return input.missionStarted ? Screen::Mission : Screen::Briefing;
+    case Screen::Mission:
+        return input.backToTitleChosen ? Screen::Title : Screen::Mission;
     }
     return current;
 }

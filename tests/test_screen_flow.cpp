@@ -77,6 +77,12 @@ TEST_CASE("the briefing has no way back: it stays until the mission starts")
     REQUIRE(nextScreen(Screen::Briefing, nothingPressed) == Screen::Briefing);
     REQUIRE(nextScreen(Screen::Briefing, with(&ScreenInput::difficultyBack)) == Screen::Briefing);
     REQUIRE(nextScreen(Screen::Briefing, backToTitleChosen()) == Screen::Briefing);
-    // For now the mission runs in the debug scene.
-    REQUIRE(nextScreen(Screen::Briefing, with(&ScreenInput::missionStarted)) == Screen::Debug);
+    REQUIRE(nextScreen(Screen::Briefing, with(&ScreenInput::missionStarted)) == Screen::Mission);
+}
+
+TEST_CASE("a mission stays until Torna al titolo, which goes back to the title")
+{
+    REQUIRE(nextScreen(Screen::Mission, nothingPressed) == Screen::Mission);
+    REQUIRE(nextScreen(Screen::Mission, debugChosen()) == Screen::Mission);
+    REQUIRE(nextScreen(Screen::Mission, backToTitleChosen()) == Screen::Title);
 }

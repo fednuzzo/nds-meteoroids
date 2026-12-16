@@ -24,6 +24,7 @@ TEST_CASE("the studio badge shows on the title screen only")
     REQUIRE_FALSE(showsStudioBadge(Screen::Debug));
     REQUIRE_FALSE(showsStudioBadge(Screen::ChooseDifficulty));
     REQUIRE_FALSE(showsStudioBadge(Screen::Briefing));
+    REQUIRE_FALSE(showsStudioBadge(Screen::Mission));
 }
 
 TEST_CASE("the badge sits in the bottom-left corner, on the margins")
