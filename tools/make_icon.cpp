@@ -1,23 +1,28 @@
 // Paints the app's icon (NDS-METEOR-97) from its shape in src/game/app_icon
-// and writes it as the set of pictures macOS's iconutil turns into
-// Meteoroids.icns. It runs while the game is built; nothing it writes goes
-// into the repository.
+// and writes it twice: as the set of pictures macOS's iconutil turns into
+// Meteoroids.icns, and as Windows' Meteoroids.ico (NDS-METEOR-102). It runs
+// on the Mac while the game is built, also for Windows; nothing it writes
+// goes into the repository.
 //
-//   meteoroids_icon <folder ending in .iconset>
+//   meteoroids_icon <folder ending in .iconset> <file ending in .ico>
 //
 // The painting is plain arithmetic on a 1024-pixel square of colours; raylib
-// only shrinks it to the smaller sizes and writes the PNG files.
+// only shrinks it to the smaller sizes and makes the PNG pictures.
 
 #include "game/app_icon.h"
+#include "game/ico_file.h"
 
 #include "raylib.h"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -154,12 +159,45 @@ Image paintIcon()
     return image;
 }
 
+// The picture at `side` pixels, as a PNG file in memory.
+std::vector<std::uint8_t> pngAt(const Image& full, int side)
+{
+    Image picture = ImageCopy(full);
+    ImageResize(&picture, side, side);
+    int length = 0;
+    unsigned char* data = ExportImageToMemory(picture, ".png", &length);
+    UnloadImage(picture);
+    std::vector<std::uint8_t> png;
+    if (data != nullptr) {
+        png.assign(data, data + length);
+        MemFree(data);
+    }
+    return png;
+}
+
+// Writes Windows' icon: the sizes Explorer and the taskbar use, in one file.
+bool writeIco(const Image& full, const std::filesystem::path& file)
+{
+    std::vector<IcoPicture> pictures;
+    for (const int side : {16, 24, 32, 48, 64, 128, 256}) {
+        IcoPicture picture{side, pngAt(full, side)};
+        if (picture.png.empty()) {
+            return false;
+        }
+        pictures.push_back(std::move(picture));
+    }
+    const std::vector<std::uint8_t> bytes = makeIcoFile(pictures);
+    std::ofstream out(file, std::ios::binary);
+    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    return static_cast<bool>(out);
+}
+
 } // namespace
 
 int main(int argc, char** argv)
 {
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: meteoroids_icon <folder.iconset>\n");
+    if (argc != 3) {
+        std::fprintf(stderr, "usage: meteoroids_icon <folder.iconset> <file.ico>\n");
         return 2;
     }
     SetTraceLogLevel(LOG_WARNING);
@@ -180,6 +218,7 @@ int main(int argc, char** argv)
             UnloadImage(picture);
         }
     }
+    written = writeIco(full, argv[2]) && written;
     UnloadImage(full);
     return written ? 0 : 1;
 }

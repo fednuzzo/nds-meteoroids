@@ -264,7 +264,9 @@ glowing wireframe meteoroid, is drawn by code during the build
 
 ## Building for Windows
 
-The same Mac builds the game for Windows x64 too, with MinGW-w64:
+The same Mac builds the game for Windows x64 too, with MinGW-w64. Build the
+Mac first (see above): the Windows build draws the executable's icon with
+the Mac's icon tool, `build/meteoroids_icon`.
 
 ```sh
 brew install mingw-w64
@@ -272,9 +274,10 @@ cmake -S . -B build-windows -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64-x86_64.cmake
 cmake --build build-windows
 ```
 
-It writes `build-windows/Meteoroids.exe` with the `assets` folder next to
-it: copy both to a Windows PC (Windows 10 or later, 64-bit) and start
-`Meteoroids.exe`. The tests are not built there; they run on the Mac.
+It writes `build-windows/Meteoroids.exe`, with the same meteoroid icon as
+the Mac's app inside it, and the `assets` folder next to it: copy both to a
+Windows PC (Windows 10 or later, 64-bit) and start `Meteoroids.exe`. The
+tests are not built there; they run on the Mac.
 
 ## Building a package
 
