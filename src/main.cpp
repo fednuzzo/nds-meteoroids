@@ -56,10 +56,10 @@ public:
     {
         const std::filesystem::path path =
             resourcesFolder() / effect.file;
-        if (!IsAudioDeviceReady() || !FileExists(path.c_str())) {
+        if (!IsAudioDeviceReady() || !FileExists(path.string().c_str())) {
             return;
         }
-        sound_ = LoadSound(path.c_str());
+        sound_ = LoadSound(path.string().c_str());
         if (!IsSoundValid(sound_)) {
             return;
         }
@@ -290,8 +290,8 @@ int main()
         LoadedTrack loaded{&track};
         const std::filesystem::path path =
             resourcesFolder() / track.file;
-        if (IsAudioDeviceReady() && FileExists(path.c_str())) {
-            loaded.music = LoadMusicStream(path.c_str());
+        if (IsAudioDeviceReady() && FileExists(path.string().c_str())) {
+            loaded.music = LoadMusicStream(path.string().c_str());
             loaded.valid = IsMusicValid(loaded.music);
             if (loaded.valid) {
                 loaded.music.looping = true;
@@ -312,8 +312,8 @@ int main()
         resourcesFolder() / menuClickSound.file;
     Sound click{};
     bool clickLoaded = false;
-    if (IsAudioDeviceReady() && FileExists(clickPath.c_str())) {
-        click = LoadSound(clickPath.c_str());
+    if (IsAudioDeviceReady() && FileExists(clickPath.string().c_str())) {
+        click = LoadSound(clickPath.string().c_str());
         clickLoaded = IsSoundValid(click);
         if (clickLoaded) {
             SetSoundVolume(click, menuClickSound.volume);

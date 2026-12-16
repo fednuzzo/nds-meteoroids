@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.25)
 
-# The game is a macOS app for Apple Silicon, from macOS 26.0 on (NDS-METEOR-95).
-# Set before the project and raylib, so that everything is built that way,
-# whatever an older build folder remembers.
+# The game is built for two platforms (ADR-14): on the Mac, a macOS app for
+# Apple Silicon, from macOS 26.0 on (NDS-METEOR-95); and, from the Mac with
+# cmake/mingw-w64-x86_64.cmake, Meteoroids.exe for Windows x64
+# (NDS-METEOR-100). Set before the project and raylib, so that everything is
+# built that way, whatever an older build folder remembers; a build for
+# Windows ignores them.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "26.0")
 set(CMAKE_OSX_ARCHITECTURES "arm64")
 
@@ -110,32 +113,35 @@ target_link_libraries(meteoroids_logic PRIVATE nlohmann_json::nlohmann_json)
 # meteoroids_icon paints it from src/game/app_icon into a set of pictures, and
 # macOS's iconutil turns them into Meteoroids.icns. Nothing goes into the
 # repository.
-add_executable(meteoroids_icon tools/make_icon.cpp)
-target_link_libraries(meteoroids_icon PRIVATE meteoroids_logic raylib)
+set(METEOROIDS_ICON_FILES "")
 if(APPLE)
-    target_link_libraries(meteoroids_icon PRIVATE "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
+    add_executable(meteoroids_icon tools/make_icon.cpp)
+    target_link_libraries(meteoroids_icon PRIVATE meteoroids_logic raylib
+        "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
+    set(METEOROIDS_ICONSET ${CMAKE_BINARY_DIR}/Meteoroids.iconset)
+    set(METEOROIDS_ICNS ${CMAKE_BINARY_DIR}/Meteoroids.icns)
+    add_custom_command(
+        OUTPUT ${METEOROIDS_ICNS}
+        COMMAND ${CMAKE_COMMAND} -E rm -rf ${METEOROIDS_ICONSET}
+        COMMAND meteoroids_icon ${METEOROIDS_ICONSET}
+        COMMAND iconutil --convert icns --output ${METEOROIDS_ICNS} ${METEOROIDS_ICONSET}
+        DEPENDS meteoroids_icon
+        COMMENT "Drawing the app's icon"
+        VERBATIM
+    )
+    set_source_files_properties(${METEOROIDS_ICNS} PROPERTIES
+        GENERATED TRUE
+        MACOSX_PACKAGE_LOCATION Resources
+    )
+    list(APPEND METEOROIDS_ICON_FILES ${METEOROIDS_ICNS})
 endif()
-set(METEOROIDS_ICONSET ${CMAKE_BINARY_DIR}/Meteoroids.iconset)
-set(METEOROIDS_ICNS ${CMAKE_BINARY_DIR}/Meteoroids.icns)
-add_custom_command(
-    OUTPUT ${METEOROIDS_ICNS}
-    COMMAND ${CMAKE_COMMAND} -E rm -rf ${METEOROIDS_ICONSET}
-    COMMAND meteoroids_icon ${METEOROIDS_ICONSET}
-    COMMAND iconutil --convert icns --output ${METEOROIDS_ICNS} ${METEOROIDS_ICONSET}
-    DEPENDS meteoroids_icon
-    COMMENT "Drawing the app's icon"
-    VERBATIM
-)
-set_source_files_properties(${METEOROIDS_ICNS} PROPERTIES
-    GENERATED TRUE
-    MACOSX_PACKAGE_LOCATION Resources
-)
 
-# The game: the logic, plus the drawing and input done with raylib. It is
-# built as an app, Meteoroids.app, with its Info.plist (NDS-METEOR-95) and
-# its icon.
-add_executable(meteoroids MACOSX_BUNDLE
-    ${METEOROIDS_ICNS}
+# The game: the logic, plus the drawing and input done with raylib. On the
+# Mac it is an app, Meteoroids.app, with its Info.plist (NDS-METEOR-95) and
+# its icon; on Windows a program with a window and no console,
+# Meteoroids.exe (NDS-METEOR-100).
+add_executable(meteoroids MACOSX_BUNDLE WIN32
+    ${METEOROIDS_ICON_FILES}
     src/main.cpp
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
@@ -170,45 +176,60 @@ set_target_properties(meteoroids PROPERTIES
     MACOSX_BUNDLE_ICON_FILE "Meteoroids.icns"
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/cmake/Info.plist.in
 )
-# Files that are not made by code (the music, ADR-10, the studio's logo,
-# ADR-11, and the sounds, ADR-13) are copied into the app, in
-# Contents/Resources, after every build: the game looks for them there
-# (src/game/resource_paths). Their credits are in CREDITS.md.
-# Then the whole app is signed with a local signature, no Apple account
-# needed, so that macOS sees it whole (NDS-METEOR-98).
-add_custom_command(TARGET meteoroids POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_SOURCE_DIR}/assets $<TARGET_BUNDLE_CONTENT_DIR:meteoroids>/Resources/assets
-    COMMAND codesign --force --deep --sign - $<TARGET_BUNDLE_DIR:meteoroids>
-)
-
-# The package to pass to another Mac (NDS-METEOR-98): a disk image,
-# Meteoroids-<version>.dmg, with the app and a link to Applications to drag
-# it onto. `cmake --build build --target package` makes it in the build
-# folder; it never goes into the repository. Only the game goes in it, not
-# what the libraries it is built with would install.
-install(TARGETS meteoroids BUNDLE DESTINATION . COMPONENT game)
-set(CPACK_GENERATOR DragNDrop)
-set(CPACK_PACKAGE_NAME "Meteoroids")
-set(CPACK_PACKAGE_VENDOR "Nuzzo Dev Studio")
-set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}")
-set(CPACK_DMG_VOLUME_NAME "Meteoroids")
-set(CPACK_COMPONENTS_ALL game)
-set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
-set(CPACK_DMG_FORMAT UDZO)
-include(CPack)
-
 if(APPLE)
+    # Files that are not made by code (the music, ADR-10, the studio's logo,
+    # ADR-11, and the sounds, ADR-13) are copied into the app, in
+    # Contents/Resources, after every build: the game looks for them there
+    # (src/game/resource_paths). Their credits are in CREDITS.md.
+    # Then the whole app is signed with a local signature, no Apple account
+    # needed, so that macOS sees it whole (NDS-METEOR-98).
+    add_custom_command(TARGET meteoroids POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets $<TARGET_BUNDLE_CONTENT_DIR:meteoroids>/Resources/assets
+        COMMAND codesign --force --deep --sign - $<TARGET_BUNDLE_DIR:meteoroids>
+    )
     target_link_libraries(meteoroids PRIVATE
         "-framework Cocoa"
         "-framework IOKit"
         "-framework OpenGL"
     )
+
+    # The package to pass to another Mac (NDS-METEOR-98): a disk image,
+    # Meteoroids-<version>.dmg, with the app and a link to Applications to
+    # drag it onto. `cmake --build build --target package` makes it in the
+    # build folder; it never goes into the repository. Only the game goes in
+    # it, not what the libraries it is built with would install.
+    install(TARGETS meteoroids BUNDLE DESTINATION . COMPONENT game)
+    set(CPACK_GENERATOR DragNDrop)
+    set(CPACK_PACKAGE_NAME "Meteoroids")
+    set(CPACK_PACKAGE_VENDOR "Nuzzo Dev Studio")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}")
+    set(CPACK_DMG_VOLUME_NAME "Meteoroids")
+    set(CPACK_COMPONENTS_ALL game)
+    set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+    set(CPACK_DMG_FORMAT UDZO)
+    include(CPack)
+elseif(WIN32)
+    # On Windows the files not made by code sit next to Meteoroids.exe, where
+    # the game looks for them out of an app (src/game/resource_paths).
+    add_custom_command(TARGET meteoroids POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:meteoroids>/assets
+    )
+    # MinGW's own libraries go inside the executable, so that it needs only
+    # what every Windows has (ADR-14); the symbols for a debugger stay out.
+    target_link_options(meteoroids PRIVATE -static -static-libgcc -static-libstdc++ -s)
 endif()
 
 # Tests: Catch2 is downloaded the same way as raylib, at a fixed version.
-# The tests never open a window: they only check plain game logic.
+# The tests never open a window: they only check plain game logic. They are
+# built and run on the Mac only: a build for Windows made on the Mac could
+# not run them (ADR-14).
+if(CMAKE_CROSSCOMPILING)
+    return()
+endif()
+
 FetchContent_Declare(
     Catch2
     URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
