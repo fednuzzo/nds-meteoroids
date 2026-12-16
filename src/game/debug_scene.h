@@ -6,7 +6,7 @@
 #include "distant_stars.h"
 #include "free_camera.h"
 #include "lasers.h"
-#include "meteoroid.h"
+#include "meteoroid_field.h"
 #include "menu.h"
 #include "pause_menu.h"
 #include "planet.h"
@@ -114,9 +114,9 @@ public:
     Vec3 aimPoint() const;
     // The lasers flying: they follow the scene's time, like the planets.
     const Lasers& lasers() const;
-    // The meteoroids: for now one of each size, still in a row ahead of the
-    // start, turning slowly with the scene's time.
+    // The meteoroids flying through the sphere, and how many have got past.
     const std::vector<Meteoroid>& meteoroids() const;
+    const MeteoroidField& meteoroidField() const;
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
@@ -136,9 +136,6 @@ private:
     static Vec3 firstGaze();
     // What each planet of the sky is, without its spheres.
     std::vector<PlanetPlan> planetPlans() const;
-    // One meteoroid of each size, from the largest, in a row ahead of the
-    // start, always the same ones.
-    static std::vector<Meteoroid> showcaseMeteoroids();
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
@@ -156,7 +153,7 @@ private:
     ShipBank bank_;       // follows real time, like the camera
     ShipMotion motion_;   // so does the ship's speed
     Lasers lasers_;       // these follow the scene's time
-    std::vector<Meteoroid> meteoroids_ = showcaseMeteoroids();
+    MeteoroidField meteoroidField_; // follows the scene's time
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };
