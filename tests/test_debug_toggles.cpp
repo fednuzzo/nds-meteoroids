@@ -75,7 +75,7 @@ TEST_CASE("the scene shows what the options handed over say, one thing at a time
     }
 }
 
-TEST_CASE("a hidden sphere still keeps the player inside")
+TEST_CASE("a hidden sphere still keeps the player inside the exploration sphere")
 {
     DebugScene scene;
     scene.setToggles(withOff(&DebugToggles::boundsSphere));
@@ -83,11 +83,14 @@ TEST_CASE("a hidden sphere still keeps the player inside")
 
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
-    for (int frame = 0; frame < 60 * 10; ++frame) {
+    // Long enough to reach the edge of the exploration sphere, with nothing
+    // in the way.
+    for (int frame = 0; frame < 60 * 30; ++frame) {
         scene.update(forward, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear();
     }
 
-    const float limit = scene.bounds().radius - BoundsSphere::edgeMargin;
+    const float limit = scene.exploration().radius - BoundsSphere::edgeMargin;
     REQUIRE(length(scene.camera().position()) <= limit + 1e-3f);
 }
 
@@ -237,7 +240,7 @@ TEST_CASE("on entering, the Earth is ahead of the player")
     REQUIRE(earthAhead);
 }
 
-TEST_CASE("the ship flies with the player and stays inside the sphere")
+TEST_CASE("the ship flies with the player and stays inside the exploration sphere")
 {
     DebugScene scene;
     DebugSceneInput turnAndFly;
@@ -246,15 +249,18 @@ TEST_CASE("the ship flies with the player and stays inside the sphere")
     scene.update(turnAndFly, 0.0f);
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
-    for (int frame = 0; frame < 60 * 10; ++frame) {
+    // Long enough to reach the edge of the exploration sphere, with nothing
+    // in the way.
+    for (int frame = 0; frame < 60 * 30; ++frame) {
         scene.update(forward, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear();
     }
 
     const ShipPose pose = scene.shipPose();
     REQUIRE(pose.position == scene.camera().position());
     // Pointing where the player looks, give or take its lean (NDS-METEOR-41).
     REQUIRE(dot(pose.forward, scene.camera().forward()) > std::cos(ShipBank::largestPitch) - 1e-4f);
-    REQUIRE(length(pose.position - scene.bounds().centre) <= scene.bounds().radius);
+    REQUIRE(length(pose.position - scene.exploration().centre) <= scene.exploration().radius);
 
     // The eye follows the ship.
     const ViewPoint view = scene.viewPoint();
@@ -293,12 +299,15 @@ TEST_CASE("against the edge the ship stays inside without pushing outwards, and 
     DebugScene scene;
     DebugSceneInput forward;
     forward.camera.forward = 1.0f;
-    for (int frame = 0; frame < 60 * 10; ++frame) {
+    // Long enough to reach the edge of the exploration sphere, with nothing
+    // in the way.
+    for (int frame = 0; frame < 60 * 30; ++frame) {
         scene.update(forward, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear();
     }
 
-    const Vec3 outward = normalized(scene.camera().position() - scene.bounds().centre);
-    REQUIRE(length(scene.camera().position() - scene.bounds().centre) <= scene.bounds().radius);
+    const Vec3 outward = normalized(scene.camera().position() - scene.exploration().centre);
+    REQUIRE(length(scene.camera().position() - scene.exploration().centre) <= scene.exploration().radius);
     REQUIRE(dot(scene.shipVelocity(), outward) <= 1e-4f);
 
     press(scene, &DebugSceneInput::reset);

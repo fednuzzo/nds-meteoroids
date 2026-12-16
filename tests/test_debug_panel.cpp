@@ -16,7 +16,8 @@ DebugPanelData sampleData()
     data.yawDegrees = 35.0f;
     data.pitchDegrees = -10.0f;
     data.distanceFromCentre = 15.0f;
-    data.sphereRadius = 50.0f;
+    data.explorationRadius = 200.0f;
+    data.defenceRadius = 50.0f;
     data.mouseCaptured = true;
     return data;
 }
@@ -42,7 +43,17 @@ TEST_CASE("the panel shows the frame rate, position, gaze and distance")
     REQUIRE(lines[0] == "FPS 60");
     REQUIRE(lines[1] == "Posizione   x 12.3   y -4.0   z 7.5");
     REQUIRE(lines[2] == "Sguardo   imbardata 35.0°   beccheggio -10.0°");
-    REQUIRE(lines[3] == "Distanza dal centro 15.0 su 50.0");
+    REQUIRE(lines[3] == "Distanza dal centro 15.0 su 200.0 (dentro la sfera di difesa)");
+}
+
+TEST_CASE("the panel says when the ship is out of the defence sphere")
+{
+    DebugPanelData data = sampleData();
+    data.distanceFromCentre = 123.4f;
+
+    const std::vector<std::string> lines = debugPanelLines(data);
+
+    REQUIRE(lines[3] == "Distanza dal centro 123.4 su 200.0 (fuori dalla sfera di difesa)");
 }
 
 TEST_CASE("the panel says whether the mouse is captured")
@@ -109,7 +120,8 @@ TEST_CASE("the panel's numbers come from the scene")
     REQUIRE(data.cameraPosition.z == scene.camera().position().z);
     REQUIRE(data.distanceFromCentre > travelled - 1e-3f);
     REQUIRE(data.distanceFromCentre < travelled + 1e-3f);
-    REQUIRE(data.sphereRadius == 50.0f);
+    REQUIRE(data.explorationRadius == 200.0f);
+    REQUIRE(data.defenceRadius == 50.0f);
     REQUIRE(data.mouseCaptured);
 }
 

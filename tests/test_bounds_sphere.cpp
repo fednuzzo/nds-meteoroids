@@ -87,3 +87,58 @@ TEST_CASE("the circles follow the sphere when its centre moves")
         REQUIRE_THAT(length(point - moved.centre), WithinAbs(moved.radius, tolerance));
     }
 }
+
+TEST_CASE("the edge warns only near the edge, rising smoothly to full on it")
+{
+    const BoundsSphere wide{{}, 200.0f};
+    const float warn = exploration_edge::warningDistance;
+
+    REQUIRE(edgeWarning(wide, {}, warn) == 0.0f);
+    REQUIRE(edgeWarning(wide, {0.0f, 0.0f, 200.0f - warn - 1.0f}, warn) == 0.0f);
+    REQUIRE(edgeWarning(wide, {0.0f, 0.0f, 200.0f - warn}, warn) == 0.0f);
+    REQUIRE_THAT(edgeWarning(wide, {0.0f, 0.0f, 200.0f}, warn), WithinAbs(1.0, tolerance));
+
+    // Halfway through the warning band it is half; and it keeps rising.
+    REQUIRE_THAT(edgeWarning(wide, {200.0f - warn / 2.0f, 0.0f, 0.0f}, warn), WithinAbs(0.5, tolerance));
+    float before = 0.0f;
+    for (float toEdge = warn; toEdge >= 0.0f; toEdge -= 1.0f) {
+        const float now = edgeWarning(wide, {0.0f, -(200.0f - toEdge), 0.0f}, warn);
+        REQUIRE(now >= before);
+        before = now;
+    }
+}
+
+TEST_CASE("the grid lies on the sphere, with the meridians and parallels asked for")
+{
+    const BoundsSphere wide{{1.0f, 2.0f, 3.0f}, 200.0f};
+    const auto lines = gridLines(wide, 36, 17, 72);
+
+    REQUIRE(lines.size() == 36u + 17u);
+    for (std::size_t l = 0; l < lines.size(); ++l) {
+        // A meridian goes from pole to pole in half the segments; a parallel
+        // goes all round.
+        REQUIRE(lines[l].size() == (l < 36u ? 37u : 72u));
+        for (const Vec3& point : lines[l]) {
+            REQUIRE_THAT(length(point - wide.centre), WithinAbs(200.0, 1e-2));
+        }
+    }
+    // Every meridian starts at the top pole and ends at the bottom one.
+    REQUIRE_THAT(lines[0].front().y, WithinAbs(202.0, 1e-2));
+    REQUIRE_THAT(lines[0].back().y, WithinAbs(-198.0, 1e-2));
+}
+
+TEST_CASE("the grid shows round the ship only, as strongly as the edge warns")
+{
+    using namespace exploration_edge;
+    const Vec3 ship{0.0f, 0.0f, -190.0f};
+    const Vec3 nearPoint{0.0f, 0.0f, -200.0f};       // 10 away
+    const Vec3 farPoint{0.0f, 200.0f, 0.0f};         // far along the edge
+
+    REQUIRE_THAT(gridOpacityAt(nearPoint, ship, 0.8f), WithinAbs(0.8, tolerance));
+    REQUIRE(gridOpacityAt(farPoint, ship, 1.0f) == 0.0f);
+    REQUIRE(gridOpacityAt(nearPoint, ship, 0.0f) == 0.0f);
+
+    // Between the clear and the faded reach it fades.
+    const Vec3 between = ship + Vec3{(clearReach + fadedReach) / 2.0f, 0.0f, 0.0f};
+    REQUIRE_THAT(gridOpacityAt(between, ship, 1.0f), WithinAbs(0.5, tolerance));
+}
