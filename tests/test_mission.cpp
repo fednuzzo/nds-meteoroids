@@ -105,3 +105,50 @@ TEST_CASE("more buoys found than there are count only up to the objective")
     director.update(0.0f, 5);
     REQUIRE(director.done() == 2);
 }
+
+TEST_CASE("after Guardati intorno the tutorial goes on with Muoviti: three rings, moving but not firing")
+{
+    const Mission mission = tutorialMission({});
+    REQUIRE(mission.microMissions.size() == 2);
+    REQUIRE(mission.microMissions[0].rings.empty());
+
+    const MicroMission& move = mission.microMissions[1];
+    REQUIRE(move.name == "Muoviti");
+    REQUIRE(move.description == "Raggiungi gli indicatori: W/S avanti e indietro, A/D di lato, E/Q su e giù");
+    REQUIRE(move.counterLabel == "Indicatori raggiunti");
+    REQUIRE(move.buoyPositions.empty());
+    REQUIRE(move.rings.size() == 3);
+    REQUIRE(move.rules.canMove);
+    REQUIRE_FALSE(move.rules.canFire);
+    REQUIRE_FALSE(move.rules.meteoroids);
+}
+
+TEST_CASE("the tutorial's rings wait ahead, to the side and higher up, inside the defence sphere")
+{
+    const std::vector<RingGate> rings = tutorialRings({});
+    REQUIRE(rings.size() == 3);
+    // Ahead of a ship looking towards -Z, then to its right, then above.
+    REQUIRE(rings[0].centre.z < 0.0f);
+    REQUIRE(rings[1].centre.x > rings[0].centre.x);
+    REQUIRE(rings[2].centre.y > rings[1].centre.y);
+    for (const RingGate& ring : rings) {
+        REQUIRE(length(ring.centre) >= 20.0f);
+        REQUIRE(length(ring.centre) <= 35.0f);
+        REQUIRE_FALSE(ring.passed);
+    }
+    // Wherever the ship starts.
+    REQUIRE(tutorialRings({5.0f, 0.0f, 0.0f})[0].centre == rings[0].centre + Vec3{5.0f, 0.0f, 0.0f});
+}
+
+TEST_CASE("the director counts buoys and rings together towards the objective")
+{
+    MicroMission mixed;
+    mixed.buoyPositions = {{1.0f, 0.0f, 0.0f}};
+    mixed.rings = tutorialRings({});
+    MissionDirector director(Mission{"Prova", {mixed}});
+    REQUIRE(director.objective().total == 4);
+    director.update(0.1f, 3);
+    REQUIRE_FALSE(director.objectiveReached());
+    director.update(0.1f, 1);
+    REQUIRE(director.objectiveReached());
+}

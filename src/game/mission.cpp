@@ -8,12 +8,12 @@ MissionDirector::MissionDirector(Mission mission)
 {
 }
 
-bool MissionDirector::update(float seconds, int buoysFound)
+bool MissionDirector::update(float seconds, int indicatorsReached)
 {
     if (finished_ || mission_.microMissions.empty()) {
         return false;
     }
-    done_ = std::min(done_ + buoysFound, total());
+    done_ = std::min(done_ + indicatorsReached, total());
     if (!objectiveReached()) {
         return false;
     }
@@ -53,7 +53,7 @@ int MissionDirector::done() const
 
 int MissionDirector::total() const
 {
-    return static_cast<int>(current().buoyPositions.size());
+    return static_cast<int>(current().buoyPositions.size() + current().rings.size());
 }
 
 bool MissionDirector::objectiveReached() const
@@ -79,6 +79,14 @@ Objective MissionDirector::objective() const
     return objective;
 }
 
+std::vector<RingGate> tutorialRings(Vec3 start)
+{
+    RingGate ahead{start + Vec3{0.0f, 0.0f, -20.0f}, {0.0f, 0.0f, -1.0f}};
+    RingGate side{start + Vec3{15.0f, 0.0f, -20.0f}, {1.0f, 0.0f, 0.0f}};
+    RingGate up{start + Vec3{15.0f, 12.0f, -20.0f}, {0.0f, 1.0f, 0.0f}};
+    return {ahead, side, up};
+}
+
 Mission tutorialMission(Vec3 start)
 {
     const float d = tutorial::buoyDistance;
@@ -97,8 +105,18 @@ Mission tutorialMission(Vec3 start)
     lookAround.rules.canFire = false;
     lookAround.rules.meteoroids = false;
 
+    MicroMission move;
+    move.name = "Muoviti";
+    move.description = "Raggiungi gli indicatori: W/S avanti e indietro, A/D di lato, E/Q su e giù";
+    move.counterLabel = "Indicatori raggiunti";
+    move.rings = tutorialRings(start);
+    move.rules.canMove = true;
+    move.rules.canFire = false;
+    move.rules.meteoroids = false;
+
     Mission mission;
     mission.name = "Addestramento";
     mission.microMissions.push_back(lookAround);
+    mission.microMissions.push_back(move);
     return mission;
 }

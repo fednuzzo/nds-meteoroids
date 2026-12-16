@@ -1,6 +1,7 @@
 #pragma once
 
 #include "objective_panel.h"
+#include "ring_gate.h"
 #include "vec3.h"
 
 #include <cstddef>
@@ -30,9 +31,11 @@ struct MicroMission {
     std::string name;         // "Guardati intorno"
     std::string description;  // "Individua i 4 indicatori muovendo il mouse"
     std::string counterLabel; // "Indicatori individuati"
-    // The buoys it puts on the stage; for now its objective is to find
-    // them all, so the counter goes up to their number.
+    // The indicators it puts on the stage: buoys to find and rings to fly
+    // through, in order. Its objective is to reach them all, so the counter
+    // goes up to their number.
     std::vector<Vec3> buoyPositions;
+    std::vector<RingGate> rings;
     MissionRules rules;
 };
 
@@ -47,17 +50,18 @@ class MissionDirector {
 public:
     explicit MissionDirector(Mission mission);
 
-    // Counts the buoys found in this step, and lets `seconds` pass. Once the
+    // Counts the indicators reached in this step (buoys found, rings flown
+    // through), and lets `seconds` pass. Once the
     // micro mission's objective is reached, "Completato" shows for
     // mission::completedSeconds, then the next micro mission starts. Says
     // whether a new one started in this step, so the scene can stage it.
     // After the last one the mission is finished and stays on "Completato".
-    bool update(float seconds, int buoysFound);
+    bool update(float seconds, int indicatorsReached);
 
     const Mission& mission() const;
     const MicroMission& current() const;
     std::size_t currentIndex() const;
-    // How many of the micro mission's buoys have been found so far.
+    // How many of the micro mission's indicators have been reached so far.
     int done() const;
     bool objectiveReached() const;
     // The last micro mission is reached and its "Completato" has shown.
@@ -80,7 +84,13 @@ namespace tutorial {
 constexpr float buoyDistance = 30.0f;
 } // namespace tutorial
 
-// The tutorial, for a ship starting at `start` and looking towards -Z. For
-// now one micro mission: "Guardati intorno", four buoys to find by looking
-// round (left, right, above, behind), without moving, firing or meteoroids.
+// The tutorial's three rings, for a ship starting at `start` and looking
+// towards -Z: one ahead (W), one to the side (A/D), one higher up (E/Q),
+// between 20 and 28 units away, inside the defence sphere.
+std::vector<RingGate> tutorialRings(Vec3 start);
+
+// The tutorial, for a ship starting at `start` and looking towards -Z:
+// "Guardati intorno", four buoys to find by looking round (left, right,
+// above, behind), without moving, firing or meteoroids; then "Muoviti", the
+// three rings to fly through, moving but without firing or meteoroids.
 Mission tutorialMission(Vec3 start);
