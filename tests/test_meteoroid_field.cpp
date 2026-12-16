@@ -401,3 +401,12 @@ TEST_CASE("a meteoroid that touches the shield in the field bounces off it, and 
     REQUIRE(now->size == MeteoroidSize::Medium);
     REQUIRE_FALSE(field.bounceOffSphere(shipAt, 2.5f).has_value()); // once only
 }
+
+TEST_CASE("the space round a point is clear when no meteoroid is near it, counting its size")
+{
+    MeteoroidField field;
+    REQUIRE(field.clearAround({0.0f, 0.0f, 0.0f}, 15.0f));
+    field.add(makeMeteoroid(0, MeteoroidSize::Large, 41, {20.0f, 0.0f, 0.0f})); // radius 6: reaches to 14
+    REQUIRE_FALSE(field.clearAround({0.0f, 0.0f, 0.0f}, 15.0f));
+    REQUIRE(field.clearAround({0.0f, 0.0f, 0.0f}, 13.0f));
+}

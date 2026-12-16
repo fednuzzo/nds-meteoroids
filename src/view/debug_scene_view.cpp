@@ -40,6 +40,11 @@ constexpr float distantGlowStrength = 0.8f;
 
 // The reticle, for a window 720 high: a thin circle and four ticks pointing
 // in towards its middle, see-through white.
+// The flash of the ship's end, in the scene's units.
+constexpr float wreckGlowSize = 9.0f;
+constexpr float wreckHeartSize = 3.0f;
+constexpr StarTint wreckGlowTint{1.0f, 0.55f, 0.2f}; // orange
+
 constexpr int reticleRadius = 14;
 constexpr int reticleTickLength = 6;
 constexpr float reticleThickness = 1.5f;
@@ -122,6 +127,21 @@ void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
         drawStarGlow3D(camera, toRaylib(star.position), distantGlowReach * sizeOf(star),
             star.tint, distantGlowStrength * lightOf(star));
     }
+    endStarGlows();
+}
+
+// The flash where the ship was destroyed: a white heart in a large orange
+// glow, its light added to the scene, gone in ship_life::flashSeconds.
+void drawWreckFlash(const ShipLife& life, const Camera3D& camera)
+{
+    const float strength = wreckFlashStrength(life.secondsSinceDestroyed());
+    if (life.alive() || strength <= 0.0f) {
+        return;
+    }
+    const Vec3 at = life.wreckAt();
+    beginStarGlows();
+    drawStarGlow3D(camera, toRaylib(at), wreckGlowSize, wreckGlowTint, strength);
+    drawStarGlow3D(camera, toRaylib(at), wreckHeartSize, whiteStar, strength);
     endStarGlows();
 }
 
@@ -239,7 +259,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
             debugScene.light(), camera);
     }
     drawMeteoroids(debugScene.meteoroids(), debugScene.light());
-    if (toggles.ship) {
+    const bool shipThere = debugScene.shipLife().alive();
+    if (toggles.ship && shipThere) {
         drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(), view.eye);
     }
     if (toggles.centreMarker) {
@@ -250,10 +271,13 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     }
     // Last, since their light adds to everything behind them.
     drawLasers(debugScene.lasers(), debugScene.ship(), debugScene.shipPose(), camera);
-    drawShield(debugScene.shield(), debugScene.shipPose().position);
+    if (shipThere) {
+        drawShield(debugScene.shield(), debugScene.shipPose().position);
+    }
+    drawWreckFlash(debugScene.shipLife(), camera);
     EndMode3D();
 
-    if (toggles.aim) {
+    if (toggles.aim && shipThere) {
         drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(), scale);
     }
 

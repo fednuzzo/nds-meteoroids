@@ -87,6 +87,7 @@ TEST_CASE("after the numbers, the panel lists every key of the scene")
     REQUIRE(anyLineStartsWith(lines, "Clic"));
     REQUIRE(anyLineStartsWith(lines, "Meteoroidi in volo 0, passati 0, distrutti 0"));
     REQUIRE(anyLineStartsWith(lines, "Scudo: carico"));
+    REQUIRE(contains(lines, "Navetta distrutta 0 volte"));
     // The pause menu has taken Backspace's place.
     REQUIRE_FALSE(anyLineStartsWith(lines, "Backspace"));
 }
@@ -152,4 +153,12 @@ TEST_CASE("while the shield charges, the panel shows how far it has got")
     REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 40%"));
     data.shieldCharge = 0.0f;
     REQUIRE(anyLineStartsWith(debugPanelLines(data), "Scudo: 0%"));
+}
+
+TEST_CASE("while the ship is gone, the panel says it is waiting to come back")
+{
+    DebugPanelData data = sampleData();
+    data.shipDestroyed = 2;
+    data.shipAlive = false;
+    REQUIRE(contains(debugPanelLines(data), "Navetta distrutta 2 volte, in attesa del ritorno"));
 }

@@ -66,11 +66,15 @@ public:
     // Puts `meteoroid` in flight just as it is, with a new id of its own.
     void add(Meteoroid meteoroid);
 
-    // The first meteoroid that touches a sphere that does not move, such as
-    // the ship's shield, bounces off it (src/game/meteoroid_bounce). Says
-    // where it struck, as a direction from the sphere's centre; nothing if
-    // none touched.
-    std::optional<Vec3> bounceOffSphere(Vec3 centre, float radius);
+    // The first meteoroid that touches a sphere nothing can push, such as
+    // the ship's shield or hull, moving at `sphereVelocity`, bounces off it
+    // (src/game/meteoroid_bounce). Says where it struck, as a direction
+    // from the sphere's centre; nothing if none touched.
+    std::optional<Vec3> bounceOffSphere(Vec3 centre, float radius, Vec3 sphereVelocity = {});
+
+    // Whether no meteoroid is within `radius` of `centre`, counting its own
+    // size: room for the ship to come back.
+    bool clearAround(Vec3 centre, float radius) const;
 
     const std::vector<Meteoroid>& meteoroids() const;
     // How many have got past so far.

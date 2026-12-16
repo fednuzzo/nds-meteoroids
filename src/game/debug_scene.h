@@ -15,6 +15,7 @@
 #include "planet_system.h"
 #include "scene_clock.h"
 #include "shield.h"
+#include "ship_life.h"
 #include "ship_bank.h"
 #include "ship_motion.h"
 #include "ship_model.h"
@@ -123,6 +124,12 @@ public:
     // The ship's shield: it charges with the scene's time, as fast as the
     // level of difficulty says; R charges it fully.
     const Shield& shield() const;
+    // Whether the ship is there: without its shield, a meteoroid that
+    // touches it destroys it, and it comes back at the centre once the
+    // space round it is clear. R brings it back at once.
+    const ShipLife& shipLife() const;
+    // The meteoroids, to be moved about by the tests: never by the game.
+    MeteoroidField& meteoroidFieldForTests();
 
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
@@ -144,6 +151,10 @@ private:
     // the Earth starts there, ahead and a little to the left and below,
     // clear of the info panel in the top-left corner.
     static Vec3 firstGaze();
+    // The player's steering of this frame: turning, moving, firing.
+    void steerShip(const DebugSceneInput& input, float seconds);
+    // The shield, and the hull when the shield is spent, against the meteoroids.
+    void guardShip(float sceneSeconds);
     // What each planet of the sky is, without its spheres.
     std::vector<PlanetPlan> planetPlans() const;
 
@@ -166,6 +177,7 @@ private:
     Lasers lasers_;       // these follow the scene's time
     MeteoroidField meteoroidField_; // follows the scene's time
     Shield shield_;                 // so does the shield
+    ShipLife shipLife_;             // and whether the ship is there
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

@@ -26,6 +26,8 @@ struct DebugPanelData {
     int meteoroidsPassed = 0;  // got past: out the other side of the sphere
     int meteoroidsDestroyed = 0; // hit by the lasers
     float shieldCharge = 1.0f;   // 0 just spent, 1 full
+    int shipDestroyed = 0;       // how many times meteoroids destroyed the ship
+    bool shipAlive = true;
 };
 
 // Gathers the panel's numbers from the scene and the frame rate.

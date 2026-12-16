@@ -120,3 +120,14 @@ TEST_CASE("a meteoroid bounces off a sphere that does not move, like a ball off 
     Meteoroid far = flying(MeteoroidSize::Normal, {20.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f});
     REQUIRE_FALSE(bounceOffSphere(far, centre, 2.5f));
 }
+
+TEST_CASE("a sphere that runs into a slower meteoroid from behind knocks it too")
+{
+    // The meteoroid drifts away at 3; the sphere chases it at 10.
+    Meteoroid ahead = flying(MeteoroidSize::Large, {0.0f, 0.0f, -8.0f}, {0.0f, 0.0f, -1.0f});
+    ahead.velocity = Vec3{0.0f, 0.0f, -3.0f};
+    REQUIRE_FALSE(bounceOffSphere(ahead, {0.0f, 0.0f, 0.0f}, 2.5f)); // a sphere standing still: no knock
+    REQUIRE(bounceOffSphere(ahead, {0.0f, 0.0f, 0.0f}, 2.5f, {0.0f, 0.0f, -10.0f}));
+    REQUIRE(ahead.velocity.z < -3.0f); // knocked on ahead, at the speed of its size
+    REQUIRE_THAT(length(ahead.velocity), WithinAbs(speedOf(MeteoroidSize::Large), 1e-4));
+}

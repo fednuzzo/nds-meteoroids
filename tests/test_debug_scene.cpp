@@ -398,6 +398,117 @@ TEST_CASE("in the debug scene the shield starts charged, charges with the scene'
     REQUIRE(scene.shield().secondsSinceHit() > shield::flashSeconds);
 }
 
+namespace {
+
+// A meteoroid of `size` thrown at `target` from `offset` away from it.
+Meteoroid thrownAt(Vec3 target, Vec3 offset, MeteoroidSize size)
+{
+    Meteoroid meteoroid = makeMeteoroid(0, size, 77, target + offset);
+    meteoroid.velocity = normalized(offset * -1.0f) * speedOf(size);
+    return meteoroid;
+}
+
+// Runs the scene on, frame by frame, with `input`, until `done` says so or
+// `seconds` have passed; says whether `done` came true.
+template <typename Done>
+bool runUntil(DebugScene& scene, const DebugSceneInput& input, float seconds, Done done)
+{
+    for (float passed = 0.0f; passed < seconds; passed += 1.0f / 60.0f) {
+        scene.update(input, 1.0f / 60.0f);
+        if (done()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+TEST_CASE("without its shield the ship is destroyed by a meteoroid, which bounces off whole; it comes back at the centre")
+{
+    DebugScene scene;
+    // Fly away from the centre first, then stop.
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    runUntil(scene, forward, 1.5f, [] { return false; });
+    runUntil(scene, DebugSceneInput{}, 2.0f, [] { return false; });
+    const Vec3 shipAt = scene.shipPose().position;
+    REQUIRE(length(shipAt - scene.bounds().centre) > 5.0f);
+
+    // The first knock only spends the shield.
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {0.0f, 0.0f, -12.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+    REQUIRE(scene.shipLife().alive());
+
+    // The second, with the shield spent, destroys the ship.
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    const auto before = scene.meteoroids().size();
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shipLife().alive(); }));
+    REQUIRE(scene.shipLife().destroyed() == 1);
+    REQUIRE(scene.meteoroids().size() == before); // the meteoroid bounced off whole
+    bool goingAway = false;
+    for (const Meteoroid& meteoroid : scene.meteoroids()) {
+        goingAway = goingAway || (meteoroid.size == MeteoroidSize::Normal && meteoroid.velocity.x > 0.0f);
+    }
+    REQUIRE(goingAway);
+
+    // While it is gone the keys neither move it nor fire.
+    DebugSceneInput tryHard;
+    tryHard.camera.forward = 1.0f;
+    tryHard.camera.lookRight = 100.0f;
+    tryHard.fire = true;
+    const Vec3 heldAt = scene.camera().position();
+    const float heldYaw = scene.camera().yaw();
+    const auto lasersBefore = scene.lasers().inFlight().size();
+    scene.update(tryHard, 1.0f / 60.0f);
+    REQUIRE(scene.camera().position() == heldAt);
+    REQUIRE(scene.camera().yaw() == heldYaw);
+    REQUIRE(scene.lasers().inFlight().size() <= lasersBefore);
+
+    // It comes back at the centre, with its shield charged and its gaze kept.
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 10.0f, [&] { return scene.shipLife().alive(); }));
+    REQUIRE(scene.shipLife().secondsSinceDestroyed() >= ship_life::returnSeconds);
+    REQUIRE(scene.camera().position() == scene.bounds().centre);
+    REQUIRE(scene.camera().yaw() == heldYaw);
+    REQUIRE(scene.shield().charged());
+    REQUIRE(scene.shipLife().destroyed() == 1);
+}
+
+TEST_CASE("without its shield the ship is destroyed also when it flies into a slower meteoroid")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    Vec3 shipAt = scene.shipPose().position;
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+
+    // Straight ahead, drifting away slower than the ship flies.
+    shipAt = scene.shipPose().position;
+    Meteoroid ahead = makeMeteoroid(0, MeteoroidSize::Large, 78, shipAt + scene.camera().forward() * 15.0f);
+    ahead.velocity = scene.camera().forward() * 3.0f;
+    scene.meteoroidFieldForTests().add(ahead);
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    REQUIRE(runUntil(scene, forward, 5.0f, [&] { return !scene.shipLife().alive(); }));
+}
+
+TEST_CASE("R brings a destroyed ship back at once, with the count at zero")
+{
+    DebugScene scene;
+    scene.update(DebugSceneInput{}, 1.0f / 60.0f);
+    const Vec3 shipAt = scene.shipPose().position;
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {0.0f, 0.0f, -12.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {12.0f, 0.0f, 0.0f}, MeteoroidSize::Normal));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shipLife().alive(); }));
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.shipLife().alive());
+    REQUIRE(scene.shipLife().destroyed() == 0);
+}
+
 TEST_CASE("the debug scene keeps the level of difficulty the game hands it")
 {
     DebugScene scene;

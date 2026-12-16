@@ -35,6 +35,45 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
         mouseCaptured_ = !mouseCaptured_;
     }
 
+    // While the ship is destroyed nothing moves it and nothing fires.
+    if (shipLife_.alive()) {
+        steerShip(input, seconds);
+    }
+
+    // The scene's own time: the twinkle of the stars, the planets and the
+    // lasers follow it.
+    if (input.togglePause) {
+        clock_.togglePause();
+    }
+    if (input.toggleSlowMotion) {
+        clock_.toggleSlowMotion();
+    }
+    if (input.stepFrame) {
+        clock_.requestStep();
+    }
+    const float sceneSeconds = clock_.advance(seconds);
+    lasers_.update(sceneSeconds, bounds_);
+    meteoroidField_.update(sceneSeconds, bounds_);
+    // Once both have moved, the lasers break the meteoroids they touch, as
+    // many times as the level of difficulty says.
+    meteoroidField_.hitWith(lasers_, difficulty_);
+
+    if (shipLife_.alive()) {
+        guardShip(sceneSeconds);
+    }
+    // Destroyed, the ship comes back at the centre once it has waited and
+    // no meteoroid is near: with its shield charged and its gaze as it was.
+    const bool centreIsClear = !shipLife_.alive()
+        && meteoroidField_.clearAround(bounds_.centre, ship_life::clearRadius);
+    if (shipLife_.update(sceneSeconds, centreIsClear)) {
+        camera_.setPosition(bounds_.centre);
+        shield_.reset();
+    }
+    return DebugSceneRequest::None;
+}
+
+void DebugScene::steerShip(const DebugSceneInput& input, float seconds)
+{
     CameraInput cameraInput = input.camera;
     if (!mouseCaptured_) {
         // A free mouse is for leaving the window, not for looking around.
@@ -69,34 +108,29 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     if (input.fire && mouseCaptured_) {
         lasers_.fire(ship_, shipPose(), aimPoint());
     }
+}
 
-    // The scene's own time: the twinkle of the stars, the planets and the
-    // lasers follow it.
-    if (input.togglePause) {
-        clock_.togglePause();
-    }
-    if (input.toggleSlowMotion) {
-        clock_.toggleSlowMotion();
-    }
-    if (input.stepFrame) {
-        clock_.requestStep();
-    }
-    const float sceneSeconds = clock_.advance(seconds);
-    lasers_.update(sceneSeconds, bounds_);
-    meteoroidField_.update(sceneSeconds, bounds_);
-    // Once both have moved, the lasers break the meteoroids they touch, as
-    // many times as the level of difficulty says.
-    meteoroidField_.hitWith(lasers_, difficulty_);
-
+void DebugScene::guardShip(float sceneSeconds)
+{
     // The shield charges; fully charged, it turns away the first meteoroid
     // that touches it, and is spent.
     shield_.update(sceneSeconds, difficulty_);
+    // The ship's own speed counts: flying into a meteoroid is a knock too.
+    const Vec3 shipAt = shipPose().position;
+    const Vec3 shipVelocity = motion_.velocity();
     if (shield_.charged()) {
-        if (const auto struck = meteoroidField_.bounceOffSphere(shipPose().position, shield::radius)) {
+        if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius, shipVelocity)) {
             shield_.hit(*struck);
         }
+        return;
     }
-    return DebugSceneRequest::None;
+    // Without it, a meteoroid that touches the hull bounces off whole, and
+    // the ship is destroyed.
+    if (meteoroidField_.bounceOffSphere(shipAt, ship_life::hullRadius, shipVelocity)) {
+        shipLife_.destroy(shipAt);
+        motion_.reset();
+        bank_.reset();
+    }
 }
 
 void DebugScene::reset()
@@ -108,6 +142,7 @@ void DebugScene::reset()
     lasers_.clear();
     meteoroidField_.clear();
     shield_.reset();
+    shipLife_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -167,6 +202,16 @@ const MeteoroidField& DebugScene::meteoroidField() const
 const Shield& DebugScene::shield() const
 {
     return shield_;
+}
+
+const ShipLife& DebugScene::shipLife() const
+{
+    return shipLife_;
+}
+
+MeteoroidField& DebugScene::meteoroidFieldForTests()
+{
+    return meteoroidField_;
 }
 
 const Lasers& DebugScene::lasers() const
