@@ -180,7 +180,7 @@ void Flight::stageMicroMission()
 {
     buoys_ = Buoys(mission_->current().buoyPositions);
     rings_ = RingCourse(mission_->current().rings);
-    aliens_ = AlienCourse{};
+    aliens_ = AlienCourse(mission_->current().aliens);
 }
 
 const std::optional<MissionDirector>& Flight::missionDirector() const

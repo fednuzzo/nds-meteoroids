@@ -35,7 +35,7 @@ on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno",
-then goes on with "Muoviti".
+then goes on with "Muoviti" and "Spara".
 "Debug" opens the debug scene, the test bench where game elements are tried
 one at a time before they enter the game; "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
@@ -174,8 +174,10 @@ are found. Once all four are, "Completato" shows for two seconds and the
 second begins where the ship is, "Muoviti": the ship now moves, but still
 neither fires nor meets meteoroids, and flies through three rings in turn,
 ahead (W), to the side (A/D) and higher up (E/Q), the panel counting them
-as "Indicatori raggiunti". After it the tutorial stays on "Completato" for
-now. R ends the tutorial.
+as "Indicatori raggiunti". Then comes "Spara", again where the ship is:
+now it fires too, still without meteoroids, and hits the three aliens one at
+a time, counted as "Bersagli colpiti". After it the tutorial stays on
+"Completato" for now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

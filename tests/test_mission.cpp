@@ -109,7 +109,7 @@ TEST_CASE("more buoys found than there are count only up to the objective")
 TEST_CASE("after Guardati intorno the tutorial goes on with Muoviti: three rings, moving but not firing")
 {
     const Mission mission = tutorialMission({});
-    REQUIRE(mission.microMissions.size() == 2);
+    REQUIRE(mission.microMissions.size() >= 2);
     REQUIRE(mission.microMissions[0].rings.empty());
 
     const MicroMission& move = mission.microMissions[1];
@@ -151,4 +151,48 @@ TEST_CASE("the director counts buoys and rings together towards the objective")
     REQUIRE_FALSE(director.objectiveReached());
     director.update(0.1f, 1);
     REQUIRE(director.objectiveReached());
+}
+
+TEST_CASE("after Muoviti the tutorial goes on with Spara: three aliens to hit, without meteoroids")
+{
+    const Mission mission = tutorialMission({});
+    REQUIRE(mission.microMissions.size() == 3);
+    REQUIRE(mission.microMissions[0].aliens.empty());
+    REQUIRE(mission.microMissions[1].aliens.empty());
+
+    const MicroMission& shoot = mission.microMissions[2];
+    REQUIRE(shoot.name == "Spara");
+    REQUIRE(shoot.description == "Colpisci i bersagli con i laser: clic sinistro");
+    REQUIRE(shoot.counterLabel == "Bersagli colpiti");
+    REQUIRE(shoot.buoyPositions.empty());
+    REQUIRE(shoot.rings.empty());
+    REQUIRE(shoot.aliens == tutorialAliens({}));
+    REQUIRE(shoot.rules.canMove);
+    REQUIRE(shoot.rules.canFire);
+    REQUIRE_FALSE(shoot.rules.meteoroids);
+}
+
+TEST_CASE("the tutorial's aliens wait ahead and to the left, nearer to farther, inside the defence sphere")
+{
+    const std::vector<Vec3> aliens = tutorialAliens({});
+    REQUIRE(aliens.size() == 3);
+    float last = 0.0f;
+    for (const Vec3& alien : aliens) {
+        REQUIRE(alien.x < 0.0f);
+        REQUIRE(alien.z < 0.0f);
+        REQUIRE(length(alien) > last);
+        REQUIRE(length(alien) >= 20.0f);
+        REQUIRE(length(alien) <= 40.0f);
+        last = length(alien);
+    }
+    REQUIRE(tutorialAliens({5.0f, 0.0f, 0.0f})[0] == aliens[0] + Vec3{5.0f, 0.0f, 0.0f});
+}
+
+TEST_CASE("the director counts the aliens too towards the objective")
+{
+    MicroMission mixed;
+    mixed.rings = tutorialRings({});
+    mixed.aliens = tutorialAliens({});
+    MissionDirector director(Mission{"Prova", {mixed}});
+    REQUIRE(director.objective().total == 6);
 }
