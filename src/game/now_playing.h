@@ -1,7 +1,10 @@
 #pragma once
 
+#include "screen_flow.h"
+
 // The background music and the "now playing" note shown at the bottom of the
-// screen when the track starts or starts again (ADR-10).
+// screen when a track starts or starts again (ADR-10): one track on the
+// title's screens, another in the game's scenes (NDS-METEOR-74).
 // Plain C++: no raylib here, so it can be tested without a window or sound.
 
 // A piece of music: what is shown on screen, and where its file is, relative
@@ -12,12 +15,24 @@ struct Track {
     const char* file;
 };
 
-// The one track the game plays, over and over.
-inline constexpr Track backgroundTrack{
+// The track of the title's screens: the title, the choice of the level and
+// the briefing.
+inline constexpr Track titleTrack{
+    "Future 8bit",
+    "boons_freak",
+    "assets/music/boons-freak-future-8bit.mp3",
+};
+
+// The track of the game's scenes: a mission and the debug scene.
+inline constexpr Track inGameTrack{
     "Retro Music",
     "kulakovka",
     "assets/music/kulakovka-retro-music.mp3",
 };
+
+// Which track plays on `screen`, over and over. Moving to a screen with the
+// other track stops the one playing and starts the other from the beginning.
+const Track& trackFor(Screen screen);
 
 // How the music sounds: half volume, under everything else.
 inline constexpr float backgroundMusicVolume = 0.5f;

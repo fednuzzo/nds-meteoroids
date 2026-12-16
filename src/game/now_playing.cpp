@@ -1,5 +1,19 @@
 #include "now_playing.h"
 
+const Track& trackFor(Screen screen)
+{
+    switch (screen) {
+    case Screen::Title:
+    case Screen::ChooseDifficulty:
+    case Screen::Briefing:
+        return titleTrack;
+    case Screen::Mission:
+    case Screen::Debug:
+        return inGameTrack;
+    }
+    return titleTrack;
+}
+
 void NowPlayingBanner::show()
 {
     elapsedSeconds_ = 0.0f;
