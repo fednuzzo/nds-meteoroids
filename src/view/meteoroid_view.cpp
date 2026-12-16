@@ -26,13 +26,15 @@ unsigned char channel(float value)
     return static_cast<unsigned char>(255.0f * value + 0.5f);
 }
 
-void setColours(Mesh& mesh, const std::vector<Rgb>& colours)
+// `opacity` from 0 (see-through) to 1 (solid): far away, meteoroids fade.
+void setColours(Mesh& mesh, const std::vector<Rgb>& colours, float opacity = 1.0f)
 {
+    const unsigned char alpha = channel(opacity);
     for (std::size_t i = 0; i < colours.size(); ++i) {
         mesh.colors[4 * i] = channel(colours[i].red);
         mesh.colors[4 * i + 1] = channel(colours[i].green);
         mesh.colors[4 * i + 2] = channel(colours[i].blue);
-        mesh.colors[4 * i + 3] = 255;
+        mesh.colors[4 * i + 3] = alpha;
     }
 }
 
@@ -117,8 +119,11 @@ void drawMeteoroids(const std::vector<Meteoroid>& meteoroids, const SceneLight& 
             found = rocks.emplace(meteoroid.id, std::move(rock)).first;
         }
         LoadedRock& rock = found->second;
+        if (meteoroid.visibility <= 0.0f) {
+            continue; // not there yet, or gone
+        }
         const PlanetPose pose = meteoroid.pose();
-        setColours(rock.mesh, litColours(rock.shape, pose, light));
+        setColours(rock.mesh, litColours(rock.shape, pose, light), meteoroid.visibility);
         UpdateMeshBuffer(rock.mesh, colourBuffer, rock.mesh.colors, rock.mesh.vertexCount * 4, 0);
         DrawMesh(rock.mesh, plain, placedAs(pose));
     }

@@ -28,7 +28,7 @@ float chordOf(Vec3 start, Vec3 direction)
 
 } // namespace
 
-TEST_CASE("a meteoroid is born outside the sphere, heading in, on a path never shorter than the radius")
+TEST_CASE("a meteoroid is born far outside the sphere, see-through, heading in, on a path never shorter than the radius")
 {
     MeteoroidField field(123);
     for (int i = 0; i < 300; ++i) {
@@ -37,7 +37,8 @@ TEST_CASE("a meteoroid is born outside the sphere, heading in, on a path never s
     for (const Meteoroid& meteoroid : field.meteoroids()) {
         REQUIRE(meteoroid.size == MeteoroidSize::Large);
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
-        REQUIRE(length(fromCentre) > bounds.radius + radiusOf(meteoroid.size));
+        REQUIRE_THAT(length(fromCentre), WithinAbs(meteoroid_field::farDistance, 1e-2));
+        REQUIRE(meteoroid.visibility == 0.0f);
         REQUIRE(dot(fromCentre, meteoroid.velocity) < 0.0f); // towards the sphere
         const Vec3 direction = normalized(meteoroid.velocity);
         REQUIRE(chordOf(meteoroid.position, direction)
@@ -47,7 +48,7 @@ TEST_CASE("a meteoroid is born outside the sphere, heading in, on a path never s
 
 TEST_CASE("the smaller a meteoroid, the faster it flies")
 {
-    REQUIRE(speedOf(MeteoroidSize::Large) == 4.0f);
+    REQUIRE(speedOf(MeteoroidSize::Large) == 8.0f);
     REQUIRE(speedOf(MeteoroidSize::Medium) > speedOf(MeteoroidSize::Large));
     REQUIRE(speedOf(MeteoroidSize::Normal) > speedOf(MeteoroidSize::Medium));
     REQUIRE(speedOf(MeteoroidSize::Small) > speedOf(MeteoroidSize::Normal));
@@ -55,10 +56,10 @@ TEST_CASE("the smaller a meteoroid, the faster it flies")
 
     MeteoroidField field;
     field.spawn(bounds);
-    REQUIRE_THAT(length(field.meteoroids()[0].velocity), WithinAbs(4.0, 1e-4));
+    REQUIRE_THAT(length(field.meteoroids()[0].velocity), WithinAbs(8.0, 1e-4));
 }
 
-TEST_CASE("a large meteoroid is born at once, then every five seconds, never more than four at a time")
+TEST_CASE("a large meteoroid is born at once, then every five seconds, never more than six at a time")
 {
     MeteoroidField field;
     field.update(frame, bounds);
@@ -143,4 +144,54 @@ TEST_CASE("clearing the field takes every meteoroid away and the count back to z
     REQUIRE(field.passed() == 0);
     field.update(frame, bounds);
     REQUIRE(field.meteoroids().size() == 1);
+}
+
+TEST_CASE("far away a meteoroid fades in as it comes and out as it goes, smoothly")
+{
+    using namespace meteoroid_field;
+    REQUIRE(visibilityAt(farDistance) == 0.0f);
+    REQUIRE(visibilityAt(farDistance + 10.0f) == 0.0f);
+    REQUIRE(visibilityAt(farDistance - fadeDistance) == 1.0f);
+    REQUIRE(visibilityAt(0.0f) == 1.0f);
+    float before = 0.0f;
+    for (float distance = farDistance; distance >= farDistance - fadeDistance; distance -= 1.0f) {
+        const float now = visibilityAt(distance);
+        REQUIRE(now >= before);
+        REQUIRE(now - before < 0.06f); // no jumps
+        before = now;
+    }
+}
+
+TEST_CASE("a meteoroid counts as past once, on leaving the sphere, then flies on and fades away far off")
+{
+    MeteoroidField field;
+    field.spawn(bounds);
+    const int id = field.meteoroids()[0].id;
+    auto find = [&field, id]() -> const Meteoroid* {
+        for (const Meteoroid& meteoroid : field.meteoroids()) {
+            if (meteoroid.id == id) {
+                return &meteoroid;
+            }
+        }
+        return nullptr;
+    };
+
+    bool solidOnTheWay = false;
+    bool countedWhileStillFlying = false;
+    int frames = 0;
+    while (find() != nullptr && frames < 60 * 60) {
+        field.update(frame, bounds);
+        if (const Meteoroid* now = find()) {
+            solidOnTheWay = solidOnTheWay || now->visibility == 1.0f;
+            if (now->gotPast) {
+                countedWhileStillFlying = true;
+                const float distance = length(now->position - bounds.centre);
+                REQUIRE(distance > bounds.radius);
+            }
+        }
+        ++frames;
+    }
+    REQUIRE(find() == nullptr);
+    REQUIRE(solidOnTheWay);
+    REQUIRE(countedWhileStillFlying);
 }

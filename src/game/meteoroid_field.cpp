@@ -5,7 +5,7 @@
 
 namespace {
 
-constexpr std::array<float, meteoroidSizeCount> speeds = {4.0f, 5.0f, 6.5f, 8.0f, 10.0f};
+constexpr std::array<float, meteoroidSizeCount> speeds = {8.0f, 10.0f, 13.0f, 16.0f, 20.0f};
 
 Vec3 randomDirection(std::mt19937& random)
 {
@@ -36,6 +36,13 @@ float speedOf(MeteoroidSize size)
     return speeds[static_cast<std::size_t>(size)];
 }
 
+float visibilityAt(float distance)
+{
+    using namespace meteoroid_field;
+    const float t = std::clamp((farDistance - distance) / fadeDistance, 0.0f, 1.0f);
+    return t * t * (3.0f - 2.0f * t); // eases in and out
+}
+
 MeteoroidField::MeteoroidField(unsigned int seed)
     : random_(seed)
 {
@@ -55,12 +62,14 @@ void MeteoroidField::spawn(const BoundsSphere& bounds)
 
     const Vec3 direction = randomDirection(random_);
     const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
-    const float inside = std::sqrt(radius * radius - offset * offset);
     const MeteoroidSize size = MeteoroidSize::Large;
-    const Vec3 start = closest - direction * (inside + spawnMargin + radiusOf(size));
+    // Born on its path where it is farDistance from the centre, coming in.
+    const float before = std::sqrt(farDistance * farDistance - offset * offset);
+    const Vec3 start = closest - direction * before;
 
     Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
     meteoroid.velocity = direction * speedOf(size);
+    meteoroid.visibility = 0.0f;
     meteoroids_.push_back(meteoroid);
     ++nextId_;
 }
@@ -81,16 +90,25 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
     for (Meteoroid& meteoroid : meteoroids_) {
         meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
         spin(meteoroid, seconds);
+        const Vec3 fromCentre = meteoroid.position - bounds.centre;
+        const float distance = length(fromCentre);
+        meteoroid.visibility = visibilityAt(distance);
+
+        // Out the other side: wholly outside the sphere, flying away from it.
+        const bool goingAway = dot(fromCentre, meteoroid.velocity) > 0.0f;
+        if (!meteoroid.gotPast && goingAway
+            && distance > bounds.radius + radiusOf(meteoroid.size)) {
+            meteoroid.gotPast = true;
+            ++passed_;
+        }
     }
 
-    // Out the other side: wholly outside the sphere and flying away from it.
-    const auto before = meteoroids_.size();
+    // Faded away, far off and still going.
     std::erase_if(meteoroids_, [&bounds](const Meteoroid& meteoroid) {
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
-        return length(fromCentre) > bounds.radius + radiusOf(meteoroid.size)
-            && dot(fromCentre, meteoroid.velocity) > 0.0f;
+        return dot(fromCentre, meteoroid.velocity) > 0.0f
+            && length(fromCentre) >= meteoroid_field::farDistance;
     });
-    passed_ += static_cast<int>(before - meteoroids_.size());
 }
 
 const std::vector<Meteoroid>& MeteoroidField::meteoroids() const
