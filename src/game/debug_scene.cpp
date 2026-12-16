@@ -53,6 +53,13 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     }
     const float sceneSeconds = clock_.advance(seconds);
     lasers_.update(sceneSeconds, bounds_);
+    // The buoys turn; the one the reticle is on, if the ship is there,
+    // goes on towards being found.
+    std::optional<Sightline> sight;
+    if (shipLife_.alive()) {
+        sight = Sightline{viewPoint().eye, aimPoint()};
+    }
+    buoys_.update(sceneSeconds, sight);
     // As many meteoroids as the level says; some head for the ship, if it is there.
     const std::optional<Vec3> ship = shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
     meteoroidField_.update(sceneSeconds, bounds_, difficulty_, ship, exploration_.radius);
@@ -150,6 +157,7 @@ void DebugScene::reset()
     shield_.reset();
     shipLife_.reset();
     score_.reset();
+    buoys_.reset();
 }
 
 const SceneClock& DebugScene::clock() const
@@ -174,6 +182,23 @@ SceneLight DebugScene::sceneLight(Vec3 centre)
     SceneLight light;
     light.sunPosition = centre + normalized(Vec3{0.55f, 0.35f, -0.75f}) * sunDistance;
     return light;
+}
+
+std::vector<Vec3> DebugScene::buoyPositions(Vec3 centre)
+{
+    // The player starts looking towards -Z: left is -X, right +X, up +Y,
+    // and behind +Z.
+    return {
+        centre + Vec3{-buoyDistance, 0.0f, 0.0f},
+        centre + Vec3{buoyDistance, 0.0f, 0.0f},
+        centre + Vec3{0.0f, buoyDistance, 0.0f},
+        centre + Vec3{0.0f, 0.0f, buoyDistance},
+    };
+}
+
+const Buoys& DebugScene::buoys() const
+{
+    return buoys_;
 }
 
 Vec3 DebugScene::firstGaze()

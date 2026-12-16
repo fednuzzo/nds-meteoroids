@@ -654,3 +654,78 @@ TEST_CASE("out of the defence sphere a meteoroid hit scores half")
     fireAtTinyMeteoroid(scene);
     REQUIRE(scene.score().value() == pointsFor(MeteoroidSize::Tiny) / 2);
 }
+
+namespace {
+
+// Turns the player by `radians` to the right, at once.
+void turnRight(DebugScene& scene, float radians)
+{
+    DebugSceneInput input;
+    input.camera.lookRight = radians / FreeCamera::lookSensitivity;
+    scene.update(input, 0.0f);
+}
+
+// Lets the scene run for `seconds`, a frame at a time, with no keys pressed.
+void wait(DebugScene& scene, float seconds)
+{
+    const float frame = 1.0f / 60.0f;
+    for (float passed = 0.0f; passed < seconds; passed += frame) {
+        scene.update(DebugSceneInput{}, frame);
+    }
+}
+
+} // namespace
+
+TEST_CASE("four buoys wait round the start: left, right, above and behind")
+{
+    const DebugScene scene;
+    const std::vector<Buoy>& buoys = scene.buoys().buoys();
+    REQUIRE(buoys.size() == 4);
+    const float d = DebugScene::buoyDistance;
+    REQUIRE(buoys[0].position == Vec3{-d, 0.0f, 0.0f});
+    REQUIRE(buoys[1].position == Vec3{d, 0.0f, 0.0f});
+    REQUIRE(buoys[2].position == Vec3{0.0f, d, 0.0f});
+    REQUIRE(buoys[3].position == Vec3{0.0f, 0.0f, d});
+    REQUIRE(scene.buoys().spottedCount() == 0);
+}
+
+TEST_CASE("a buoy is found by keeping the reticle on it for a second")
+{
+    DebugScene scene;
+    scene.meteoroidFieldForTests().clear();
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f); // towards +X
+
+    wait(scene, 0.5f);
+    REQUIRE(scene.buoys().spottedCount() == 0);
+    REQUIRE(scene.buoys().buoys()[1].aimedSeconds > 0.0f);
+
+    wait(scene, 0.6f);
+    REQUIRE(scene.buoys().spottedCount() == 1);
+    REQUIRE(scene.buoys().buoys()[1].spotted);
+}
+
+TEST_CASE("the buoys stand still while the scene's time is paused")
+{
+    DebugScene scene;
+    DebugSceneInput pause;
+    pause.togglePause = true;
+    scene.update(pause, 0.0f);
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f);
+
+    wait(scene, 2.0f);
+    REQUIRE(scene.buoys().spottedCount() == 0);
+    REQUIRE_THAT(scene.buoys().buoys()[1].spin, WithinAbs(0.0f, 1e-6));
+}
+
+TEST_CASE("R makes the buoys yellow again")
+{
+    DebugScene scene;
+    turnRight(scene, std::numbers::pi_v<float> / 2.0f);
+    wait(scene, 1.2f);
+    REQUIRE(scene.buoys().spottedCount() == 1);
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.buoys().spottedCount() == 0);
+}

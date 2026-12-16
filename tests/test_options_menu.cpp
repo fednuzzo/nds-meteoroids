@@ -44,6 +44,7 @@ TEST_CASE("the options menu has one entry for each thing of the scene")
         "Pianeti: ON",
         "Navetta: ON",
         "Mirino: ON",
+        "Boe: ON",
     });
 }
 
@@ -63,6 +64,7 @@ TEST_CASE("Enter switches only the chosen option, and its entry follows")
     REQUIRE(toggles.planets);
     REQUIRE(toggles.ship);
     REQUIRE(toggles.aim);
+    REQUIRE(toggles.buoys);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
 
     REQUIRE(options.update(confirm(), toggles) == OptionsChoice::Changed);

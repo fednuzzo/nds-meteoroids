@@ -1,5 +1,6 @@
 #include "debug_scene_view.h"
 
+#include "game/buoy.h"
 #include "game/debug_panel.h"
 #include "game/score.h"
 #include "game/shield_icon.h"
@@ -59,6 +60,12 @@ constexpr int reticleRadius = 14;
 constexpr int reticleTickLength = 6;
 constexpr float reticleThickness = 1.5f;
 constexpr float reticleOpacity = 0.7f;
+
+// The buoys glow: a soft halo in their own colour round their middle, as
+// wide as this many times their size, and this bright at its heart.
+constexpr float buoyGlowReach = 2.5f;
+constexpr float buoyGlowStrength = 0.35f;
+constexpr float buoyLineOpacity = 0.95f;
 
 constexpr int panelLeft = 10;
 constexpr int panelTop = 10;
@@ -153,6 +160,34 @@ void drawExplorationEdge(const DebugScene& debugScene)
             drawStretch(line.back(), line.front()); // a parallel closes on itself
         }
     }
+}
+
+// The buoys of the tutorial: wireframe octahedra in their colour, from
+// yellow to green, like part of the ship's interface; they make their own
+// light rather than take the sun's.
+void drawBuoyFrames(const Buoys& buoys)
+{
+    for (const Buoy& buoy : buoys.buoys()) {
+        const Rgb colour = buoyColour(buoy);
+        auto level = [](float channel) { return static_cast<unsigned char>(255.0f * channel); };
+        const Color line{level(colour.red), level(colour.green), level(colour.blue),
+            level(buoyLineOpacity)};
+        for (const auto& [from, to] : buoyEdges(buoy)) {
+            DrawLine3D(toRaylib(from), toRaylib(to), line);
+        }
+    }
+}
+
+// Their halo, added to whatever is behind them.
+void drawBuoyGlows(const Buoys& buoys, const Camera3D& camera)
+{
+    beginStarGlows();
+    for (const Buoy& buoy : buoys.buoys()) {
+        const Rgb colour = buoyColour(buoy);
+        drawStarGlow3D(camera, toRaylib(buoy.position), buoyGlowReach * buoy::size,
+            StarTint{colour.red, colour.green, colour.blue}, buoyGlowStrength);
+    }
+    endStarGlows();
 }
 
 // The far-away stars: tiny white balls, bigger and brighter for the bright
@@ -430,6 +465,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
             debugScene.light(), camera);
     }
     drawMeteoroids(debugScene.meteoroids(), debugScene.light());
+    if (toggles.buoys) {
+        drawBuoyFrames(debugScene.buoys());
+    }
     const bool shipThere = debugScene.shipLife().alive();
     if (toggles.ship && shipThere) {
         drawShip(debugScene.ship(), debugScene.shipPose(), debugScene.light(), view.eye);
@@ -450,6 +488,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
         drawShield(debugScene.shield(), debugScene.shipPose().position);
     }
     drawWreckFlash(debugScene.shipLife(), camera);
+    if (toggles.buoys) {
+        drawBuoyGlows(debugScene.buoys(), camera);
+    }
     EndMode3D();
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 

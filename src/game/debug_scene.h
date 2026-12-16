@@ -2,6 +2,7 @@
 
 #include "aim.h"
 #include "bounds_sphere.h"
+#include "buoy.h"
 #include "debug_toggles.h"
 #include "difficulty.h"
 #include "distant_stars.h"
@@ -87,6 +88,8 @@ public:
     static constexpr unsigned int distantStarSeed = 2026;
     // The small system of planets round the centre, always the same one.
     static constexpr unsigned int planetSystemSeed = 2027;
+    // How far from the centre the four buoys under test wait.
+    static constexpr float buoyDistance = 30.0f;
 
     // A scene with everything shown.
     DebugScene() = default;
@@ -154,6 +157,11 @@ public:
     // The score: the points of every meteoroid the lasers hit, half of them
     // while the ship is out of the defence sphere. R sets it back to zero.
     const Score& score() const;
+    // The tutorial's buoys under test: four of them round the start, to the
+    // left, to the right, above and behind, found by keeping the reticle on
+    // each for a second. They follow the scene's time; R makes them yellow
+    // again.
+    const Buoys& buoys() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
 
@@ -183,6 +191,8 @@ private:
     void guardShip(float sceneSeconds);
     // What each planet of the sky is, without its spheres.
     std::vector<PlanetPlan> planetPlans() const;
+    // Where the four buoys under test wait, round the centre.
+    static std::vector<Vec3> buoyPositions(Vec3 centre);
 
     FreeCamera camera_;
     BoundsSphere bounds_; // centred on the centre of the scene
@@ -206,6 +216,7 @@ private:
     Shield shield_;                 // so does the shield
     ShipLife shipLife_;             // and whether the ship is there
     Score score_;
+    Buoys buoys_{buoyPositions(bounds_.centre)}; // follow the scene's time
     bool mouseCaptured_ = true; // as Tab left it
     PauseMenu pauseMenu_;
 };

@@ -35,6 +35,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 add_library(meteoroids_logic STATIC
     src/game/aim.cpp
     src/game/bounds_sphere.cpp
+    src/game/buoy.cpp
     src/game/debug_panel.cpp
     src/game/debug_scene.cpp
     src/game/difficulty.cpp
@@ -134,6 +135,7 @@ enable_testing()
 add_executable(meteoroids_tests
     tests/test_aim.cpp
     tests/test_bounds_sphere.cpp
+    tests/test_buoy.cpp
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_debug_toggles.cpp

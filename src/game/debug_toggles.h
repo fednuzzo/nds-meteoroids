@@ -17,6 +17,7 @@ struct DebugToggles {
     bool planets = true;      // "Pianeti"
     bool ship = true;         // "Navetta"
     bool aim = true;          // "Mirino": the reticle
+    bool buoys = true;        // "Boe": the tutorial's markers
 
     // Equal only if every switch is the same.
     bool operator==(const DebugToggles&) const = default;
