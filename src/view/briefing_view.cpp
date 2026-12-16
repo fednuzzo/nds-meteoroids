@@ -2,6 +2,7 @@
 
 #include "menu_view.h"
 
+#include "game/menu_layout.h"
 #include "game/text_wrap.h"
 
 #include "raylib.h"
@@ -12,7 +13,7 @@
 namespace {
 
 // The height of the menu with one entry, as drawMenu draws it (src/view/menu_view).
-constexpr int oneEntryMenuHeight = 44 + 2 * 20;
+constexpr int oneEntryMenuHeight = menu_look::entryLineHeight + 2 * menu_look::boxPadding;
 
 } // namespace
 
