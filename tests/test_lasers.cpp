@@ -78,7 +78,7 @@ TEST_CASE("lasers fly straight at their speed, with the scene's time")
     REQUIRE(lasers.inFlight()[0].head == after.head);
 }
 
-TEST_CASE("each laser flies twice the sphere's radius, then vanishes")
+TEST_CASE("each laser flies four times the sphere's radius, then vanishes")
 {
     const float range = laser_shot::rangeInRadii * bounds.radius;
     Lasers lasers = firedFromCentre();
@@ -92,12 +92,12 @@ TEST_CASE("each laser flies twice the sphere's radius, then vanishes")
         ++frames;
     }
     REQUIRE(lasers.inFlight().empty());
-    // It went past the edge of the sphere, and about 100 units in all.
+    // It went past the edge of the sphere, and about 200 units in all.
     REQUIRE(farthest > range - laser_shot::speed * step);
-    REQUIRE(farthest < range);
+    REQUIRE(farthest < range + 1e-3f);
+    // As long as its range takes at its speed: two seconds.
     const float flownFor = static_cast<float>(frames) * step;
-    REQUIRE(flownFor > 1.2f);
-    REQUIRE(flownFor < 1.3f);
+    REQUIRE_THAT(flownFor, WithinAbs(range / laser_shot::speed, 2.0f * step));
 }
 
 TEST_CASE("fired outwards from near the edge, a laser still flies its whole range")
@@ -107,10 +107,11 @@ TEST_CASE("fired outwards from near the edge, a laser still flies its whole rang
     nearEdge.forward = {0.0f, 0.0f, -1.0f}; // towards the edge
     Lasers lasers;
     lasers.fire(ship, nearEdge, aimPoint(ship, nearEdge));
-    lasers.update(1.0f, bounds); // 80 units: well out of the sphere
+    const float wholeFlight = laser_shot::rangeInRadii * bounds.radius / laser_shot::speed;
+    lasers.update(0.8f * wholeFlight, bounds); // 160 units: well out of the sphere
     REQUIRE(lasers.inFlight().size() == 2);
     REQUIRE(length(lasers.inFlight()[0].tail() - bounds.centre) > bounds.radius);
-    lasers.update(0.3f, bounds); // past its 100 units
+    lasers.update(0.3f * wholeFlight, bounds); // past its 200 units
     REQUIRE(lasers.inFlight().empty());
 }
 

@@ -76,7 +76,7 @@ then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
 keys are let go. A left click fires a pair of red, glowing lasers from its guns towards the
 reticle, with a short flash at each muzzle, up to three pairs a second; each
-laser flies twice the boundary sphere's radius, past its edge if need be, and
+laser flies four times the boundary sphere's radius (200 units), past its edge, and
 follows the scene's time. Meteoroids, each a lump of rock of its own,
 come from far away, fading in, and fly straight through the boundary sphere;
 those that come out the other side have got past, and the panel counts them,
