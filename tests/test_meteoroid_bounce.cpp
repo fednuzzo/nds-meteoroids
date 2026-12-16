@@ -131,3 +131,16 @@ TEST_CASE("a sphere that runs into a slower meteoroid from behind knocks it too"
     REQUIRE(ahead.velocity.z < -3.0f); // knocked on ahead, at the speed of its size
     REQUIRE_THAT(length(ahead.velocity), WithinAbs(speedOf(MeteoroidSize::Large), 1e-4));
 }
+
+TEST_CASE("a slow meteoroid stays slow after a bounce")
+{
+    Meteoroid slow = makeMeteoroid(1, MeteoroidSize::Large, 3, {0.0f, 0.0f, 0.0f});
+    slow.slow = true;
+    slow.velocity = {meteoroid_field::slowSpeed, 0.0f, 0.0f};
+    Meteoroid other = makeMeteoroid(2, MeteoroidSize::Small, 4,
+        {radiusOf(MeteoroidSize::Large) + radiusOf(MeteoroidSize::Small) - 0.2f, 0.0f, 0.0f});
+    other.velocity = {-speedOf(MeteoroidSize::Small), 0.0f, 0.0f};
+    REQUIRE(bounce(slow, other));
+    REQUIRE_THAT(length(slow.velocity), Catch::Matchers::WithinAbs(meteoroid_field::slowSpeed, 1e-4));
+    REQUIRE_THAT(length(other.velocity), Catch::Matchers::WithinAbs(speedOf(MeteoroidSize::Small), 1e-4));
+}

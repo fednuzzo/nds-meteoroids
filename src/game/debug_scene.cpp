@@ -87,7 +87,7 @@ void DebugScene::reset()
 void DebugScene::startTutorial()
 {
     reset();
-    flight_.startMission(tutorialMission(flight_.bounds().centre));
+    flight_.startMission(tutorialMission(flight_.bounds().centre, difficulty_));
 }
 
 std::vector<Vec3> DebugScene::buoyPositions(Vec3 centre)

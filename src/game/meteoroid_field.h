@@ -47,11 +47,17 @@ constexpr float farDistance = 240.0f;
 // Over this much of the way in from farDistance it fades from nothing to
 // solid, and over the same on the way out from solid to nothing.
 constexpr float fadeDistance = 60.0f;
+// How fast a slow meteoroid of the tutorial flies, and its pieces, whatever
+// their size (NDS-METEOR-84): slow enough to follow and to hit.
+constexpr float slowSpeed = 3.0f;
 } // namespace meteoroid_field
 
 // How fast a meteoroid of `size` flies, in units per second of scene time:
 // the smaller, the faster, from 8 for a large one to 20 for a tiny one.
 float speedOf(MeteoroidSize size);
+// How fast `meteoroid` flies: slowSpeed if it is a slow one, else the
+// speed of its size.
+float paceOf(const Meteoroid& meteoroid);
 
 // How solid a meteoroid is at `distance` from whoever looks (the ship, or
 // the centre when there is none): nothing at farDistance, fully solid from
@@ -76,9 +82,10 @@ public:
     // with the distance from the ship; those once in the sphere and then
     // out of it counted as past, and those faded away taken away.
     // While the ship is gone, where it was last stands in for it.
+    // Without `spawning` none is born: those there are still move.
     void update(float seconds, const BoundsSphere& bounds,
         Difficulty difficulty = Difficulty::Easy, std::optional<Vec3> ship = std::nullopt,
-        float explorationRadius = 0.0f);
+        float explorationRadius = 0.0f, bool spawning = true);
 
     // The lasers against the meteoroids, after both have moved: every laser
     // whose sweep this frame touches a meteoroid vanishes (it stops at the

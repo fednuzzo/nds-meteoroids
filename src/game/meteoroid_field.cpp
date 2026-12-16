@@ -41,6 +41,11 @@ float speedOf(MeteoroidSize size)
     return speeds[static_cast<std::size_t>(size)];
 }
 
+float paceOf(const Meteoroid& meteoroid)
+{
+    return meteoroid.slow ? meteoroid_field::slowSpeed : speedOf(meteoroid.size);
+}
+
 float visibilityAt(float distance)
 {
     using namespace meteoroid_field;
@@ -118,7 +123,7 @@ void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 }
 
 void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
-    std::optional<Vec3> ship, float explorationRadius)
+    std::optional<Vec3> ship, float explorationRadius, bool spawning)
 {
     if (seconds <= 0.0f) {
         return;
@@ -132,7 +137,8 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     sinceSpawn_ += seconds;
     const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
         [](const Meteoroid& m) { return m.size == MeteoroidSize::Large; });
-    if (sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty) && large < mostLargeMeteoroidsOf(difficulty)) {
+    if (spawning && sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty)
+        && large < mostLargeMeteoroidsOf(difficulty)) {
         std::uniform_real_distribution<float> chance(0.0f, 1.0f);
         const float share = ship
             ? aimedShareAt(length(*ship - bounds.centre), bounds.radius, explorationRadius)

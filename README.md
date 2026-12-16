@@ -35,7 +35,7 @@ on the left, but no defence sphere's circles, no info panel, no centre
 marker and no test keys (Space, T,
 N, R, M, Tab). Esc opens the pause menu ("Continua", "Opzioni", "Torna al
 titolo"); there is no game over. The tutorial opens with "Guardati intorno",
-then goes on with "Muoviti" and "Spara". Whenever a new objective comes,
+then goes on with "Muoviti", "Spara" and "Il primo meteoroide". Whenever a new objective comes,
 the first one too, "Missione aggiornata!" shows in yellow above the reticle
 for a moment, then turns into a small glowing ball that flies to the
 objectives' panel, to draw the eye to it.
@@ -179,8 +179,12 @@ neither fires nor meets meteoroids, and flies through three rings in turn,
 ahead (W), to the side (A/D) and higher up (E/Q), the panel counting them
 as "Indicatori raggiunti". Then comes "Spara", again where the ship is:
 now it fires too, still without meteoroids, and hits the three aliens one at
-a time, counted as "Bersagli colpiti". After it the tutorial stays on
-"Completato" for now. R ends the tutorial.
+a time, counted as "Bersagli colpiti". Then "Il primo meteoroide": a large
+meteoroid shows 35 units ahead of the ship and drifts slowly across its view;
+it and its pieces, slow too, are destroyed to the last one, as many hits as
+the campaign's level makes (Facile 3, Normale 7, Difficile 15, Estrema 31),
+each piece still whole marked in yellow and counted as "Frammenti distrutti"
+with a ding. After it the tutorial stays on "Completato" for now. R ends the tutorial.
 A panel shows the camera's
 position and gaze, the frame rate and the keys; the scene's time can be
 paused, slowed down or moved on one frame at a time. Esc opens the pause

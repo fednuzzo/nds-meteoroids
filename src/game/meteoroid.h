@@ -55,6 +55,8 @@ struct Meteoroid {
     bool aimed = false;       // born heading straight for the ship
     bool gotPast = false;     // it has come out of the sphere on the far side,
                               // after entering it
+    bool slow = false;        // the tutorial's: it and its pieces go slowly
+                              // (meteoroid_field::slowSpeed), whatever their size
     Vec3 spinAxis{0.0f, 1.0f, 0.0f}; // length 1
     float spinSpeed = 0.0f;   // radians per second of scene time
     float spinAngle = 0.0f;

@@ -421,7 +421,8 @@ int main()
                 clickIfUsed(menuInput, false); // no way back from a briefing
                 if (briefingScreen.update(menuInput)) {
                     screenInput.missionStarted = true;
-                    missionScene.start(tutorialMission(missionScene.flight().bounds().centre),
+                    missionScene.start(
+                        tutorialMission(missionScene.flight().bounds().centre, campaignDifficulty),
                         campaignDifficulty);
                 }
                 break;

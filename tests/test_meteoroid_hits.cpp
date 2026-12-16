@@ -116,3 +116,32 @@ TEST_CASE("the pieces keep whether the meteoroid had entered the sphere and got 
         REQUIRE(piece.visibility == 0.5f);
     }
 }
+
+TEST_CASE("it takes 3, 7, 15 or 31 hits to destroy a large meteoroid and all its pieces")
+{
+    REQUIRE(hitsToClear(MeteoroidSize::Large, Difficulty::Easy) == 3);
+    REQUIRE(hitsToClear(MeteoroidSize::Large, Difficulty::Normal) == 7);
+    REQUIRE(hitsToClear(MeteoroidSize::Large, Difficulty::Hard) == 15);
+    REQUIRE(hitsToClear(MeteoroidSize::Large, Difficulty::Extreme) == 31);
+    // The last size of the level simply vanishes: one hit.
+    REQUIRE(hitsToClear(MeteoroidSize::Normal, Difficulty::Normal) == 1);
+}
+
+TEST_CASE("the pieces of a slow meteoroid are slow too, whatever their size")
+{
+    Meteoroid slow = makeMeteoroid(1, MeteoroidSize::Large, 5, {0.0f, 0.0f, -30.0f});
+    slow.slow = true;
+    slow.velocity = {meteoroid_field::slowSpeed, 0.0f, 0.0f};
+    REQUIRE(paceOf(slow) == meteoroid_field::slowSpeed);
+    for (const Meteoroid& piece : splitOf(slow, Difficulty::Normal, 9)) {
+        REQUIRE(piece.slow);
+        REQUIRE_THAT(length(piece.velocity), Catch::Matchers::WithinAbs(meteoroid_field::slowSpeed, 1e-4));
+    }
+    // An ordinary one's pieces fly at the speed of their size, as before.
+    slow.slow = false;
+    for (const Meteoroid& piece : splitOf(slow, Difficulty::Normal, 9)) {
+        REQUIRE_FALSE(piece.slow);
+        REQUIRE_THAT(length(piece.velocity),
+            Catch::Matchers::WithinAbs(speedOf(MeteoroidSize::Medium), 1e-4));
+    }
+}
