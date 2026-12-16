@@ -1,5 +1,6 @@
 #include "meteoroid_field.h"
 
+#include "meteoroid_bounce.h"
 #include "meteoroid_hits.h"
 
 #include <algorithm>
@@ -94,6 +95,16 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds)
     for (Meteoroid& meteoroid : meteoroids_) {
         meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
         spin(meteoroid, seconds);
+    }
+
+    // Those that touch bounce off each other, wherever they are.
+    for (std::size_t i = 0; i < meteoroids_.size(); ++i) {
+        for (std::size_t j = i + 1; j < meteoroids_.size(); ++j) {
+            bounce(meteoroids_[i], meteoroids_[j]);
+        }
+    }
+
+    for (Meteoroid& meteoroid : meteoroids_) {
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         const float distance = length(fromCentre);
         meteoroid.visibility = visibilityAt(distance);
@@ -169,6 +180,13 @@ int MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
     meteoroids_ = std::move(remaining);
     destroyed_ += hits;
     return hits;
+}
+
+void MeteoroidField::add(Meteoroid meteoroid)
+{
+    meteoroid.id = nextId_;
+    ++nextId_;
+    meteoroids_.push_back(meteoroid);
 }
 
 const std::vector<Meteoroid>& MeteoroidField::meteoroids() const

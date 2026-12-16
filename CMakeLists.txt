@@ -44,6 +44,7 @@ add_library(meteoroids_logic STATIC
     src/game/lasers.cpp
     src/game/menu.cpp
     src/game/meteoroid.cpp
+    src/game/meteoroid_bounce.cpp
     src/game/meteoroid_field.cpp
     src/game/meteoroid_hits.cpp
     src/game/noise.cpp
@@ -136,6 +137,7 @@ add_executable(meteoroids_tests
     tests/test_lasers.cpp
     tests/test_menu.cpp
     tests/test_meteoroid.cpp
+    tests/test_meteoroid_bounce.cpp
     tests/test_meteoroid_field.cpp
     tests/test_meteoroid_hits.cpp
     tests/test_noise.cpp

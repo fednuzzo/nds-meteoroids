@@ -1,0 +1,22 @@
+#pragma once
+
+#include "meteoroid.h"
+
+// Two meteoroids that touch bounce off each other (Federico's decision):
+// they neither break nor vanish. They push apart along the line between
+// their centres, like two balls, the larger one turning less and the
+// smaller one more, as their weights say (which grow with their volume);
+// afterwards each flies on at the speed of its size, so the small ones stay
+// the fast ones.
+// Plain C++: no raylib here, so it can be tested without a window.
+
+// Whether the two touch: their centres are nearer than their radii summed.
+bool touching(const Meteoroid& a, const Meteoroid& b);
+
+// Bounces `a` and `b` off each other if they touch and are coming together:
+// a springy knock along the line between their centres, each one then back
+// to the speed of its size, and both pushed apart just enough that they no
+// longer overlap, the lighter one the more. Two that are already moving
+// apart, such as the pieces of a meteoroid just broken, are left alone.
+// Says whether they bounced.
+bool bounce(Meteoroid& a, Meteoroid& b);
