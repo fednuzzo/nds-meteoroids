@@ -174,10 +174,30 @@ set_target_properties(meteoroids PROPERTIES
 # ADR-11, and the sounds, ADR-13) are copied into the app, in
 # Contents/Resources, after every build: the game looks for them there
 # (src/game/resource_paths). Their credits are in CREDITS.md.
+# Then the whole app is signed with a local signature, no Apple account
+# needed, so that macOS sees it whole (NDS-METEOR-98).
 add_custom_command(TARGET meteoroids POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/assets $<TARGET_BUNDLE_CONTENT_DIR:meteoroids>/Resources/assets
+    COMMAND codesign --force --deep --sign - $<TARGET_BUNDLE_DIR:meteoroids>
 )
+
+# The package to pass to another Mac (NDS-METEOR-98): a disk image,
+# Meteoroids-<version>.dmg, with the app and a link to Applications to drag
+# it onto. `cmake --build build --target package` makes it in the build
+# folder; it never goes into the repository. Only the game goes in it, not
+# what the libraries it is built with would install.
+install(TARGETS meteoroids BUNDLE DESTINATION . COMPONENT game)
+set(CPACK_GENERATOR DragNDrop)
+set(CPACK_PACKAGE_NAME "Meteoroids")
+set(CPACK_PACKAGE_VENDOR "Nuzzo Dev Studio")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_FILE_NAME "Meteoroids-${PROJECT_VERSION}")
+set(CPACK_DMG_VOLUME_NAME "Meteoroids")
+set(CPACK_COMPONENTS_ALL game)
+set(CPACK_COMPONENTS_GROUPING ALL_COMPONENTS_IN_ONE)
+set(CPACK_DMG_FORMAT UDZO)
+include(CPack)
 
 if(APPLE)
     target_link_libraries(meteoroids PRIVATE

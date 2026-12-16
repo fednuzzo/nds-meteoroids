@@ -175,6 +175,15 @@ title.
 - One exception from the past: `develop-0.1` was cut from `main`, because
   `develop` did not exist yet.
 
+## The package for another Mac
+
+`cmake --build build --target package` makes `build/Meteoroids-<version>.dmg`
+(CPack's DragNDrop, no new dependency): the app, signed with a local
+signature (`codesign --sign -`, no Apple account), and a link to
+Applications (`NDS-METEOR-98`). It stays in the build folder and never goes
+into the repository. On another Mac macOS asks once to allow it (System
+Settings → Privacy & Security → Open Anyway); the README says how.
+
 ## Releasing a version
 
 `main` is a protected line in Quasar: it moves only to a commit a person has

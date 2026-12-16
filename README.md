@@ -262,6 +262,23 @@ Finder). It runs on macOS 26.0 or later, on Apple Silicon. The app's icon, a
 glowing wireframe meteoroid, is drawn by code during the build
 (`tools/make_icon.cpp`); no picture of it is kept in the repository.
 
+## Building a package
+
+To play on another Mac, make a disk image of the app:
+
+```sh
+cmake --build build --target package
+```
+
+It writes `build/Meteoroids-0.8.dmg` (the number is the game's version).
+Copy it to the other Mac (macOS 26.0 or later, Apple Silicon), open it and
+drag Meteoroids onto Applications. The app is signed with a local signature,
+not by an Apple developer account, so the first time macOS refuses to open
+it: open System Settings → Privacy & Security, and under "Security" choose
+"Open Anyway" for Meteoroids (or, in a terminal,
+`xattr -dr com.apple.quarantine /Applications/Meteoroids.app`). From then on
+it opens with a double-click. The disk image never goes into the repository.
+
 ## Running the tests
 
 The tests check the game logic without opening a window. They use
