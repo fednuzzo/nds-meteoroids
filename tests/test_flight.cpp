@@ -221,3 +221,36 @@ TEST_CASE("after Muoviti comes Spara where the ship is, and the ship hits the th
     REQUIRE(flight.missionDirector()->objectiveReached());
     REQUIRE(flight.meteoroids().empty());
 }
+
+TEST_CASE("Missione aggiornata! shows when the mission starts and whenever a new micro mission does")
+{
+    Flight flight;
+    REQUIRE(flight.missionNotice().phase() == NoticePhase::Hidden);
+    // A first micro mission with nothing to reach is reached at once.
+    const MicroMission nothingToDo;
+    const MicroMission shoot = tutorialMission(flight.bounds().centre).microMissions[2];
+    flight.startMission(Mission{"Prova", {nothingToDo, shoot}});
+    REQUIRE(flight.missionNotice().phase() == NoticePhase::Writing);
+
+    // The frame Spara starts, the notice starts again from the writing.
+    bool restarted = false;
+    for (int i = 0; i < 180 && !restarted; ++i) {
+        flight.update(1.0f / 60.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Normal);
+        if (flight.missionDirector()->currentIndex() == 1) {
+            restarted = flight.missionNotice().phase() == NoticePhase::Writing
+                && flight.missionNotice().textOpacity() == 0.0f;
+            break;
+        }
+    }
+    REQUIRE(restarted);
+
+    // It runs on in real time and is gone.
+    for (int i = 0; i < 180; ++i) {
+        flight.update(1.0f / 60.0f, 0.0f, FlightInput{}, Difficulty::Normal);
+    }
+    REQUIRE(flight.missionNotice().phase() == NoticePhase::Hidden);
+
+    flight.startMission(Mission{"Prova", {shoot}});
+    flight.reset();
+    REQUIRE(flight.missionNotice().phase() == NoticePhase::Hidden);
+}

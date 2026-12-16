@@ -2,6 +2,7 @@
 
 #include "flight_view.h"
 #include "menu_view.h"
+#include "mission_notice_view.h"
 #include "objective_panel_view.h"
 
 #include "game/debug_panel.h"
@@ -75,6 +76,8 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     }
     if (toggles.objectives) {
         drawObjectivePanel(debugScene.objective(), objectiveTop, scale);
+        drawMissionNotice(debugScene.flight().missionNotice(), reticleOnScreen(debugScene.flight()),
+            objectiveNameAt(objectiveTop, scale), scale);
     }
 
     if (showPauseMenu && debugScene.pauseMenu().isOpen()) {

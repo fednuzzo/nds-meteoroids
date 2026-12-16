@@ -6,6 +6,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     Difficulty difficulty)
 {
     const MissionRules allowed = rules();
+    notice_.update(realSeconds);
     shotsFired_ = 0;
     explosions_ = 0;
     indicatorsReached_ = 0;
@@ -142,6 +143,7 @@ void Flight::reset()
     buoys_ = Buoys{};
     rings_ = RingCourse{};
     aliens_ = AlienCourse{};
+    notice_.stop();
     elapsed_ = 0.0f;
 }
 
@@ -181,6 +183,12 @@ void Flight::stageMicroMission()
     buoys_ = Buoys(mission_->current().buoyPositions);
     rings_ = RingCourse(mission_->current().rings);
     aliens_ = AlienCourse(mission_->current().aliens);
+    notice_.start();
+}
+
+const MissionNotice& Flight::missionNotice() const
+{
+    return notice_;
 }
 
 const std::optional<MissionDirector>& Flight::missionDirector() const
