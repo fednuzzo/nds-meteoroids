@@ -116,7 +116,12 @@ bool saveSettings(const std::filesystem::path& path, const Settings& settings)
 
 std::filesystem::path settingsDirectory(const std::filesystem::path& home)
 {
-    return home / "Library" / "Application Support" / "Meteoroids";
+    return home / "Library" / "Application Support" / settingsFolderName;
+}
+
+std::filesystem::path windowsSettingsDirectory(const std::filesystem::path& appData)
+{
+    return appData / settingsFolderName;
 }
 
 std::vector<std::filesystem::path> olderSettingsFiles(

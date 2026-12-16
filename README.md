@@ -57,8 +57,8 @@ panel, the stars, the sun, the planets, the ship, the reticle, the buoys and the
 difficulty: Facile, Normale, Difficile or Estrema, which says how many times a
 meteoroid that is hit breaks apart). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, in your user folder at
-`~/Library/Application Support/Meteoroids/` (the same for the app and the
-build), and read back the next time the game starts; delete the file to go
+`~/Library/Application Support/Meteoroids/` on the Mac (the same for the
+app and the build) and in `%APPDATA%\Meteoroids\` on Windows, and read back the next time the game starts; delete the file to go
 back to the defaults (everything ON, full screen, Normale). Options an older
 version saved next to the game are brought over the first time.
 

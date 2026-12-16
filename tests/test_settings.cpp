@@ -226,6 +226,13 @@ TEST_CASE("the settings live in Application Support, in the user's home folder")
         == std::filesystem::path("/Users/someone/Library/Application Support/Meteoroids"));
 }
 
+TEST_CASE("on Windows the settings live in the user's data folder")
+{
+    REQUIRE(windowsSettingsDirectory("C:/Users/someone/AppData/Roaming")
+        == std::filesystem::path("C:/Users/someone/AppData/Roaming") / "Meteoroids");
+    REQUIRE(windowsSettingsDirectory("C:/Users/someone/AppData/Roaming").filename() == "Meteoroids");
+}
+
 TEST_CASE("an older file is looked for next to the executable, and next to the app when in one")
 {
     const auto plain = olderSettingsFiles("/Users/someone/meteoroids/build");
