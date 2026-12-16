@@ -926,3 +926,37 @@ TEST_CASE("a ring flown through is an indicator reached, for the ding")
     REQUIRE(scene.rings().passedCount() == 1);
     REQUIRE(reached == 1);
 }
+
+TEST_CASE("three aliens wait ahead and to the left; the lasers hit the first, and R makes them yellow again")
+{
+    DebugScene scene;
+    REQUIRE(scene.aliens().size() == 3);
+    REQUIRE(scene.aliens().shown().size() == 1);
+    for (const AlienTarget& alien : scene.aliens().shown()) {
+        REQUIRE(alien.position.x < 0.0f);
+        REQUIRE(alien.position.z < 0.0f);
+    }
+
+    // Turn to the first and fire.
+    scene.meteoroidFieldForTests().clear();
+    const Vec3 first = scene.aliens().next()->position;
+    const Vec3 to = normalized(first - scene.camera().position());
+    DebugSceneInput look;
+    look.camera.lookRight = std::atan2(to.x, -to.z) / FreeCamera::lookSensitivity;
+    look.camera.lookUp = std::asin(to.y) / FreeCamera::lookSensitivity;
+    scene.update(look, 0.0f);
+    DebugSceneInput fire;
+    fire.fire = true;
+    int reached = 0;
+    for (int i = 0; i < 60 && scene.aliens().hitCount() == 0; ++i) {
+        scene.update(fire, 1.0f / 60.0f);
+        reached += scene.flight().indicatorsReached();
+    }
+    REQUIRE(scene.aliens().hitCount() == 1);
+    REQUIRE(reached == 1);
+
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.aliens().hitCount() == 0);
+}

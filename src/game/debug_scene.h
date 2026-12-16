@@ -117,6 +117,9 @@ public:
     // one to the side and one higher up, flown through in order. R makes
     // them yellow again.
     const RingCourse& rings() const;
+    // The aliens under test: three ahead of the start and to the left, away
+    // from the rings, hit with the lasers in order. R makes them yellow again.
+    const AlienCourse& aliens() const;
     // What the objectives' panel shows: the objective of the micro mission
     // under way while the tutorial runs; otherwise a trial one, find the
     // four buoys, counted as they are found, reached when all four are.
@@ -150,6 +153,8 @@ private:
     static std::vector<Vec3> buoyPositions(Vec3 centre);
     // The course of rings under test, round the centre.
     static std::vector<RingGate> ringCourse(Vec3 centre);
+    // Where the aliens under test wait, round the centre.
+    static std::vector<Vec3> alienPositions(Vec3 centre);
 
     Flight flight_;
     SceneClock clock_;

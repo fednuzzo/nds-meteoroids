@@ -34,6 +34,7 @@ FetchContent_MakeAvailable(nlohmann_json)
 # Game logic: plain C++ with no raylib, shared by the game and the tests.
 add_library(meteoroids_logic STATIC
     src/game/aim.cpp
+    src/game/alien_target.cpp
     src/game/bounds_sphere.cpp
     src/game/briefing.cpp
     src/game/buoy.cpp
@@ -147,6 +148,7 @@ enable_testing()
 
 add_executable(meteoroids_tests
     tests/test_aim.cpp
+    tests/test_alien_target.cpp
     tests/test_bounds_sphere.cpp
     tests/test_briefing.cpp
     tests/test_buoy.cpp
