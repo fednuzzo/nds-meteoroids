@@ -284,6 +284,9 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
 
     const ViewPoint view = debugScene.viewPoint();
     const Camera3D camera = toRaylibCamera(view);
+    // The sky is far away: the scene is drawn out to the farthest stars,
+    // and from a little nearer than raylib would, for more depth precision.
+    rlSetClipPlanes(DebugScene::nearestDrawn, DebugScene::farthestDrawn);
     BeginMode3D(camera);
     if (toggles.distantStars) {
         drawDistantStars(debugScene.distantStars(), debugScene.clock().elapsedSeconds(), camera);
@@ -317,6 +320,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     }
     drawWreckFlash(debugScene.shipLife(), camera);
     EndMode3D();
+    rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
 
     if (toggles.aim && shipThere) {
         drawReticle(camera, view, debugScene.aimPoint(), debugScene.shield(), scale);

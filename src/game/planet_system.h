@@ -51,13 +51,14 @@ namespace planet_system {
 
 constexpr int fewestPlanets = 3;
 constexpr int mostPlanets = 5;
-// Distances from the centre of the scene to the planets' centres.
-constexpr float innermostOrbit = 120.0f;
-constexpr float outermostOrbit = 330.0f;
+// Distances from the centre of the scene to the planets' centres: far
+// beyond the exploration sphere (radius 200), so the planets are backdrop.
+constexpr float innermostOrbit = 480.0f;
+constexpr float outermostOrbit = 1320.0f;
 // Room left between two neighbouring planets, beyond their radii.
-constexpr float orbitMargin = 8.0f;
+constexpr float orbitMargin = 32.0f;
 // The largest planet of any kind.
-constexpr float largestRadius = 30.0f;
+constexpr float largestRadius = 120.0f;
 // How far an orbit's plane, and a planet's own axis, may lean from level.
 constexpr float largestOrbitTiltDegrees = 25.0f;
 constexpr float largestSpinTiltDegrees = 30.0f;

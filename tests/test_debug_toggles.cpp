@@ -147,7 +147,7 @@ TEST_CASE("R leaves the mouse as it is")
     REQUIRE_FALSE(scene.isMouseCaptured());
 }
 
-TEST_CASE("the debug scene's sky lies far beyond the boundary sphere")
+TEST_CASE("the debug scene's sky lies far beyond the exploration sphere")
 {
     const DebugScene scene;
 
@@ -156,7 +156,37 @@ TEST_CASE("the debug scene's sky lies far beyond the boundary sphere")
         REQUIRE_THAT(length(star.position - scene.bounds().centre),
             WithinAbs(DebugScene::distantStarRadius, 1e-3));
     }
-    REQUIRE(DebugScene::distantStarRadius > scene.bounds().radius);
+    REQUIRE(DebugScene::distantStarRadius > 10.0f * scene.exploration().radius);
+}
+
+TEST_CASE("no planet, cloud or ring comes inside the exploration sphere")
+{
+    const DebugScene scene;
+    // Clear of the exploration sphere by a wide margin, wherever the planets
+    // are along their orbits.
+    const float clearBy = 0.5f * scene.exploration().radius;
+
+    REQUIRE(scene.planets().size() == scene.planetParticles().size());
+    for (std::size_t i = 0; i < scene.planets().size(); ++i) {
+        const PlanetPlan& plan = scene.planets()[i].plan;
+        const float reach = planetReach(plan, scene.planetParticles()[i]);
+        REQUIRE(plan.orbit.distance - reach > scene.exploration().radius + clearBy);
+    }
+    REQUIRE(planet_system::innermostOrbit - planet_system::largestRadius
+        > scene.exploration().radius + clearBy);
+    REQUIRE(planet_particles::ringClosestToCentre > scene.exploration().radius);
+}
+
+TEST_CASE("the scene is drawn out to the farthest stars, seen from the edge")
+{
+    const DebugScene scene;
+    // A star on the far side, seen from the opposite edge of the exploration
+    // sphere, with room to spare for its size and glow.
+    const float farthestSeen = DebugScene::distantStarRadius + scene.exploration().radius;
+    REQUIRE(DebugScene::farthestDrawn > 1.2f * farthestSeen);
+    REQUIRE(DebugScene::nearestDrawn > 0.0f);
+    // Nearer than the ship's own shield, so nothing round the eye is cut.
+    REQUIRE(DebugScene::nearestDrawn < 0.5f * (shield::radius - length(scene.viewPoint().eye - scene.shipPose().position)));
 }
 
 TEST_CASE("the sun stands beyond where the planets will be, and before the stars")
