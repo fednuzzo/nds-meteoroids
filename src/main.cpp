@@ -12,6 +12,7 @@
 #include "game/victory_sound.h"
 #include "game/options_screen.h"
 #include "game/resolutions.h"
+#include "game/resource_paths.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
 #include "game/studio_badge.h"
@@ -38,6 +39,13 @@
 
 namespace {
 
+// The folder of the files that are not made by code: inside the app,
+// Contents/Resources; out of one, next to the executable (NDS-METEOR-95).
+std::filesystem::path resourcesFolder()
+{
+    return resourceDirectory(GetApplicationDirectory());
+}
+
 // A short sound effect (ADR-13) with a few voices of it, played in turn, so
 // that a new one does not cut short the one still sounding. Without its file,
 // or without sound, it stays silent.
@@ -46,7 +54,7 @@ public:
     SoundVoices(const SoundEffect& effect, int voices)
     {
         const std::filesystem::path path =
-            std::filesystem::path(GetApplicationDirectory()) / effect.file;
+            resourcesFolder() / effect.file;
         if (!IsAudioDeviceReady() || !FileExists(path.c_str())) {
             return;
         }
@@ -234,9 +242,9 @@ int main()
     // The stars' halo is made by code, once the window is open.
     loadStarGlow();
     loadCloudPuff();
-    // The studio's logo sits next to the executable (ADR-11); without it the
+    // The studio's logo sits with the other files (ADR-11); without it the
     // title screen shows the studio's name alone.
-    loadStudioLogo(std::filesystem::path(GetApplicationDirectory()) / studio.logoFile);
+    loadStudioLogo(resourcesFolder() / studio.logoFile);
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
@@ -272,7 +280,7 @@ int main()
     auto loadTrack = [](const Track& track) {
         LoadedTrack loaded{&track};
         const std::filesystem::path path =
-            std::filesystem::path(GetApplicationDirectory()) / track.file;
+            resourcesFolder() / track.file;
         if (IsAudioDeviceReady() && FileExists(path.c_str())) {
             loaded.music = LoadMusicStream(path.c_str());
             loaded.valid = IsMusicValid(loaded.music);
@@ -292,7 +300,7 @@ int main()
     // The menus click (ADR-13): a short sound, loaded whole, played each time
     // a menu is used. Without its file the menus are silent.
     const std::filesystem::path clickPath =
-        std::filesystem::path(GetApplicationDirectory()) / menuClickSound.file;
+        resourcesFolder() / menuClickSound.file;
     Sound click{};
     bool clickLoaded = false;
     if (IsAudioDeviceReady() && FileExists(clickPath.c_str())) {
