@@ -16,6 +16,7 @@
 // none pops out of nothing. Everything follows the scene's time.
 // The lasers break them apart (src/game/meteoroid_hits): the pieces fly on
 // like the others, and those that come out of the sphere count as past too.
+// Two that touch bounce off each other, whole.
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace meteoroid_field {
@@ -46,9 +47,10 @@ public:
 
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid every spawnSeconds while there is room, every meteoroid
-    // along its path and turning, fading in or out; those out of the sphere
-    // once in and then out of the sphere on the far side counted as past,
-    // and those faded away taken away.
+    // along its path and turning, those that touch bouncing off each other
+    // (src/game/meteoroid_bounce), fading in or out; those once in the
+    // sphere and then out of it counted as past, and those faded away
+    // taken away.
     void update(float seconds, const BoundsSphere& bounds);
 
     // The lasers against the meteoroids, after both have moved: every laser
@@ -60,6 +62,8 @@ public:
 
     // A large meteoroid born now, far outside `bounds`, on a path through it.
     void spawn(const BoundsSphere& bounds);
+    // Puts `meteoroid` in flight just as it is, with a new id of its own.
+    void add(Meteoroid meteoroid);
 
     const std::vector<Meteoroid>& meteoroids() const;
     // How many have got past so far.

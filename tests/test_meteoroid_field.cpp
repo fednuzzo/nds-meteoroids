@@ -311,3 +311,69 @@ TEST_CASE("the pieces of a meteoroid that has already got past are not counted a
     field.update(frame, bounds);
     REQUIRE(field.passed() == passedBefore);
 }
+
+TEST_CASE("two meteoroids thrown at each other in the field bounce off and fly on whole")
+{
+    MeteoroidField field;
+    Meteoroid a = makeMeteoroid(0, MeteoroidSize::Large, 11, {-15.0f, 0.0f, 0.0f});
+    a.velocity = Vec3{1.0f, 0.0f, 0.0f} * speedOf(MeteoroidSize::Large);
+    Meteoroid b = makeMeteoroid(0, MeteoroidSize::Large, 12, {15.0f, 0.0f, 0.0f});
+    b.velocity = Vec3{-1.0f, 0.0f, 0.0f} * speedOf(MeteoroidSize::Large);
+    field.add(a);
+    field.add(b);
+    const int idA = field.meteoroids()[0].id;
+    const int idB = field.meteoroids()[1].id;
+    REQUIRE(idA != idB);
+
+    for (int i = 0; i < 3 * 60; ++i) { // three seconds: they meet after about one
+        field.update(frame, bounds);
+    }
+    const Meteoroid* nowA = findById(field, idA);
+    const Meteoroid* nowB = findById(field, idB);
+    REQUIRE(nowA != nullptr);
+    REQUIRE(nowB != nullptr);
+    REQUIRE(nowA->size == MeteoroidSize::Large); // whole
+    REQUIRE(nowA->velocity.x < 0.0f);            // back the way it came
+    REQUIRE(nowB->velocity.x > 0.0f);
+    REQUIRE(nowA->position.x < -6.0f);
+    REQUIRE(nowB->position.x > 6.0f);
+    REQUIRE(field.destroyed() == 0);
+}
+
+TEST_CASE("a meteoroid that bounces away before entering the sphere never counts as past")
+{
+    MeteoroidField field;
+    // Both outside the sphere on the same line: the outer one heading in,
+    // the inner one heading out, so they meet before either is inside.
+    Meteoroid outer = makeMeteoroid(0, MeteoroidSize::Large, 21, {0.0f, 0.0f, 100.0f});
+    outer.velocity = Vec3{0.0f, 0.0f, -1.0f} * speedOf(MeteoroidSize::Large);
+    Meteoroid inner = makeMeteoroid(0, MeteoroidSize::Large, 22, {0.0f, 0.0f, 80.0f});
+    inner.velocity = Vec3{0.0f, 0.0f, 1.0f} * speedOf(MeteoroidSize::Large);
+    field.add(outer);
+    field.add(inner);
+    const int outerId = field.meteoroids()[0].id;
+    const int innerId = field.meteoroids()[1].id;
+
+    bool innerGotPast = false;
+    int frames = 0;
+    while (findById(field, outerId) != nullptr && frames < 60 * 120) {
+        field.update(frame, bounds);
+        if (const Meteoroid* now = findById(field, outerId)) {
+            REQUIRE_FALSE(now->entered);
+            REQUIRE_FALSE(now->gotPast);
+        }
+        if (const Meteoroid* now = findById(field, innerId)) {
+            innerGotPast = innerGotPast || now->gotPast;
+        }
+        ++frames;
+    }
+    REQUIRE(findById(field, outerId) == nullptr); // faded away far off, never counted
+    // The inner one was knocked into the sphere, crossed it and got past.
+    for (int i = 0; i < 60 * 60 && !innerGotPast; ++i) {
+        field.update(frame, bounds);
+        if (const Meteoroid* now = findById(field, innerId)) {
+            innerGotPast = now->gotPast;
+        }
+    }
+    REQUIRE(innerGotPast);
+}
