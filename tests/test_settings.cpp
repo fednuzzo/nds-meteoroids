@@ -19,6 +19,7 @@ Settings someChanged()
     settings.graphics.fullscreen = false;
     settings.graphics.windowWidth = 1600;
     settings.graphics.windowHeight = 900;
+    settings.difficulty = Difficulty::Extreme;
     return settings;
 }
 
@@ -82,6 +83,7 @@ TEST_CASE("the settings file names every setting")
     REQUIRE(json.find("\"schermo_intero\": false") != std::string::npos);
     REQUIRE(json.find("\"finestra_larghezza\": 1600") != std::string::npos);
     REQUIRE(json.find("\"finestra_altezza\": 900") != std::string::npos);
+    REQUIRE(json.find("\"difficolta\": \"estrema\"") != std::string::npos);
 }
 
 TEST_CASE("a setting missing from the file is ON")
@@ -172,4 +174,18 @@ TEST_CASE("saving to a folder that does not exist fails without stopping the gam
     const std::filesystem::path nowhere =
         std::filesystem::temp_directory_path() / "meteoroids-no-such-folder" / "s.json";
     REQUIRE_FALSE(saveSettings(nowhere, someChanged()));
+}
+
+TEST_CASE("the difficulty is saved by name, and Normale when missing or unknown")
+{
+    Settings settings;
+    REQUIRE(settings.difficulty == Difficulty::Normal);
+    settings.difficulty = Difficulty::Hard;
+    const std::string json = settingsToJson(settings);
+    REQUIRE(json.find("\"difficolta\": \"difficile\"") != std::string::npos);
+    REQUIRE(settingsFromJson(json).difficulty == Difficulty::Hard);
+
+    REQUIRE(settingsFromJson("{}").difficulty == Difficulty::Normal);
+    REQUIRE(settingsFromJson(R"({"difficolta": "impossibile"})").difficulty == Difficulty::Normal);
+    REQUIRE(settingsFromJson(R"({"difficolta": 3})").difficulty == Difficulty::Normal);
 }

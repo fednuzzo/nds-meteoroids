@@ -340,3 +340,15 @@ TEST_CASE("in the debug scene meteoroids fly through the sphere with the scene's
     REQUIRE(scene.meteoroids().empty());
     REQUIRE(scene.meteoroidField().passed() == 0);
 }
+
+TEST_CASE("the debug scene keeps the level of difficulty the game hands it")
+{
+    DebugScene scene;
+    REQUIRE(scene.difficulty() == Difficulty::Normal);
+    scene.setDifficulty(Difficulty::Extreme);
+    REQUIRE(scene.difficulty() == Difficulty::Extreme);
+    DebugSceneInput reset;
+    reset.reset = true;
+    scene.update(reset, 0.0f);
+    REQUIRE(scene.difficulty() == Difficulty::Extreme); // R leaves the options alone
+}

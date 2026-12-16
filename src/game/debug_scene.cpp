@@ -220,6 +220,16 @@ void DebugScene::setToggles(const DebugToggles& toggles)
     toggles_ = toggles;
 }
 
+void DebugScene::setDifficulty(Difficulty difficulty)
+{
+    difficulty_ = difficulty;
+}
+
+Difficulty DebugScene::difficulty() const
+{
+    return difficulty_;
+}
+
 bool DebugScene::isMouseCaptured() const
 {
     return mouseCaptured_ && !pauseMenu_.isOpen();

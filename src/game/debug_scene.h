@@ -3,6 +3,7 @@
 #include "aim.h"
 #include "bounds_sphere.h"
 #include "debug_toggles.h"
+#include "difficulty.h"
 #include "distant_stars.h"
 #include "free_camera.h"
 #include "lasers.h"
@@ -121,6 +122,10 @@ public:
     // The options say what the scene shows; they belong to the game, which
     // hands them over whenever they change.
     void setToggles(const DebugToggles& toggles);
+    // The level of difficulty, also the game's: it says how many times a
+    // meteoroid that is hit breaks apart.
+    void setDifficulty(Difficulty difficulty);
+    Difficulty difficulty() const;
 
     // While the mouse is captured it turns the camera; once released it is
     // free to leave the window, and the camera does not turn. The mouse is
@@ -141,6 +146,7 @@ private:
     BoundsSphere bounds_; // centred on the centre of the scene
     SceneClock clock_;
     DebugToggles toggles_;
+    Difficulty difficulty_ = Difficulty::Normal;
     // Made once, round the centre of the scene; they never move.
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);

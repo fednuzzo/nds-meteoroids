@@ -1,6 +1,7 @@
 #pragma once
 
 #include "debug_toggles.h"
+#include "difficulty.h"
 
 #include <filesystem>
 #include <string>
@@ -15,7 +16,7 @@
 //   { "sfera_dei_confini": true, "riferimento_al_centro": true,
 //     "pannello_informazioni": false, "stelle_lontane": true,
 //     "schermo_intero": true, "finestra_larghezza": 1280,
-//     "finestra_altezza": 720 }
+//     "finestra_altezza": 720, "difficolta": "normale" }
 // Whatever is missing or of the wrong kind takes its default. A file that is
 // not JSON at all gives the default settings: the game always starts. A file
 // written before the graphics settings existed still counts, and starts the
@@ -33,11 +34,12 @@ struct GraphicsSettings {
     bool operator==(const GraphicsSettings&) const = default;
 };
 
-// All the user's settings: what the debug scene shows ("Interfaccia") and
-// how the game is shown ("Grafica").
+// All the user's settings: what the debug scene shows ("Interfaccia"), how
+// the game is shown ("Grafica") and how hard it is ("Gioco").
 struct Settings {
     DebugToggles interfaceOptions;
     GraphicsSettings graphics;
+    Difficulty difficulty = Difficulty::Normal;
 
     bool operator==(const Settings&) const = default;
 };
