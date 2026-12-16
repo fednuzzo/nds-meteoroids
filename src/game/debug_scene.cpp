@@ -53,7 +53,9 @@ DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds
     }
     const float sceneSeconds = clock_.advance(seconds);
     lasers_.update(sceneSeconds, bounds_);
-    meteoroidField_.update(sceneSeconds, bounds_);
+    // As many meteoroids as the level says; some head for the ship, if it is there.
+    const std::optional<Vec3> ship = shipLife_.alive() ? std::optional<Vec3>(shipPose().position) : std::nullopt;
+    meteoroidField_.update(sceneSeconds, bounds_, difficulty_, ship);
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
     meteoroidField_.hitWith(lasers_, difficulty_);

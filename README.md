@@ -78,7 +78,10 @@ keys are let go. A left click fires a pair of red, glowing lasers from its guns 
 reticle, with a short flash at each muzzle, up to three pairs a second; each
 laser flies four times the boundary sphere's radius (200 units), past its edge, and
 follows the scene's time. Meteoroids, each a lump of rock of its own,
-come from far away, fading in, and fly straight through the boundary sphere;
+come from far away, fading in, and fly straight through the boundary sphere
+(more of them, and more often, at a harder level: one large every 5 seconds
+and at most 10 at Facile, up to one every 2 seconds and 32 at Estrema; about one
+in seven heads straight for the ship, so standing still is not safe);
 those that come out the other side have got past, and the panel counts them,
 then they fade away far off. A laser that touches a meteoroid vanishes, and the
 meteoroid breaks into two of the next size down, flying off on either side of

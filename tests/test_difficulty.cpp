@@ -45,3 +45,15 @@ TEST_CASE("the shield charges again in 5, 10, 15 or 30 seconds, from Facile to E
     REQUIRE(shieldRechargeSecondsOf(Difficulty::Hard) == 15.0f);
     REQUIRE(shieldRechargeSecondsOf(Difficulty::Extreme) == 30.0f);
 }
+
+TEST_CASE("the meteoroids come more often and more of them at a time, from Facile to Estrema")
+{
+    REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Easy) == 5.0f);
+    REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Normal) == 4.0f);
+    REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Hard) == 3.0f);
+    REQUIRE(meteoroidSpawnSecondsOf(Difficulty::Extreme) == 2.0f);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Easy) == 10);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Normal) == 18);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Hard) == 24);
+    REQUIRE(mostLargeMeteoroidsOf(Difficulty::Extreme) == 32);
+}
