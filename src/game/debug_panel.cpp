@@ -110,7 +110,11 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         lines.push_back("Scudo: carico");
     } else {
         const int percent = static_cast<int>(data.shieldCharge * 100.0f);
-        lines.push_back(std::format("Scudo: {}%", percent));
+        // Out of the defence sphere it does not charge.
+        const bool outside = data.distanceFromCentre > data.defenceRadius;
+        lines.push_back(outside
+                ? std::format("Scudo: {}% (fuori dalla sfera di difesa, non si ricarica)", percent)
+                : std::format("Scudo: {}%", percent));
     }
     lines.push_back(std::format("Navetta distrutta {} volte{}", data.shipDestroyed,
         data.shipAlive ? "" : ", in attesa del ritorno"));

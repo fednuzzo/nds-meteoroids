@@ -84,3 +84,19 @@ TEST_CASE("reset charges the shield fully and forgets the knock")
     REQUIRE(shield.charged());
     REQUIRE(shield.secondsSinceHit() > shield::flashSeconds);
 }
+
+TEST_CASE("out of the defence sphere the shield holds its charge, and the glow still fades")
+{
+    Shield shield;
+    shield.hit({0.0f, 1.0f, 0.0f});
+    shield.update(2.0f, Difficulty::Easy, true); // 2 of 5 seconds inside
+    REQUIRE_THAT(shield.charge(), WithinAbs(0.4, 1e-5));
+
+    shield.update(10.0f, Difficulty::Easy, false);
+    REQUIRE_THAT(shield.charge(), WithinAbs(0.4, 1e-5));
+    REQUIRE(shield.secondsSinceHit() > shield::flashSeconds);
+
+    // Back inside, it picks up where it was.
+    shield.update(3.0f, Difficulty::Easy, true);
+    REQUIRE(shield.charged());
+}

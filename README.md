@@ -102,7 +102,8 @@ the smaller more, and each flies on at the speed of its size.
 The ship has a shield, a see-through bubble that guards it only while fully
 charged: a meteoroid that touches it bounces off, the bubble flares pale blue
 and is spent, then it charges again with the scene's time, in 5, 10, 15 or 30
-seconds from Facile to Estrema. The panel shows its charge, and a small shield
+seconds from Facile to Estrema, but only while the ship is inside the defence
+sphere: out of it the charge holds where it is. The panel shows its charge, and a small shield
 icon beside the reticle is green while it is charged and goes from red to
 yellow while it charges.
 Without its shield, a meteoroid that touches the ship destroys it and bounces

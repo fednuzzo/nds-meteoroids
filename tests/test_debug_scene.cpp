@@ -559,3 +559,43 @@ TEST_CASE("the debug scene keeps the level of difficulty the game hands it")
     scene.update(reset, 0.0f);
     REQUIRE(scene.difficulty() == Difficulty::Extreme); // R leaves the options alone
 }
+
+TEST_CASE("in the debug scene the shield charges only inside the defence sphere")
+{
+    DebugScene scene;
+    scene.setDifficulty(Difficulty::Easy); // 5 seconds to charge
+    DebugSceneInput forward;
+    forward.camera.forward = 1.0f;
+    DebugSceneInput back;
+    back.camera.forward = -1.0f;
+    auto distance = [&scene] { return length(scene.shipPose().position - scene.bounds().centre); };
+    auto runClear = [&scene](const DebugSceneInput& input, float seconds) {
+        for (float passed = 0.0f; passed < seconds; passed += 1.0f / 60.0f) {
+            scene.update(input, 1.0f / 60.0f);
+            scene.meteoroidFieldForTests().clear(); // nothing else in the way
+        }
+    };
+
+    // Out of the defence sphere, a meteoroid spends the shield.
+    runClear(forward, 8.0f);
+    REQUIRE(distance() > scene.bounds().radius + 10.0f);
+    const Vec3 shipAt = scene.shipPose().position;
+    scene.meteoroidFieldForTests().add(thrownAt(shipAt, {6.0f, 0.0f, 0.0f}, MeteoroidSize::Small));
+    REQUIRE(runUntil(scene, DebugSceneInput{}, 2.0f, [&] { return !scene.shield().charged(); }));
+    REQUIRE(scene.shipLife().alive());
+
+    // Out there it stays spent, however long the ship waits.
+    const float spent = scene.shield().charge();
+    runClear(DebugSceneInput{}, 10.0f);
+    REQUIRE(distance() > scene.bounds().radius);
+    REQUIRE_THAT(scene.shield().charge(), WithinAbs(spent, 1e-5));
+
+    // Back inside, it charges again.
+    for (float passed = 0.0f; passed < 20.0f && distance() > 20.0f; passed += 1.0f / 60.0f) {
+        scene.update(back, 1.0f / 60.0f);
+        scene.meteoroidFieldForTests().clear();
+    }
+    REQUIRE(distance() < scene.bounds().radius);
+    runClear(DebugSceneInput{}, 6.0f);
+    REQUIRE(scene.shield().charged());
+}
