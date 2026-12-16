@@ -56,9 +56,11 @@ parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 panel, the stars, the sun, the planets, the ship, the reticle, the buoys and the objectives' panel, each ON or OFF) and "Gioco" (the level of
 difficulty: Facile, Normale, Difficile or Estrema, which says how many times a
 meteoroid that is hit breaks apart). Esc goes back one level at a time. The options are
-saved in `meteoroids-settings.json`, next to the executable (in `build/`), and
-read back the next time the game starts; delete the file to go back to the
-defaults (everything ON, full screen, Normale).
+saved in `meteoroids-settings.json`, in your user folder at
+`~/Library/Application Support/Meteoroids/` (the same for the app and the
+build), and read back the next time the game starts; delete the file to go
+back to the defaults (everything ON, full screen, Normale). Options an older
+version saved next to the game are brought over the first time.
 
 The game starts in full screen, at the screen's own resolution. In a window
 (see "Grafica" below) it opens at the size last chosen, 1280×720 at first,

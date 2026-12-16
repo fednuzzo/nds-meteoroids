@@ -33,6 +33,7 @@
 #include "view/studio_badge_view.h"
 #include "view/title_screen_view.h"
 
+#include <cstdlib>
 #include <ctime>
 #include <filesystem>
 #include <vector>
@@ -213,10 +214,18 @@ void applyGraphics(const GraphicsSettings& graphics)
 // drawing in src/view.
 int main()
 {
-    // The user's settings live in a file next to the executable: read now,
-    // written again whenever an option changes (ADR-8).
-    const std::filesystem::path settingsPath =
-        std::filesystem::path(GetApplicationDirectory()) / settingsFileName;
+    // The user's settings live in ~/Library/Application Support/Meteoroids:
+    // read now, written again whenever an option changes (ADR-8). A file an
+    // older game kept next to itself is brought over once (NDS-METEOR-96).
+    // Without a home folder they stay next to the executable, as before.
+    const std::filesystem::path executableDirectory(GetApplicationDirectory());
+    std::filesystem::path settingsPath = executableDirectory / settingsFileName;
+    if (const char* home = std::getenv("HOME"); home != nullptr && *home != '\0') {
+        const std::filesystem::path wanted = settingsDirectory(home) / settingsFileName;
+        if (prepareSettingsFile(wanted, olderSettingsFiles(executableDirectory))) {
+            settingsPath = wanted;
+        }
+    }
     Settings settings = loadSettings(settingsPath);
 
     // The window can be resized by dragging its edge, down to the smallest
