@@ -53,7 +53,8 @@ The options are reached from the title and from the pause menu. They have three
 parts: "Grafica" (full screen ON or OFF, and the window's size: 1280x720,
 1600x900, 1920x1080 or 2560x1440, those that fit on the screen) and
 "Interfaccia" (what the debug scene shows: the sphere, the centre marker, the
-panel, the stars, the sun, the planets, the ship, the reticle, the buoys and the objectives' panel, each ON or OFF) and "Gioco" (the level of
+panel, the stars, the sun, the planets, the ship, the reticle, the buoys, the objectives' panel
+and the wind, each ON or OFF) and "Gioco" (the level of
 difficulty: Facile, Normale, Difficile or Estrema, which says how many times a
 meteoroid that is hit breaks apart). Esc goes back one level at a time. The options are
 saved in `meteoroids-settings.json`, in your user folder at
@@ -109,7 +110,9 @@ from just above and behind the ship's top, with its tip and guns in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
-keys are let go. A left click fires a pair of red, glowing lasers from its guns towards the
+keys are let go. As it moves, a "wind" of thin, faint streaks streams past the
+other way, longer and clearer the faster it goes, and gone when it stops: fine
+dust standing still in space, so that moving feels like moving. A left click fires a pair of red, glowing lasers from its guns towards the
 reticle, with a short flash at each muzzle and the sound of the shot
 ("Laser" by ahmed_abdulaal, from Pixabay), up to three pairs a second; each
 laser flies four times the defence sphere's radius (200 units), past its edge, and

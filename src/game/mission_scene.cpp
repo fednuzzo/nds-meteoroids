@@ -8,6 +8,7 @@ DebugToggles MissionScene::shown()
     toggles.boundsSphere = false;
     toggles.centreMarker = false;
     toggles.infoPanel = false;
+    toggles.wind = false; // still tried out in the debug scene (NDS-METEOR-104)
     return toggles;
 }
 

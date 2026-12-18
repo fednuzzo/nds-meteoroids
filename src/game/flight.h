@@ -25,6 +25,7 @@
 #include "ship_motion.h"
 #include "ship_view_point.h"
 #include "sun_light.h"
+#include "wind.h"
 
 #include <optional>
 #include <vector>
@@ -152,6 +153,9 @@ public:
     // The view from just above and behind the ship's top, upright.
     ViewPoint viewPoint() const;
     Vec3 shipVelocity() const;
+    // The wind: the streaks of fine dust that stream past the eye as the
+    // ship moves (src/game/wind). None while it stands still.
+    std::vector<WindStreak> windStreaks() const;
     // Where the ship's guns are aiming: the point the reticle marks.
     Vec3 aimPoint() const;
     const Lasers& lasers() const;
@@ -205,6 +209,7 @@ private:
         firstGaze());
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
         planetPlans(), planetSystemSeed);
+    std::vector<Vec3> windMotes_ = makeWindMotes(wind::moteCount, wind::reach, wind::seed);
     ShipModel ship_ = makeShipModel();
     ShipBank bank_;       // follows real time, like the camera
     ShipMotion motion_;   // so does the ship's speed

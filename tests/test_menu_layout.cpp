@@ -15,19 +15,19 @@ int menuBottom(const HeadedMenuLayout& layout, std::size_t entries, const UiScal
 TEST_CASE("the ten interface options fit on a window 720 high, with their usual spacing")
 {
     const UiScale scale(720);
-    const HeadedMenuLayout layout = headedMenuLayout(720, 10, scale);
+    const HeadedMenuLayout layout = headedMenuLayout(720, 11, scale);
     REQUIRE(layout.lineHeight == menu_look::entryLineHeight);
     REQUIRE(layout.headingTop >= 0);
-    REQUIRE(menuBottom(layout, 10, scale) <= 720);
+    REQUIRE(menuBottom(layout, 11, scale) <= 720);
 }
 
 TEST_CASE("the ten interface options fit on the smallest window too")
 {
     const int height = UiScale::minWindowHeight;
     const UiScale scale(height);
-    const HeadedMenuLayout layout = headedMenuLayout(height, 10, scale);
+    const HeadedMenuLayout layout = headedMenuLayout(height, 11, scale);
     REQUIRE(layout.headingTop >= 0);
-    REQUIRE(menuBottom(layout, 10, scale) <= height);
+    REQUIRE(menuBottom(layout, 11, scale) <= height);
 }
 
 TEST_CASE("heading and menu are centred together from top to bottom")

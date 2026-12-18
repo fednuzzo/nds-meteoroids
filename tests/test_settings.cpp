@@ -18,6 +18,7 @@ Settings someChanged()
     settings.interfaceOptions.aim = false;
     settings.interfaceOptions.buoys = false;
     settings.interfaceOptions.objectives = false;
+    settings.interfaceOptions.wind = false;
     settings.graphics.fullscreen = false;
     settings.graphics.windowWidth = 1600;
     settings.graphics.windowHeight = 900;
@@ -84,6 +85,7 @@ TEST_CASE("the settings file names every setting")
     REQUIRE(json.find("\"mirino\": false") != std::string::npos);
     REQUIRE(json.find("\"boe\": false") != std::string::npos);
     REQUIRE(json.find("\"obiettivi\": false") != std::string::npos);
+    REQUIRE(json.find("\"vento\": false") != std::string::npos);
     REQUIRE(json.find("\"schermo_intero\": false") != std::string::npos);
     REQUIRE(json.find("\"finestra_larghezza\": 1600") != std::string::npos);
     REQUIRE(json.find("\"finestra_altezza\": 900") != std::string::npos);
@@ -103,6 +105,7 @@ TEST_CASE("a setting missing from the file is ON")
     REQUIRE(options.aim);
     REQUIRE(options.buoys);
     REQUIRE(options.objectives);
+    REQUIRE(options.wind);
 }
 
 TEST_CASE("a file written before the graphics settings starts in full screen")
