@@ -11,6 +11,14 @@ set(CMAKE_OSX_ARCHITECTURES "arm64")
 
 project(Meteoroids VERSION 0.10 LANGUAGES C CXX)
 
+# Built with the compiler's optimizations unless another kind is asked for
+# (-DCMAKE_BUILD_TYPE=Debug, to look for a mistake with a debugger). CMake on
+# its own would use none, and the game several times slower (NDS-METEOR-107).
+# Set before raylib and the other libraries, so that it holds for them too.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Release or Debug" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)

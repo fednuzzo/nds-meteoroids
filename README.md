@@ -265,6 +265,11 @@ Finder). It runs on macOS 26.0 or later, on Apple Silicon. The app's icon, a
 glowing wireframe meteoroid, is drawn by code during the build
 (`tools/make_icon.cpp`); no picture of it is kept in the repository.
 
+The game is built with the compiler's optimizations. To look for a mistake
+with a debugger, prepare the build with `-DCMAKE_BUILD_TYPE=Debug` in the
+first command (better in a folder of its own, `-B build-debug`): the game is
+several times slower that way.
+
 ## Building for Windows
 
 The same Mac builds the game for Windows x64 too, with MinGW-w64. Build the

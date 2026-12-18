@@ -1,6 +1,7 @@
 # Build output
 build/
 build-windows/
+build-debug/
 dist/
 cmake-build-*/
 out/
