@@ -84,7 +84,7 @@ TEST_CASE("a mission shows everything but the defence sphere's circles, the cent
     REQUIRE(shown.ship);
     REQUIRE(shown.aim);
     REQUIRE(shown.buoys);
-    REQUIRE_FALSE(shown.wind); // still tried out in the debug scene
+    REQUIRE(shown.wind);
 }
 
 TEST_CASE("in the mission the ship only looks round, and finding a buoy moves the counter")
