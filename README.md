@@ -97,7 +97,10 @@ grid appears on it round the ship, sharper and sharper, so the edge never comes
 as a surprise. Far-away
 stars all round help to find one's bearings; they twinkle on the scene's
 clock, so they stand still while its time is paused. The sun, up and to the
-right of the first gaze, is the only light of the scene; it lights the planets,
+right of the first gaze, has no edge: a blinding heart that frays into flames,
+streaming out of it all the time. Looking towards it dazzles, with a veil of
+light and rays, the more the straighter one looks, and the less the more of it
+is covered by a planet, a meteoroid or the ship. It is the only light of the scene; it lights the planets,
 made by code of two spheres: a smooth sea and an uneven land that rises above
 it. Four kinds come from the same recipe: an Earth, a rocky planet full of
 craters, a gas giant in bands and an icy planet with cracks. Three to five

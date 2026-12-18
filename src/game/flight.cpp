@@ -112,6 +112,8 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
         shield_.reset();
     }
 
+    glare_.update(wantedGlare(), realSeconds);
+
     // Last, the mission under way counts what was reached in this step
     // (buoys, rings, aliens, meteoroid hits, the shield drill), and moves on
     // when its objective has been reached for a while.
@@ -263,6 +265,7 @@ void Flight::reset()
     drill_ = DrillStage::None;
     awaitingReturn_ = false;
     notice_.stop();
+    glare_.reset();
     elapsed_ = 0.0f;
 }
 
@@ -412,6 +415,33 @@ std::vector<WorldSlice> Flight::makeWorld() const
         return {};
     }
     return makeWorldCap(*map_.world, bounds_.centre, map_.sunTowards);
+}
+
+float Flight::wantedGlare() const
+{
+    const ViewPoint view = viewPoint();
+    const Vec3 towards = normalized(light_.sunPosition - view.eye);
+    const float glare = glareAt(std::acos(std::clamp(dot(towards, view.forward), -1.0f, 1.0f)));
+    if (glare <= 0.0f) {
+        return 0.0f;
+    }
+    std::vector<SunBlocker> blockers;
+    const std::vector<PlanetPose> poses = planetPoses();
+    for (std::size_t i = 0; i < poses.size(); ++i) {
+        blockers.push_back({poses[i].centre, planets_[i].plan.radius});
+    }
+    for (const Meteoroid& meteoroid : meteoroidField_.meteoroids()) {
+        if (meteoroid.visibility > 0.5f) {
+            blockers.push_back({meteoroid.position, radiusOf(meteoroid.size)});
+        }
+    }
+    return glare * sunShown(view.eye, light_.sunPosition, map_.sunRadius, blockers,
+        shipLife_.alive() ? &ship_ : nullptr, shipPose());
+}
+
+float Flight::sunGlare() const
+{
+    return glare_.strength();
 }
 
 SceneLight Flight::sceneLight(const SpaceMap& map)

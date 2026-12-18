@@ -34,6 +34,7 @@
 #include "view/ship_view.h"
 #include "view/star_glow.h"
 #include "view/studio_badge_view.h"
+#include "view/sun_view.h"
 #include "view/title_screen_view.h"
 #include "view/world_view.h"
 
@@ -270,6 +271,7 @@ int main()
     // The stars' halo is made by code, once the window is open.
     loadStarGlow();
     loadCloudPuff();
+    loadSun();
     // The studio's logo sits with the other files (ADR-11); without it the
     // title screen shows the studio's name alone.
     loadStudioLogo(resourcesFolder() / studio.logoFile);
@@ -643,6 +645,7 @@ int main()
     unloadStudioLogo();
     unloadStarGlow();
     unloadCloudPuff();
+    unloadSun();
     CloseWindow();
     return 0;
 }
