@@ -50,8 +50,11 @@ the test bench where game elements are tried one at a time before they enter
 the game, and one entry for each map being made; Esc goes back. "Luna
 (difesa)" is the first map of defence: the Moon fills the lower part of the
 view, 400 km below and as wide as it would truly look, pitted by craters of
-every size, with the Earth over its horizon, and the meteoroids come from the
-sky, mostly from ahead. "Opzioni" opens the options;
+every size, with the Earth over its horizon. Here the defence area is not a
+sphere but a corridor, a cylinder of thin light blue lines that falls from the
+upper left towards the Moon: the meteoroids all come down it from its top, a
+wave of light running along it shows the way, and those that go out below its
+foot have got past. It shows while meteoroids are coming. "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
 
 The options are reached from the title and from the pause menu. They have three

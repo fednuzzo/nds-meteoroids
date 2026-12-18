@@ -60,6 +60,7 @@ add_library(meteoroids_logic STATIC
     src/game/buoy.cpp
     src/game/debug_panel.cpp
     src/game/debug_scene.cpp
+    src/game/defence_corridor.cpp
     src/game/defended_world.cpp
     src/game/difficulty.cpp
     src/game/difficulty_screen.cpp
@@ -198,6 +199,7 @@ add_executable(meteoroids MACOSX_BUNDLE WIN32
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
     src/view/debug_scene_view.cpp
+    src/view/corridor_view.cpp
     src/view/earth_view.cpp
     src/view/flight_view.cpp
     src/view/laser_view.cpp
@@ -322,6 +324,7 @@ add_executable(meteoroids_tests
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_debug_toggles.cpp
+    tests/test_defence_corridor.cpp
     tests/test_defended_world.cpp
     tests/test_difficulty.cpp
     tests/test_difficulty_screen.cpp

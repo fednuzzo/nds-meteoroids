@@ -55,6 +55,12 @@ SpaceMap moonDefenceMap()
     moon.name = "Luna";
     moon.radiusKm = 1738.0f;
     map.world = moon;
+    // From high on the left down to the right, away from the sun. The Moon
+    // lies below and ahead: steep enough for all of them to fall on it.
+    DefenceCorridor corridor;
+    corridor.centre = map.defence.centre;
+    corridor.flow = normalized(Vec3{0.545f, -0.839f, 0.0f});
+    map.corridor = corridor;
     map.skyPlanets = {SkyPlanet{PlanetKind::Earth, {-0.28f, 0.10f, -1.0f}, 7.0f, 2027}};
     map.sunTowards = {0.69f, 0.64f, -0.34f};
     setSkyBeyondWorld(map);

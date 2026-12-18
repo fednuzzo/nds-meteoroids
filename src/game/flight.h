@@ -5,6 +5,7 @@
 #include "bonus.h"
 #include "bounds_sphere.h"
 #include "buoy.h"
+#include "defence_corridor.h"
 #include "difficulty.h"
 #include "distant_stars.h"
 #include "free_camera.h"
@@ -158,7 +159,12 @@ public:
     const MeteoroidField& meteoroidField() const;
     const Shield& shield() const;
     const ShipLife& shipLife() const;
+    // Whether the ship is in the defence area: the map's corridor, if it has
+    // one, else the defence sphere.
     bool shipInsideDefence() const;
+    // How clearly the map's corridor shows now, from 0 to 1: while there are
+    // meteoroids still to come down it.
+    float corridorStrength() const;
     const Score& score() const;
     const Buoys& buoys() const;
     // The rings to fly through: passed ones green, the next one yellow.
@@ -195,6 +201,8 @@ private:
     // How much the sun should dazzle, for where the player looks and what
     // stands before it: planets, meteoroids, the ship's own hull.
     float wantedGlare() const;
+    // Whether any meteoroid in flight has not got past yet.
+    bool meteoroidsComing() const;
     // Puts the micro mission under way on the stage: its buoys.
     void stageMicroMission();
 
@@ -212,6 +220,7 @@ private:
     std::vector<Vec3> windMotes_ = makeWindMotes(wind::moteCount, wind::reach, wind::seed);
     ShipModel ship_ = makeShipModel();
     SunGlare glare_;      // follows real time
+    CorridorSignal signal_; // follows the scene's time
     ShipBank bank_;       // follows real time, like the camera
     ShipMotion motion_;   // so does the ship's speed
     Lasers lasers_;       // these follow the scene's time

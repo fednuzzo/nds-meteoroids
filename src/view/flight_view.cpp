@@ -7,6 +7,7 @@
 #include "game/score.h"
 #include "game/shield_icon.h"
 #include "game/target_marker.h"
+#include "corridor_view.h"
 #include "laser_view.h"
 #include "meteoroid_view.h"
 #include "planet_view.h"
@@ -22,6 +23,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -590,7 +592,9 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     if (toggles.centreMarker) {
         drawCentreMarker();
     }
-    if (toggles.boundsSphere) {
+    // A map with a corridor has no defence sphere to show.
+    const std::optional<DefenceCorridor>& corridor = flight.map().corridor;
+    if (toggles.boundsSphere && !corridor) {
         drawBoundsSphere(flight.bounds(), shipDistance,
             defenceSphereEmphasis(shipDistance, flight.bounds().radius,
                 flight.exploration().radius));
@@ -598,6 +602,10 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     // Not an option: it warns the player of the edge.
     drawExplorationEdge(flight);
     drawDefenceGrid(flight);
+    // Nor is this one: the corridor shows where the meteoroids will pass.
+    if (corridor) {
+        drawCorridor(*corridor, flight.corridorStrength(), flight.elapsedSeconds(), view.eye);
+    }
     if (toggles.wind) {
         drawWind(flight.windStreaks(), view.eye);
     }

@@ -17,7 +17,6 @@ DebugPanelData sampleData()
     data.pitchDegrees = -10.0f;
     data.distanceFromCentre = 15.0f;
     data.explorationRadius = 200.0f;
-    data.defenceRadius = 50.0f;
     data.mouseCaptured = true;
     return data;
 }
@@ -43,17 +42,18 @@ TEST_CASE("the panel shows the frame rate, position, gaze and distance")
     REQUIRE(lines[0] == "FPS 60");
     REQUIRE(lines[1] == "Posizione   x 12.3   y -4.0   z 7.5");
     REQUIRE(lines[2] == "Sguardo   imbardata 35.0°   beccheggio -10.0°");
-    REQUIRE(lines[3] == "Distanza dal centro 15.0 su 200.0 (dentro la sfera di difesa)");
+    REQUIRE(lines[3] == "Distanza dal centro 15.0 su 200.0 (dentro l'area di difesa)");
 }
 
-TEST_CASE("the panel says when the ship is out of the defence sphere")
+TEST_CASE("the panel says when the ship is out of the defence area")
 {
     DebugPanelData data = sampleData();
     data.distanceFromCentre = 123.4f;
+    data.insideDefence = false;
 
     const std::vector<std::string> lines = debugPanelLines(data);
 
-    REQUIRE(lines[3] == "Distanza dal centro 123.4 su 200.0 (fuori dalla sfera di difesa)");
+    REQUIRE(lines[3] == "Distanza dal centro 123.4 su 200.0 (fuori dall'area di difesa)");
 }
 
 TEST_CASE("the panel says whether the mouse is captured")
@@ -121,7 +121,7 @@ TEST_CASE("the panel's numbers come from the scene")
     REQUIRE(data.distanceFromCentre > travelled - 1e-3f);
     REQUIRE(data.distanceFromCentre < travelled + 1e-3f);
     REQUIRE(data.explorationRadius == 200.0f);
-    REQUIRE(data.defenceRadius == 50.0f);
+    REQUIRE(data.insideDefence);
     REQUIRE(data.mouseCaptured);
 }
 
@@ -168,13 +168,13 @@ TEST_CASE("while the shield charges, the panel shows how far it has got")
     REQUIRE(contains(debugPanelLines(data), "Scudo: 0%"));
 }
 
-TEST_CASE("out of the defence sphere, the panel says the shield does not charge")
+TEST_CASE("out of the defence area, the panel says the shield does not charge")
 {
     DebugPanelData data = sampleData();
-    data.distanceFromCentre = 80.0f;
+    data.insideDefence = false;
     data.shieldCharge = 0.4f;
     REQUIRE(contains(debugPanelLines(data),
-        "Scudo: 40% (fuori dalla sfera di difesa, non si ricarica)"));
+        "Scudo: 40% (fuori dall'area di difesa, non si ricarica)"));
     // Fully charged, there is nothing to say.
     data.shieldCharge = 1.0f;
     REQUIRE(contains(debugPanelLines(data), "Scudo: carico"));

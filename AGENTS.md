@@ -83,6 +83,13 @@ title.
     not draw them (`NDS-METEOR-72`), but in the phases that show it the
     defence sphere is a fine see-through grid, for now in "Difendi la
     sfera" of the tutorial (`NDS-METEOR-91`).
+  - The maps of defence (`NDS-METEOR-109`, `NDS-METEOR-114`), for now "Luna
+    (difesa)" in the "Debug" menu: a world to protect lies below, and the
+    defence area is not the sphere but a corridor, a cylinder that falls
+    towards that world. The meteoroids all come from over its top, and those
+    that go out below its foot have got past. Inside it the shield charges
+    and the hits score in full, as in the defence sphere. It shows while
+    meteoroids are coming.
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an

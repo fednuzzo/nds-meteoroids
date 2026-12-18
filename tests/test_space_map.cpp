@@ -119,10 +119,10 @@ TEST_CASE("in the defence of the Moon the sky lies beyond its horizon, the Earth
     REQUIRE(Flight(debugMap()).makeWorld().empty());
 }
 
-TEST_CASE("in the defence of the Moon the meteoroids come from the sky, never from the Moon")
+TEST_CASE("in the defence of the Moon the meteoroids come from the sky, down the corridor")
 {
     Flight flight(moonDefenceMap());
-    int ahead = 0;
+    const DefenceCorridor corridor = *flight.map().corridor;
     int born = 0;
     int lastId = 0;
     for (int frame = 0; frame < 60 * 240; ++frame) {
@@ -133,10 +133,10 @@ TEST_CASE("in the defence of the Moon the meteoroids come from the sky, never fr
             }
             lastId = meteoroid.id;
             ++born;
-            REQUIRE(normalized(meteoroid.position).y > -0.25f);
-            ahead += meteoroid.position.z < 0.0f ? 1 : 0;
+            REQUIRE(meteoroid.position.y > 100.0f);
+            REQUIRE(alongCorridor(corridor, meteoroid.position) < -corridor.halfLength);
         }
     }
     REQUIRE(born > 30);
-    REQUIRE(ahead > 2 * (born - ahead)); // most of them ahead
+    REQUIRE(flight.meteoroidField().passed() > 10);
 }

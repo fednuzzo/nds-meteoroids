@@ -58,7 +58,7 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.pitchDegrees = camera.pitch() * degreesPerRadian;
     data.distanceFromCentre = length(camera.position() - sphere.centre);
     data.explorationRadius = scene.exploration().radius;
-    data.defenceRadius = sphere.radius;
+    data.insideDefence = scene.flight().shipInsideDefence();
     data.mouseCaptured = scene.isMouseCaptured();
     data.timePaused = scene.clock().isPaused();
     data.timeSlowMotion = scene.clock().isSlowMotion();
@@ -90,9 +90,7 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         "Distanza dal centro {} su {} ({})",
         oneDecimal(data.distanceFromCentre),
         oneDecimal(data.explorationRadius),
-        data.distanceFromCentre <= data.defenceRadius
-            ? "dentro la sfera di difesa"
-            : "fuori dalla sfera di difesa"));
+        data.insideDefence ? "dentro l'area di difesa" : "fuori dall'area di difesa"));
     lines.push_back(data.mouseCaptured
             ? "Mouse catturato (Tab per liberarlo)"
             : "Mouse libero (Tab per catturarlo)");
@@ -111,11 +109,10 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
         lines.push_back("Scudo: carico");
     } else {
         const int percent = static_cast<int>(data.shieldCharge * 100.0f);
-        // Out of the defence sphere it does not charge.
-        const bool outside = data.distanceFromCentre > data.defenceRadius;
-        lines.push_back(outside
-                ? std::format("Scudo: {}% (fuori dalla sfera di difesa, non si ricarica)", percent)
-                : std::format("Scudo: {}%", percent));
+        // Out of the defence area it does not charge.
+        lines.push_back(data.insideDefence
+                ? std::format("Scudo: {}%", percent)
+                : std::format("Scudo: {}% (fuori dall'area di difesa, non si ricarica)", percent));
     }
     lines.push_back(std::format("Navetta distrutta {} volte{}", data.shipDestroyed,
         data.shipAlive ? "" : ", in attesa del ritorno"));
