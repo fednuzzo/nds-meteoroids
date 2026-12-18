@@ -105,7 +105,7 @@ TEST_CASE("the defence sphere stays the one the meteoroids cross, inside the exp
     const DebugScene scene;
 
     REQUIRE(scene.bounds().radius == 50.0f);
-    REQUIRE(scene.exploration().radius == DebugScene::explorationRadius);
+    REQUIRE(scene.exploration().radius == debugMap().explorationRadius);
     REQUIRE(scene.exploration().radius == 4.0f * scene.bounds().radius);
     REQUIRE(scene.exploration().centre == scene.bounds().centre);
     // At the centre the edge is far away: no warning.
@@ -681,7 +681,7 @@ TEST_CASE("four buoys wait round the start: left, right, above and behind")
     const DebugScene scene;
     const std::vector<Buoy>& buoys = scene.buoys().buoys();
     REQUIRE(buoys.size() == 4);
-    const float d = DebugScene::buoyDistance;
+    const float d = debug_map::buoyDistance;
     REQUIRE(buoys[0].position == Vec3{-d, 0.0f, 0.0f});
     REQUIRE(buoys[1].position == Vec3{d, 0.0f, 0.0f});
     REQUIRE(buoys[2].position == Vec3{0.0f, d, 0.0f});

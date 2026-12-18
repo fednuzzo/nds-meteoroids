@@ -77,7 +77,7 @@ int shootAt(Flight& flight, Vec3 target)
 
 TEST_CASE("without a mission the ship moves, turns and fires")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     for (int i = 0; i < 30; ++i) {
         flight.update(1.0f / 60.0f, 1.0f / 60.0f, everything(), Difficulty::Normal);
     }
@@ -88,7 +88,7 @@ TEST_CASE("without a mission the ship moves, turns and fires")
 
 TEST_CASE("in Guardati intorno the ship only looks round, and no meteoroid comes")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     flight.startMission(tutorialMission(flight.bounds().centre, Difficulty::Normal));
     REQUIRE(flight.buoys().buoys().size() == 4);
 
@@ -103,7 +103,7 @@ TEST_CASE("in Guardati intorno the ship only looks round, and no meteoroid comes
 
 TEST_CASE("the scene's time passes as it is handed over, apart from real time")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     flight.update(1.0f, 0.25f, FlightInput{}, Difficulty::Normal);
     REQUIRE_THAT(flight.elapsedSeconds(), WithinAbs(0.25f, 1e-6));
     flight.update(1.0f, 0.0f, FlightInput{}, Difficulty::Normal);
@@ -112,7 +112,7 @@ TEST_CASE("the scene's time passes as it is handed over, apart from real time")
 
 TEST_CASE("reset brings the flight back to the start, with no mission and no buoys")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     flight.startMission(tutorialMission(flight.bounds().centre, Difficulty::Normal));
     flight.update(1.0f, 1.0f, everything(), Difficulty::Normal);
 
@@ -125,7 +125,7 @@ TEST_CASE("reset brings the flight back to the start, with no mission and no buo
 
 TEST_CASE("the flight says when the ship fired a pair of lasers, for the shot's sound")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     FlightInput fire;
     fire.fire = true;
     flight.update(1.0f / 60.0f, 1.0f / 60.0f, fire, Difficulty::Normal);
@@ -144,7 +144,7 @@ TEST_CASE("the flight says when the ship fired a pair of lasers, for the shot's 
 
 TEST_CASE("a micro mission without firing makes no shot and no sound")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     flight.startMission(tutorialMission(flight.bounds().centre, Difficulty::Normal));
     FlightInput fire;
     fire.fire = true;
@@ -154,14 +154,14 @@ TEST_CASE("a micro mission without firing makes no shot and no sound")
 
 TEST_CASE("Guardati intorno puts no rings on the stage")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     flight.startMission(tutorialMission(flight.bounds().centre, Difficulty::Normal));
     REQUIRE(flight.rings().size() == 0);
 }
 
 TEST_CASE("in Muoviti the ship flies through the three rings, one at a time, up to the objective")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission move = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[1];
     flight.startMission(Mission{"Prova", {move}});
     REQUIRE(flight.rings().size() == 3);
@@ -185,7 +185,7 @@ TEST_CASE("in Muoviti the ship flies through the three rings, one at a time, up 
 
 TEST_CASE("Guardati intorno and Muoviti put no aliens on the stage")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const Mission tutorial = tutorialMission(flight.bounds().centre, Difficulty::Normal);
     flight.startMission(tutorial);
     REQUIRE(flight.aliens().size() == 0);
@@ -195,7 +195,7 @@ TEST_CASE("Guardati intorno and Muoviti put no aliens on the stage")
 
 TEST_CASE("after Muoviti comes Spara where the ship is, and the ship hits the three aliens one at a time")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const Mission tutorial = tutorialMission(flight.bounds().centre, Difficulty::Normal);
     flight.startMission(Mission{"Prova", {tutorial.microMissions[1], tutorial.microMissions[2]}});
 
@@ -224,7 +224,7 @@ TEST_CASE("after Muoviti comes Spara where the ship is, and the ship hits the th
 
 TEST_CASE("Missione aggiornata! shows when the mission starts and whenever a new micro mission does")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     REQUIRE(flight.missionNotice().phase() == NoticePhase::Hidden);
     // A first micro mission with nothing to reach is reached at once.
     const MicroMission nothingToDo;
@@ -294,7 +294,7 @@ int clearSlowMeteoroids(Flight& flight, float seconds)
 
 TEST_CASE("Il primo meteoroide puts one large slow meteoroid ahead of the ship, and no other comes")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission first = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[3];
     flight.startMission(Mission{"Prova", {first}});
     REQUIRE(flight.meteoroids().size() == 1);
@@ -316,7 +316,7 @@ TEST_CASE("Il primo meteoroide puts one large slow meteoroid ahead of the ship, 
 
 TEST_CASE("destroying the meteoroid and all its pieces reaches the objective, one ding each, at Normale 7")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission first = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[3];
     flight.startMission(Mission{"Prova", {first}});
     const int reached = clearSlowMeteoroids(flight, 60.0f);
@@ -328,7 +328,7 @@ TEST_CASE("destroying the meteoroid and all its pieces reaches the objective, on
 
 TEST_CASE("outside a micro mission that counts them, a meteoroid hit makes no ding")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     Meteoroid slow = makeMeteoroid(0, MeteoroidSize::Large, 8, flight.camera().forward() * 30.0f);
     slow.slow = true;
     flight.meteoroidFieldForTests().clear();
@@ -343,7 +343,7 @@ namespace {
 // A flight on "Lo scudo" alone.
 Flight shieldDrill()
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission shield = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[4];
     flight.startMission(Mission{"Prova", {shield}});
     return flight;
@@ -427,7 +427,7 @@ TEST_CASE("a meteoroid of the drill dodged goes by, and another one comes")
 
 TEST_CASE("Fuori dalla sfera di difesa: out through the ring, the shield holds, back inside it charges again")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission outside = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[5];
     flight.startMission(Mission{"Prova", {outside}});
     REQUIRE_FALSE(flight.shield().charged());
@@ -466,7 +466,7 @@ TEST_CASE("Fuori dalla sfera di difesa: out through the ring, the shield holds, 
 
 TEST_CASE("in Difendi la sfera the stream comes, and every meteoroid hit counts")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     const MicroMission defend = tutorialMission(flight.bounds().centre, Difficulty::Normal).microMissions[6];
     flight.startMission(Mission{"Prova", {defend}});
     // The stream: meteoroids are born, none of them slow.
@@ -487,7 +487,7 @@ TEST_CASE("in Difendi la sfera the stream comes, and every meteoroid hit counts"
 
 TEST_CASE("the flight shows the defence sphere only in a micro mission that shows it")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     REQUIRE_FALSE(flight.showsDefenceSphere());
     const Mission tutorial = tutorialMission(flight.bounds().centre, Difficulty::Normal);
     flight.startMission(Mission{"Prova", {tutorial.microMissions[5]}});

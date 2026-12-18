@@ -38,6 +38,9 @@ public:
     // defence sphere's circles, the centre marker and the info panel.
     static DebugToggles shown();
 
+    // A mission to be played in `map` (src/game/space_map).
+    explicit MissionScene(SpaceMap map);
+
     // Starts `mission` from the start at `difficulty`: the ship at the
     // centre, the pause menu closed.
     void start(Mission mission, Difficulty difficulty);

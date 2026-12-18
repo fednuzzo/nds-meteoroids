@@ -11,6 +11,11 @@ DebugToggles MissionScene::shown()
     return toggles;
 }
 
+MissionScene::MissionScene(SpaceMap map)
+    : flight_(std::move(map))
+{
+}
+
 void MissionScene::start(Mission mission, Difficulty difficulty)
 {
     difficulty_ = difficulty;

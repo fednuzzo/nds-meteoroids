@@ -49,22 +49,12 @@ enum class DebugSceneRequest {
 // tools do nothing. The pause of Space is a separate thing: closing the menu
 // leaves it as it was. "Opzioni" in the pause menu asks the game to open
 // its options (src/game/options_screen); the scene shows what they say.
+//
+// It is played in a map of its own (src/game/space_map, debugMap), which
+// holds the elements under test.
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
-
-    // The flight's measures (src/game/flight), as the debug scene names them.
-    static constexpr float explorationRadius = Flight::explorationRadius;
-    static constexpr float sunDistance = Flight::sunDistance;
-    static constexpr float sunRadius = Flight::sunRadius;
-    static constexpr float distantStarRadius = Flight::distantStarRadius;
-    static constexpr float nearestDrawn = Flight::nearestDrawn;
-    static constexpr float farthestDrawn = Flight::farthestDrawn;
-    static constexpr int distantStarCount = Flight::distantStarCount;
-    static constexpr unsigned int distantStarSeed = Flight::distantStarSeed;
-    static constexpr unsigned int planetSystemSeed = Flight::planetSystemSeed;
-    // How far from the centre the four buoys under test wait.
-    static constexpr float buoyDistance = 30.0f;
 
     // A scene with everything shown.
     DebugScene();
@@ -152,16 +142,7 @@ public:
     bool isMouseCaptured() const;
 
 private:
-    // Where the four buoys under test wait, round the centre.
-    static std::vector<Vec3> buoyPositions(Vec3 centre);
-    // The course of rings under test, round the centre.
-    static std::vector<RingGate> ringCourse(Vec3 centre);
-    // Where the aliens under test wait, round the centre.
-    static std::vector<Vec3> alienPositions(Vec3 centre);
-    // Where the bonus under test waits, round the centre.
-    static Vec3 bonusPosition(Vec3 centre);
-
-    Flight flight_;
+    Flight flight_{debugMap()};
     SceneClock clock_;
     DebugToggles toggles_;
     Difficulty difficulty_ = Difficulty::Normal;

@@ -8,10 +8,6 @@ DebugScene::DebugScene()
 DebugScene::DebugScene(const DebugToggles& options)
     : toggles_(options)
 {
-    flight_.setBuoys(buoyPositions(flight_.bounds().centre));
-    flight_.setRings(ringCourse(flight_.bounds().centre));
-    flight_.setAliens(alienPositions(flight_.bounds().centre));
-    flight_.addBonus(Bonus{BonusKind::ShieldRecharge, bonusPosition(flight_.bounds().centre)});
 }
 
 DebugSceneRequest DebugScene::update(const DebugSceneInput& input, float seconds)
@@ -80,10 +76,6 @@ void DebugScene::reset()
 {
     clock_ = SceneClock{};
     flight_.reset();
-    flight_.setBuoys(buoyPositions(flight_.bounds().centre));
-    flight_.setRings(ringCourse(flight_.bounds().centre));
-    flight_.setAliens(alienPositions(flight_.bounds().centre));
-    flight_.addBonus(Bonus{BonusKind::ShieldRecharge, bonusPosition(flight_.bounds().centre)});
 }
 
 void DebugScene::startTutorial()
@@ -92,40 +84,9 @@ void DebugScene::startTutorial()
     flight_.startMission(tutorialMission(flight_.bounds().centre, difficulty_));
 }
 
-std::vector<Vec3> DebugScene::buoyPositions(Vec3 centre)
-{
-    // The player starts looking towards -Z: left is -X, right +X, up +Y,
-    // and behind +Z.
-    return {
-        centre + Vec3{-buoyDistance, 0.0f, 0.0f},
-        centre + Vec3{buoyDistance, 0.0f, 0.0f},
-        centre + Vec3{0.0f, buoyDistance, 0.0f},
-        centre + Vec3{0.0f, 0.0f, buoyDistance},
-    };
-}
-
-std::vector<RingGate> DebugScene::ringCourse(Vec3 centre)
-{
-    // The tutorial's: ahead (W), then to the side (A/D), then higher up (E/Q).
-    return tutorialRings(centre);
-}
-
 const RingCourse& DebugScene::rings() const
 {
     return flight_.rings();
-}
-
-std::vector<Vec3> DebugScene::alienPositions(Vec3 centre)
-{
-    // The tutorial's: to the left of the rings, well apart, nearer to
-    // farther.
-    return tutorialAliens(centre);
-}
-
-Vec3 DebugScene::bonusPosition(Vec3 centre)
-{
-    // Ahead and below the way to the first ring.
-    return centre + Vec3{0.0f, -6.0f, -14.0f};
 }
 
 const Bonuses& DebugScene::bonuses() const

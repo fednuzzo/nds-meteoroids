@@ -155,12 +155,12 @@ TEST_CASE("the debug scene's sky lies far beyond the exploration sphere")
 {
     const DebugScene scene;
 
-    REQUIRE(scene.distantStars().size() == DebugScene::distantStarCount);
+    REQUIRE(scene.distantStars().size() == static_cast<std::size_t>(debugMap().distantStarCount));
     for (const DistantStar& star : scene.distantStars()) {
         REQUIRE_THAT(length(star.position - scene.bounds().centre),
-            WithinAbs(DebugScene::distantStarRadius, 1e-3));
+            WithinAbs(debugMap().distantStarRadius, 1e-3));
     }
-    REQUIRE(DebugScene::distantStarRadius > 10.0f * scene.exploration().radius);
+    REQUIRE(debugMap().distantStarRadius > 10.0f * scene.exploration().radius);
 }
 
 TEST_CASE("no planet, cloud or ring comes inside the exploration sphere")
@@ -186,11 +186,11 @@ TEST_CASE("the scene is drawn out to the farthest stars, seen from the edge")
     const DebugScene scene;
     // A star on the far side, seen from the opposite edge of the exploration
     // sphere, with room to spare for its size and glow.
-    const float farthestSeen = DebugScene::distantStarRadius + scene.exploration().radius;
-    REQUIRE(DebugScene::farthestDrawn > 1.2f * farthestSeen);
-    REQUIRE(DebugScene::nearestDrawn > 0.0f);
+    const float farthestSeen = debugMap().distantStarRadius + scene.exploration().radius;
+    REQUIRE(debugMap().farthestDrawn > 1.2f * farthestSeen);
+    REQUIRE(Flight::nearestDrawn > 0.0f);
     // Nearer than the ship's own shield, so nothing round the eye is cut.
-    REQUIRE(DebugScene::nearestDrawn < 0.5f * (shield::radius - length(scene.viewPoint().eye - scene.shipPose().position)));
+    REQUIRE(Flight::nearestDrawn < 0.5f * (shield::radius - length(scene.viewPoint().eye - scene.shipPose().position)));
 }
 
 TEST_CASE("the sun stands beyond where the planets will be, and before the stars")
@@ -198,11 +198,11 @@ TEST_CASE("the sun stands beyond where the planets will be, and before the stars
     const DebugScene scene;
     const float sunDistance = length(scene.light().sunPosition - scene.bounds().centre);
 
-    REQUIRE_THAT(sunDistance, WithinAbs(DebugScene::sunDistance, 1e-2));
+    REQUIRE_THAT(sunDistance, WithinAbs(debugMap().sunDistance, 1e-2));
     // Even the farthest and largest planet stays clear of the sun.
-    REQUIRE(sunDistance - DebugScene::sunRadius
+    REQUIRE(sunDistance - debugMap().sunRadius
         > planet_system::outermostOrbit + planet_system::largestRadius);
-    REQUIRE(sunDistance + DebugScene::sunRadius < DebugScene::distantStarRadius);
+    REQUIRE(sunDistance + debugMap().sunRadius < debugMap().distantStarRadius);
 }
 
 TEST_CASE("the sun is up and to the right of where the player first looks")
