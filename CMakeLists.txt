@@ -107,6 +107,8 @@ add_library(meteoroids_logic STATIC
     src/game/star_tint.cpp
     src/game/starfield.cpp
     src/game/studio_badge.cpp
+    src/game/sun_fire.cpp
+    src/game/sun_glare.cpp
     src/game/sun_light.cpp
     src/game/target_marker.cpp
     src/game/text_wrap.cpp
@@ -362,6 +364,8 @@ add_executable(meteoroids_tests
     tests/test_star_tint.cpp
     tests/test_starfield.cpp
     tests/test_studio_badge.cpp
+    tests/test_sun_fire.cpp
+    tests/test_sun_glare.cpp
     tests/test_sun_light.cpp
     tests/test_target_marker.cpp
     tests/test_text_wrap.cpp

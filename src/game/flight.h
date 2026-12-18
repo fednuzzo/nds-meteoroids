@@ -25,6 +25,7 @@
 #include "ship_motion.h"
 #include "ship_view_point.h"
 #include "space_map.h"
+#include "sun_glare.h"
 #include "sun_light.h"
 #include "wind.h"
 
@@ -125,6 +126,9 @@ public:
     const std::vector<DistantStar>& distantStars() const;
     // The light of the scene: where the sun is, its colour and strength.
     const SceneLight& light() const;
+    // How much the sun dazzles now, from 0 to 1 (src/game/sun_glare): it
+    // follows real time, as the eye does.
+    float sunGlare() const;
     const std::vector<SystemPlanet>& planets() const;
     // Where each planet is at this moment of the scene's time.
     std::vector<PlanetPose> planetPoses() const;
@@ -178,6 +182,9 @@ private:
     // the ship back inside the defence sphere. Says whether that was reached.
     bool stepLeaveAndReturn();
     std::vector<PlanetPlan> planetPlans() const;
+    // How much the sun should dazzle, for where the player looks and what
+    // stands before it: planets, meteoroids, the ship's own hull.
+    float wantedGlare() const;
     // Puts the micro mission under way on the stage: its buoys.
     void stageMicroMission();
 
@@ -195,6 +202,7 @@ private:
         planetPlans(), map_.planetSystemSeed);
     std::vector<Vec3> windMotes_ = makeWindMotes(wind::moteCount, wind::reach, wind::seed);
     ShipModel ship_ = makeShipModel();
+    SunGlare glare_;      // follows real time
     ShipBank bank_;       // follows real time, like the camera
     ShipMotion motion_;   // so does the ship's speed
     Lasers lasers_;       // these follow the scene's time

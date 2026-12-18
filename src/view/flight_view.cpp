@@ -486,7 +486,7 @@ void drawTargetMarker(const TargetMarker& target, Color tint, Vector2 middle, co
 // with the shield's icon beside it, the warning when the shield cannot
 // charge, and the markers of the targets there are, if any.
 void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const Shield& shield,
-    bool insideDefence, const std::vector<ShownTarget>& targets, const UiScale& scale)
+    bool insideDefence, const std::vector<ShownTarget>& targets, float glare, const UiScale& scale)
 {
     if (dot(aim - view.eye, view.forward) <= 0.0f) {
         return;
@@ -497,11 +497,17 @@ void drawReticle(const Camera3D& camera, const ViewPoint& view, Vec3 aim, const 
     const float thickness = std::max(1.0f, reticleThickness * scale.factor());
     const Color colour = Fade(WHITE, reticleOpacity);
 
+    // In the sun's glare a white reticle would be lost: a dark one, a little
+    // wider, shows under it as the glare grows.
+    const Color under = Fade(BLACK, 0.75f * std::min(1.0f, 2.0f * glare));
+    const float wider = thickness + std::max(1.0f, scale.factor());
+    DrawRing(middle, radius - wider, radius + wider, 0.0f, 360.0f, 48, under);
     DrawRing(middle, radius - thickness / 2.0f, radius + thickness / 2.0f, 0.0f, 360.0f, 48, colour);
     const Vector2 ways[] = {{1.0f, 0.0f}, {-1.0f, 0.0f}, {0.0f, 1.0f}, {0.0f, -1.0f}};
     for (const Vector2& way : ways) {
         const Vector2 outer{middle.x + way.x * radius, middle.y + way.y * radius};
         const Vector2 inner{middle.x + way.x * (radius - tick), middle.y + way.y * (radius - tick)};
+        DrawLineEx(outer, inner, 3.0f * thickness, under);
         DrawLineEx(outer, inner, thickness, colour);
     }
     drawShieldIcon(shield, middle, radius, scale);
@@ -542,7 +548,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
             flight.elapsedSeconds(), camera);
     }
     if (toggles.sun) {
-        drawSun(flight.light(), flight.map().sunRadius, camera);
+        drawSun(flight.light(), flight.map().sunRadius, flight.elapsedSeconds(), camera);
     }
     if (toggles.planets) {
         const std::vector<PlanetPose> poses = flight.planetPoses();
@@ -589,6 +595,9 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     drawBonusGlows(flight.bonuses(), camera);
     EndMode3D();
     rlSetClipPlanes(RL_CULL_DISTANCE_NEAR, RL_CULL_DISTANCE_FAR);
+    if (toggles.sun) {
+        drawSunGlare(flight.light(), flight.sunGlare(), camera);
+    }
 
     if (toggles.aim && shipThere) {
         const float aspect = static_cast<float>(GetScreenWidth())
@@ -630,7 +639,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
             }
         }
         drawReticle(camera, view, flight.aimPoint(), flight.shield(),
-            flight.shipInsideDefence(), targets, scale);
+            flight.shipInsideDefence(), targets, toggles.sun ? flight.sunGlare() : 0.0f, scale);
     }
 
     // The score is always there, whatever the options say.
