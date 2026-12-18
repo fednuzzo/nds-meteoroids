@@ -89,7 +89,9 @@ title.
     towards that world. The meteoroids all come from over its top, and those
     that go out below its foot have got past. Inside it the shield charges
     and the hits score in full, as in the defence sphere. It shows while
-    meteoroids are coming.
+    meteoroids are coming. Those that got past fall on the world, where they
+    can still be hit while in reach, blow up and leave a crater as large as
+    their size says (`NDS-METEOR-110`).
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an
@@ -135,7 +137,8 @@ title.
   MP3 kept in `assets/sounds/` too (decided in `NDS-METEOR-77`, ADR-13).
   A meteoroid hit by a laser and the ship destroyed sound an explosion,
   another short MP3 in `assets/sounds/` (decided in `NDS-METEOR-78`,
-  ADR-13). A buoy found and a ring flown through sound a ding, a short MP3
+  ADR-13); a meteoroid that falls on the world below sounds the same one,
+  deeper and quieter, louder the larger it is (`NDS-METEOR-110`). A buoy found and a ring flown through sound a ding, a short MP3
   in `assets/sounds/` as well (decided in `NDS-METEOR-79`, ADR-13). A
   victory screen, for now the one that closes the tutorial, plays a jingle
   once, another short MP3 in `assets/sounds/`, while the background music

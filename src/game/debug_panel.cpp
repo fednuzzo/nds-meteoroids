@@ -66,6 +66,9 @@ DebugPanelData debugPanelData(const DebugScene& scene, int framesPerSecond)
     data.meteoroidsInFlight = static_cast<int>(scene.meteoroids().size());
     data.meteoroidsPassed = scene.meteoroidField().passed();
     data.meteoroidsDestroyed = scene.meteoroidField().destroyed();
+    if (scene.flight().map().world) {
+        data.impacts = static_cast<int>(scene.flight().craters().size());
+    }
     data.shieldCharge = scene.shield().charge();
     data.shipDestroyed = scene.shipLife().destroyed();
     data.shipAlive = scene.shipLife().alive();
@@ -105,6 +108,9 @@ std::vector<std::string> debugPanelLines(const DebugPanelData& data)
     lines.push_back(std::format("Tempo della scena {} s", oneDecimal(data.sceneSeconds)));
     lines.push_back(std::format("Meteoroidi in volo {}, passati {}, distrutti {}",
         data.meteoroidsInFlight, data.meteoroidsPassed, data.meteoroidsDestroyed));
+    if (data.impacts) {
+        lines.push_back(std::format("Impatti al suolo {}", *data.impacts));
+    }
     if (data.shieldCharge >= 1.0f) {
         lines.push_back("Scudo: carico");
     } else {

@@ -187,3 +187,11 @@ TEST_CASE("while the ship is gone, the panel says it is waiting to come back")
     data.shipAlive = false;
     REQUIRE(contains(debugPanelLines(data), "Navetta distrutta 2 volte, in attesa del ritorno"));
 }
+
+TEST_CASE("the panel counts the impacts on the ground only where there is a world below")
+{
+    DebugPanelData data = sampleData();
+    REQUIRE_FALSE(anyLineStartsWith(debugPanelLines(data), "Impatti"));
+    data.impacts = 3;
+    REQUIRE(contains(debugPanelLines(data), "Impatti al suolo 3"));
+}

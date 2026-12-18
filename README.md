@@ -54,7 +54,11 @@ every size, with the Earth over its horizon. Here the defence area is not a
 sphere but a corridor, a cylinder of thin light blue lines that falls from the
 upper left towards the Moon: the meteoroids all come down it from its top, a
 wave of light running along it shows the way, and those that go out below its
-foot have got past. It shows while meteoroids are coming. "Opzioni" opens the options;
+foot have got past. It shows while meteoroids are coming. Those that got past
+fall on the Moon, faster and faster, smaller and smaller, with fire behind
+them; in reach they can still be hit. Where they land they blow up and leave a
+crater with bright rays, larger for a larger meteoroid, red-hot for a while,
+with the sound of a deep, far explosion. "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
 
 The options are reached from the title and from the pause menu. They have three

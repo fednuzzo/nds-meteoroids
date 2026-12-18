@@ -59,7 +59,8 @@ std::filesystem::path resourcesFolder()
 // or without sound, it stays silent.
 class SoundVoices {
 public:
-    SoundVoices(const SoundEffect& effect, int voices)
+    // `pitch` is how high it sounds: 1 as in its file, 0.5 half as high.
+    SoundVoices(const SoundEffect& effect, int voices, float pitch = 1.0f)
     {
         const std::filesystem::path path =
             resourcesFolder() / effect.file;
@@ -73,6 +74,7 @@ public:
         for (int i = 0; i < voices; ++i) {
             voices_.push_back(LoadSoundAlias(sound_));
             SetSoundVolume(voices_.back(), effect.volume);
+            SetSoundPitch(voices_.back(), pitch);
         }
     }
     SoundVoices(const SoundVoices&) = delete;
@@ -92,6 +94,15 @@ public:
         }
         PlaySound(voices_[next_]);
         next_ = (next_ + 1) % voices_.size();
+    }
+
+    // The same, at `volume`, from 0 to 1.
+    void play(float volume)
+    {
+        if (!voices_.empty()) {
+            SetSoundVolume(voices_[next_], volume);
+            play();
+        }
     }
 
     // Lets the sound go, before the audio device closes.
@@ -347,6 +358,9 @@ int main()
     // does not cut the one before short.
     SoundVoices shot(laserShotSound, laser_sound::voices);
     SoundVoices explosion(explosionSound, explosion_sound::voices);
+    // The same explosion from far away, deeper: a meteoroid fallen on the
+    // world below (NDS-METEOR-110).
+    SoundVoices impact(explosionSound, impact_sound::voices, impact_sound::pitch);
     // The ding of an indicator reached (NDS-METEOR-79).
     SoundVoices ding(objectiveSound, objective_sound::voices);
     // The victory jingle (NDS-METEOR-90): once, as a victory screen opens.
@@ -361,6 +375,9 @@ int main()
         }
         if (flight.explosions() > 0) {
             explosion.play();
+        }
+        if (const std::optional<float> radius = flight.largestLanding()) {
+            impact.play(impactVolume(*radius));
         }
         if (flight.indicatorsReached() > 0 || flight.bonusesTaken() > 0) {
             ding.play();
@@ -633,6 +650,7 @@ int main()
     }
     shot.unload();
     explosion.unload();
+    impact.unload();
     ding.unload();
     victory.unload();
     CloseAudioDevice();

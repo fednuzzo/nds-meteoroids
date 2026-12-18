@@ -115,8 +115,8 @@ TEST_CASE("in the defence of the Moon the sky lies beyond its horizon, the Earth
     REQUIRE(length(earth.centre) > horizon);
     REQUIRE(normalized(earth.centre).y > 0.0f);  // over the horizon
     REQUIRE(normalized(earth.centre).z < -0.8f); // ahead on entering
-    REQUIRE_FALSE(flight.makeWorld().empty());
-    REQUIRE(Flight(debugMap()).makeWorld().empty());
+    REQUIRE(flight.makeWorld().has_value());
+    REQUIRE_FALSE(Flight(debugMap()).makeWorld().has_value());
 }
 
 TEST_CASE("in the defence of the Moon the meteoroids come from the sky, down the corridor")

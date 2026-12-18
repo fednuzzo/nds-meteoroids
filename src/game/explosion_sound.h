@@ -22,3 +22,23 @@ namespace explosion_sound {
 constexpr float seconds = 2.2f;
 constexpr int voices = 7;
 } // namespace explosion_sound
+
+// The same sound, far away (Federico's decision, NDS-METEOR-110): a
+// meteoroid that hits the ground of the world below. Deeper, as a blast
+// that large would be, and never as loud as one nearby; the larger the
+// meteoroid, the louder. So the player knows that one fell even when
+// looking elsewhere.
+namespace impact_sound {
+constexpr float pitch = 0.5f;  // half as high, and so twice as long
+constexpr int voices = 7;      // one every second or so can fall at once
+constexpr float quietest = 0.08f;
+constexpr float perRadius = 0.06f;
+constexpr float loudest = 0.55f;
+} // namespace impact_sound
+
+// How loud, from 0 to 1, the impact of a meteoroid of that `radius` is.
+constexpr float impactVolume(float radius)
+{
+    const float volume = impact_sound::quietest + impact_sound::perRadius * radius;
+    return volume < impact_sound::loudest ? volume : impact_sound::loudest;
+}

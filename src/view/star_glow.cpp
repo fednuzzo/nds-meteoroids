@@ -73,5 +73,10 @@ void drawStarGlow(Vector2 centre, float radius, const StarTint& tint, float ligh
 void drawStarGlow3D(const Camera3D& camera, Vector3 position, float size,
     const StarTint& tint, float light)
 {
-    DrawBillboard(camera, glowPicture, position, size, starColour(tint, light));
+    // Square to the eye wherever it looks: raylib's plain billboard stands
+    // upright in the scene, and would look squashed from above.
+    const auto width = static_cast<float>(glowPicture.width);
+    const auto height = static_cast<float>(glowPicture.height);
+    DrawBillboardPro(camera, glowPicture, {0.0f, 0.0f, width, height}, position, camera.up,
+        {size, size}, {size / 2.0f, size / 2.0f}, 0.0f, starColour(tint, light));
 }
