@@ -9,7 +9,8 @@ Flight::Flight(SpaceMap map)
 {
     camera_.setPosition(bounds_.centre);
     if (map_.corridor) {
-        meteoroidField_.comeDown(*map_.corridor);
+        meteoroidField_.comeDown(*map_.corridor,
+            map_.world ? std::optional<WorldPlace>(placeOf(*map_.world, bounds_.centre)) : std::nullopt);
     }
     stageMap();
 }
@@ -79,6 +80,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     // Those there move on either way (the tutorial's slow one, say).
     meteoroidField_.update(sceneSeconds, bounds_, difficulty, ship, exploration_.radius,
         allowed.meteoroids);
+    updateImpacts(sceneSeconds);
     // Once both have moved, the lasers break the meteoroids they touch, as
     // many times as the level of difficulty says.
     // Every meteoroid hit scores the points of its size, half of them out of
@@ -258,6 +260,8 @@ void Flight::reset()
     motion_.reset();
     lasers_.clear();
     meteoroidField_.clear();
+    impacts_.clear();
+    craters_.clear();
     shield_.reset();
     shipLife_.reset();
     score_.reset();
@@ -409,12 +413,41 @@ std::vector<SystemPlanet> Flight::makeSkyOf(const SpaceMap& map)
     return planets;
 }
 
-std::vector<WorldSlice> Flight::makeWorld() const
+std::optional<WorldGround> Flight::makeWorld() const
 {
     if (!map_.world) {
-        return {};
+        return std::nullopt;
     }
-    return makeWorldCap(*map_.world, bounds_.centre, map_.sunTowards);
+    return WorldGround(*map_.world, bounds_.centre, map_.sunTowards);
+}
+
+void Flight::updateImpacts(float sceneSeconds)
+{
+    for (WorldImpact& impact : impacts_) {
+        impact.seconds += sceneSeconds;
+    }
+    std::erase_if(impacts_,
+        [](const WorldImpact& impact) { return impact.seconds >= world_fall::impactSeconds; });
+    if (!map_.world) {
+        return;
+    }
+    const Vec3 worldCentre = placeOf(*map_.world, bounds_.centre).centre;
+    for (const MeteoroidField::Landing& landing : meteoroidField_.landings()) {
+        const float radius = craterRadiusFor(radiusOf(landing.size));
+        impacts_.push_back(
+            {landing.at, normalized(landing.at - worldCentre), radius, landing.seed, 0.0f});
+        craters_.push_back({landing.at, radius});
+    }
+}
+
+const std::vector<WorldImpact>& Flight::impacts() const
+{
+    return impacts_;
+}
+
+const std::vector<WorldCrater>& Flight::craters() const
+{
+    return craters_;
 }
 
 float Flight::wantedGlare() const

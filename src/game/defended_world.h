@@ -104,6 +104,51 @@ struct WorldSlice {
     std::vector<std::array<unsigned short, 3>> triangles;
 };
 
+// A crater dug by something that fell: where, as a point on the ground, and
+// how wide, in the scene's units.
+struct WorldCrater {
+    Vec3 at;
+    float radius = 10.0f;
+};
+
+namespace world_crater {
+// The pale dust thrown out of a fresh one reaches this many times its
+// radius, in rays.
+constexpr float dustReach = 4.5f;
+} // namespace world_crater
+
 // The part of the world that can be seen from the map, lit by a sun so far
-// that its light is the same everywhere, coming from `towardsSun`.
+// that its light is the same everywhere, coming from `towardsSun`. It keeps
+// all its points, so that craters can be dug in it.
+class WorldGround {
+public:
+    WorldGround(const DefendedWorld& world, Vec3 mapCentre, Vec3 towardsSun);
+
+    const WorldPlace& place() const;
+    // One of its defended_world::slices slices, as it is now. Its triangles
+    // are always the same: without them it is ready much sooner.
+    WorldSlice slice(int which, bool withTriangles = true) const;
+
+    // Digs `crater`, as the ones that were there already: a bowl, a raised
+    // rim, and bright dust around. Says which slices have changed.
+    std::vector<int> dig(const WorldCrater& crater);
+
+private:
+    std::size_t indexOf(int ring, int sector) const;
+    // The sun's light on one point, from the way the ground leans there.
+    void lightUp(int ring, int sector);
+
+    WorldPlace place_;
+    float unitsPerKm_ = 1.0f;
+    Vec3 up_;                    // from the world's centre to the map's
+    SceneLight light_;
+    Noise dust_;
+    int ringCount_ = 0;
+    // Ring after ring, each with all its sectors.
+    std::vector<Vec3> points_;
+    std::vector<Rgb> colours_;   // before any light
+    std::vector<Rgb> lit_;
+};
+
+// All the slices of the ground just made.
 std::vector<WorldSlice> makeWorldCap(const DefendedWorld& world, Vec3 mapCentre, Vec3 towardsSun);

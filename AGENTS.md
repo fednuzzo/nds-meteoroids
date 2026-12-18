@@ -89,7 +89,9 @@ title.
     towards that world. The meteoroids all come from over its top, and those
     that go out below its foot have got past. Inside it the shield charges
     and the hits score in full, as in the defence sphere. It shows while
-    meteoroids are coming.
+    meteoroids are coming. Those that got past fall on the world, where they
+    can still be hit while in reach, blow up and leave a crater as large as
+    their size says (`NDS-METEOR-110`).
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an

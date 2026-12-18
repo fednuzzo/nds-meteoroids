@@ -16,6 +16,7 @@
 #include "star_glow.h"
 #include "sun_view.h"
 #include "wind_view.h"
+#include "world_fall_view.h"
 #include "world_view.h"
 
 #include "raylib.h"
@@ -570,7 +571,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     }
     // Not an option: the world to defend, if the map has one. It hides the
     // sky behind its horizon.
-    drawWorld();
+    drawWorld(flight.craters());
     EndMode3D();
 
     // ...then, in front of it all, what is near the ship.
@@ -610,6 +611,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         drawWind(flight.windStreaks(), view.eye);
     }
     // Last, since their light adds to everything behind them.
+    drawWorldFalls(flight.meteoroids(), flight.impacts(), camera);
     drawLasers(flight.lasers(), flight.ship(), flight.shipPose(), camera);
     if (shipThere) {
         drawShield(flight.shield(), flight.shipPose().position);

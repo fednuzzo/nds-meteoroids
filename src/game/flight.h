@@ -138,7 +138,12 @@ public:
     // The world to defend, as far as it can be seen, for the drawing to keep
     // (src/game/defended_world); nothing in a map without one. Made when
     // asked for, as it takes a while.
-    std::vector<WorldSlice> makeWorld() const;
+    std::optional<WorldGround> makeWorld() const;
+    // The blasts on the ground of that world still to be seen, and every
+    // crater dug in it so far, one for each meteoroid that fell on it
+    // (src/game/world_fall).
+    const std::vector<WorldImpact>& impacts() const;
+    const std::vector<WorldCrater>& craters() const;
     // Where each planet is at this moment of the scene's time.
     std::vector<PlanetPose> planetPoses() const;
     const std::vector<PlanetParticles>& planetParticles() const;
@@ -201,6 +206,8 @@ private:
     // How much the sun should dazzle, for where the player looks and what
     // stands before it: planets, meteoroids, the ship's own hull.
     float wantedGlare() const;
+    // Moves the blasts on, and adds those of the meteoroids just landed.
+    void updateImpacts(float sceneSeconds);
     // Whether any meteoroid in flight has not got past yet.
     bool meteoroidsComing() const;
     // Puts the micro mission under way on the stage: its buoys.
@@ -225,6 +232,8 @@ private:
     ShipMotion motion_;   // so does the ship's speed
     Lasers lasers_;       // these follow the scene's time
     MeteoroidField meteoroidField_; // follows the scene's time
+    std::vector<WorldImpact> impacts_;  // so do the blasts on the ground
+    std::vector<WorldCrater> craters_;
     Shield shield_;                 // so does the shield
     ShipLife shipLife_;             // and whether the ship is there
     Score score_;

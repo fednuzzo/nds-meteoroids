@@ -121,6 +121,7 @@ add_library(meteoroids_logic STATIC
     src/game/ui_scale.cpp
     src/game/victory_sound.cpp
     src/game/wind.cpp
+    src/game/world_fall.cpp
 )
 target_include_directories(meteoroids_logic PUBLIC src)
 # Only the settings use JSON: the rest of the game never sees it.
@@ -218,6 +219,7 @@ add_executable(meteoroids MACOSX_BUNDLE WIN32
     src/view/sun_view.cpp
     src/view/title_screen_view.cpp
     src/view/wind_view.cpp
+    src/view/world_fall_view.cpp
     src/view/world_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
@@ -386,6 +388,7 @@ add_executable(meteoroids_tests
     tests/test_vec3.cpp
     tests/test_victory_sound.cpp
     tests/test_wind.cpp
+    tests/test_world_fall.cpp
 )
 target_link_libraries(meteoroids_tests PRIVATE meteoroids_logic Catch2::Catch2WithMain)
 

@@ -3,6 +3,7 @@
 #include "debug_scene.h"
 #include "vec3.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -26,6 +27,7 @@ struct DebugPanelData {
     int meteoroidsInFlight = 0;
     int meteoroidsPassed = 0;  // got past: out the other side of the sphere
     int meteoroidsDestroyed = 0; // hit by the lasers
+    std::optional<int> impacts;  // fallen on the world below, if there is one
     float shieldCharge = 1.0f;   // 0 just spent, 1 full
     int shipDestroyed = 0;       // how many times meteoroids destroyed the ship
     bool shipAlive = true;

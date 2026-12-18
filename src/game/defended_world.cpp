@@ -50,6 +50,24 @@ float cellValue(int x, int y, int z, unsigned int seed, unsigned int which)
     return static_cast<float>(h >> 8) / 16777216.0f;
 }
 
+// How high the ground stands at `distance` from the middle of a crater (1 at
+// its rim), as a share of its depth: a bowl, its floor flat out to `flat`,
+// and a raised rim that dies away.
+float craterRelief(float distance, float flat)
+{
+    if (distance < 1.0f) {
+        return 1.2f * smooth(flat, 1.0f, distance) - 1.0f;
+    }
+    const float out = std::max(0.0f, (rimReach - distance) / (rimReach - 1.0f));
+    return 0.2f * out * out;
+}
+
+// The large ones have a flat floor.
+float flatFloorOf(float radiusKm)
+{
+    return std::clamp(radiusKm / 60.0f, 0.0f, 0.7f);
+}
+
 } // namespace
 
 float angularRadiusOf(const DefendedWorld& world)
@@ -144,15 +162,7 @@ Ground MoonGround::at(Vec3 direction) const
             }
             const float depth = craterDepthKm(2.0f * radius * cell);
             const float fresh = cellValue(x, y, z, cellSeed, 5);
-            if (distance < 1.0f) {
-                // A bowl; the large ones have a flat floor.
-                const float flat = std::clamp(radius * cell / 60.0f, 0.0f, 0.7f);
-                const float wall = smooth(flat, 1.0f, distance);
-                ground.heightKm += depth * (1.2f * wall - 1.0f);
-            } else {
-                const float out = (rimReach - distance) / (rimReach - 1.0f);
-                ground.heightKm += 0.2f * depth * out * out;
-            }
+            ground.heightKm += depth * craterRelief(distance, flatFloorOf(radius * cell));
             // The youngest craters are still bright, with the dust they threw.
             if (fresh > 0.85f) {
                 brightness += 0.5f * smooth(rimReach, 0.6f, distance);
@@ -163,18 +173,19 @@ Ground MoonGround::at(Vec3 direction) const
     return ground;
 }
 
-std::vector<WorldSlice> makeWorldCap(const DefendedWorld& world, Vec3 mapCentre, Vec3 towardsSun)
+WorldGround::WorldGround(const DefendedWorld& world, Vec3 mapCentre, Vec3 towardsSun)
+    : place_(placeOf(world, mapCentre))
+    , unitsPerKm_(place_.radius / world.radiusKm)
+    , up_(normalized(mapCentre - place_.centre))
+    , dust_(world.seed + 2u)
 {
     using namespace defended_world;
-    const WorldPlace place = placeOf(world, mapCentre);
     const MoonGround ground(world.radiusKm, world.seed);
-    const float unitsPerKm = place.radius / world.radiusKm;
 
-    // Round the line from the world's centre up to the map's: `up` along it,
-    // `side` and `ahead` across.
-    const Vec3 up = normalized(mapCentre - place.centre);
+    // Round the line from the world's centre up to the map's: `up_` along
+    // it, `side` and `ahead` across.
     const Vec3 side{1.0f, 0.0f, 0.0f};
-    const Vec3 ahead = normalized(cross(up, side));
+    const Vec3 ahead = normalized(cross(up_, side));
 
     // The angle of each ring at the world's centre. Out to the horizon the
     // rings are evenly spaced as seen from the map, so the ground is as fine
@@ -190,76 +201,169 @@ std::vector<WorldSlice> makeWorldCap(const DefendedWorld& world, Vec3 mapCentre,
         ringAngles.push_back(ringAngles[static_cast<std::size_t>(rings)]
             + beyondDegrees * degrees * static_cast<float>(ring) / static_cast<float>(ringsBeyond));
     }
-    const int ringCount = static_cast<int>(ringAngles.size());
+    ringCount_ = static_cast<int>(ringAngles.size());
 
     // Every point of the cap, ring after ring, with its colour.
-    std::vector<Vec3> points;
-    std::vector<Rgb> colours;
-    points.reserve(static_cast<std::size_t>(ringCount * sectors));
-    colours.reserve(points.capacity());
+    points_.reserve(static_cast<std::size_t>(ringCount_ * sectors));
+    colours_.reserve(points_.capacity());
     for (const float angle : ringAngles) {
         for (int sector = 0; sector < sectors; ++sector) {
             const float turn = 2.0f * pi * static_cast<float>(sector) / static_cast<float>(sectors);
-            const Vec3 direction = up * std::cos(angle)
+            const Vec3 direction = up_ * std::cos(angle)
                 + (ahead * std::cos(turn) + side * std::sin(turn)) * std::sin(angle);
             const Ground here = ground.at(direction);
-            points.push_back(place.centre + direction * (place.radius + here.heightKm * unitsPerKm));
-            colours.push_back(here.colour);
+            points_.push_back(
+                place_.centre + direction * (place_.radius + here.heightKm * unitsPerKm_));
+            colours_.push_back(here.colour);
         }
     }
 
-    // The sun's light on each point, from the way the ground leans there,
-    // between its neighbours (ADR-12). There is no air to soften the shade.
-    SceneLight light;
-    const Vec3 sun = normalized(towardsSun);
-    light.sunPosition = sun * 1e7f;
-    light.ambient = 0.03f;
-    light.intensity = 1.15f;
-    auto index = [](int ring, int sector) {
-        return static_cast<std::size_t>(ring * sectors + (sector + sectors) % sectors);
-    };
-    std::vector<Rgb> lit(points.size());
-    for (int ring = 0; ring < ringCount; ++ring) {
+    // There is no air to soften the shade.
+    light_.sunPosition = normalized(towardsSun) * 1e7f;
+    light_.ambient = 0.03f;
+    light_.intensity = 1.15f;
+    lit_.resize(points_.size());
+    for (int ring = 0; ring < ringCount_; ++ring) {
         for (int sector = 0; sector < sectors; ++sector) {
-            const std::size_t here = index(ring, sector);
-            Vec3 normal = up;
-            if (ring > 0) {
-                const Vec3 out = points[index(std::min(ring + 1, ringCount - 1), sector)]
-                    - points[index(ring - 1, sector)];
-                const Vec3 round = points[index(ring, sector + 1)] - points[index(ring, sector - 1)];
-                normal = normalized(cross(round, out));
-            }
-            const Rgb colour = colours[here] * lightAt(light, points[here], normal);
-            lit[here] = {std::min(colour.red, 1.0f), std::min(colour.green, 1.0f),
-                std::min(colour.blue, 1.0f)};
+            lightUp(ring, sector);
         }
     }
+}
 
-    // Cut into slices, each with its own copy of the points on its edges.
-    constexpr int perSlice = sectors / slices;
-    static_assert(sectors % slices == 0);
-    static_assert((perSlice + 1) * (rings + ringsBeyond + 1) < 65536);
+const WorldPlace& WorldGround::place() const
+{
+    return place_;
+}
+
+std::size_t WorldGround::indexOf(int ring, int sector) const
+{
+    using defended_world::sectors;
+    return static_cast<std::size_t>(ring * sectors + (sector + sectors) % sectors);
+}
+
+void WorldGround::lightUp(int ring, int sector)
+{
+    // Between its neighbours (ADR-12).
+    const std::size_t here = indexOf(ring, sector);
+    Vec3 normal = up_;
+    if (ring > 0) {
+        const Vec3 out = points_[indexOf(std::min(ring + 1, ringCount_ - 1), sector)]
+            - points_[indexOf(ring - 1, sector)];
+        const Vec3 round = points_[indexOf(ring, sector + 1)] - points_[indexOf(ring, sector - 1)];
+        normal = normalized(cross(round, out));
+    }
+    const Rgb colour = colours_[here] * lightAt(light_, points_[here], normal);
+    lit_[here] = {std::min(colour.red, 1.0f), std::min(colour.green, 1.0f),
+        std::min(colour.blue, 1.0f)};
+}
+
+namespace {
+constexpr int sectorsPerSlice = defended_world::sectors / defended_world::slices;
+static_assert(defended_world::sectors % defended_world::slices == 0);
+static_assert(
+    (sectorsPerSlice + 1) * (defended_world::rings + defended_world::ringsBeyond + 1) < 65536);
+} // namespace
+
+// Each slice has its own copy of the points on its edges.
+WorldSlice WorldGround::slice(int which, bool withTriangles) const
+{
+    WorldSlice part;
+    part.points.reserve(static_cast<std::size_t>(ringCount_ * (sectorsPerSlice + 1)));
+    part.colours.reserve(part.points.capacity());
+    for (int ring = 0; ring < ringCount_; ++ring) {
+        for (int i = 0; i <= sectorsPerSlice; ++i) {
+            const std::size_t from = indexOf(ring, which * sectorsPerSlice + i);
+            part.points.push_back(points_[from]);
+            part.colours.push_back(lit_[from]);
+        }
+    }
+    for (int ring = 0; withTriangles && ring + 1 < ringCount_; ++ring) {
+        for (int i = 0; i < sectorsPerSlice; ++i) {
+            const auto a = static_cast<unsigned short>(ring * (sectorsPerSlice + 1) + i);
+            const auto b = static_cast<unsigned short>(a + 1);
+            const auto c = static_cast<unsigned short>(a + sectorsPerSlice + 1);
+            const auto d = static_cast<unsigned short>(c + 1);
+            part.triangles.push_back({a, b, d});
+            part.triangles.push_back({a, d, c});
+        }
+    }
+    return part;
+}
+
+std::vector<int> WorldGround::dig(const WorldCrater& crater)
+{
+    using namespace defended_world;
+    const Vec3 out = normalized(crater.at - place_.centre);
+    const Vec3 helper = std::abs(out.x) < 0.9f ? Vec3{1.0f, 0.0f, 0.0f} : Vec3{0.0f, 0.0f, 1.0f};
+    const Vec3 one = normalized(cross(out, helper));
+    const Vec3 other = cross(out, one);
+    const float radiusKm = crater.radius / unitsPerKm_;
+    const float depth = craterDepthKm(2.0f * radiusKm) * unitsPerKm_;
+    const float flat = flatFloorOf(radiusKm);
+    const Rgb paleDust{1.35f, 1.32f, 1.24f}; // brighter than any old ground
+
+    std::vector<std::size_t> changed;
+    for (std::size_t i = 0; i < points_.size(); ++i) {
+        const Vec3 offset = points_[i] - crater.at;
+        const float across = dot(offset, one);
+        const float along = dot(offset, other);
+        // Measured over the ground, whatever its height there.
+        const float distance = std::hypot(across, along) / crater.radius;
+        if (distance >= world_crater::dustReach || dot(points_[i] - place_.centre, out) < 0.0f) {
+            continue;
+        }
+        const Vec3 direction = normalized(points_[i] - place_.centre);
+        points_[i] = points_[i] + direction * (depth * craterRelief(distance, flat));
+
+        // The dust: whole in the crater and on its rim, then in rays.
+        const float thrown = smooth(world_crater::dustReach, 1.0f, distance);
+        const float way = std::max(1e-3f, std::hypot(across, along));
+        const Vec3 around{3.6f * across / way, 3.6f * along / way, crater.at.x * 0.37f};
+        const float ray = smooth(-0.15f, 0.35f, dust_.fractal(around, 2));
+        const float amount = distance < 1.0f ? 0.55f : 0.9f * thrown * (0.12f + 0.88f * ray);
+        // Less and less where there is fresh dust already.
+        const float room = std::clamp((1.2f - colours_[i].red) / 0.6f, 0.0f, 1.0f);
+        colours_[i] = blend(colours_[i], paleDust, amount * room);
+        changed.push_back(i);
+    }
+
+    // The light changes there and one point further.
+    std::vector<int> slicesChanged;
+    std::vector<bool> done(points_.size(), false);
+    auto lightOnce = [&](int ring, int sector) {
+        const std::size_t here = indexOf(ring, sector);
+        if (!done[here]) {
+            done[here] = true;
+            lightUp(ring, sector);
+        }
+    };
+    for (const std::size_t i : changed) {
+        const int ring = static_cast<int>(i) / sectors;
+        const int sector = static_cast<int>(i) % sectors;
+        for (int r = std::max(0, ring - 1); r <= std::min(ringCount_ - 1, ring + 1); ++r) {
+            lightOnce(r, sector);
+        }
+        for (const int s : {sector - 1, sector, sector + 1}) {
+            const int there = (s + sectors) % sectors;
+            lightOnce(ring, there);
+            slicesChanged.push_back(there / sectorsPerSlice);
+            if (there % sectorsPerSlice == 0) { // on the edge of the one before too
+                slicesChanged.push_back((there / sectorsPerSlice + slices - 1) % slices);
+            }
+        }
+    }
+    std::sort(slicesChanged.begin(), slicesChanged.end());
+    slicesChanged.erase(
+        std::unique(slicesChanged.begin(), slicesChanged.end()), slicesChanged.end());
+    return slicesChanged;
+}
+
+std::vector<WorldSlice> makeWorldCap(const DefendedWorld& world, Vec3 mapCentre, Vec3 towardsSun)
+{
+    const WorldGround ground(world, mapCentre, towardsSun);
     std::vector<WorldSlice> cap;
-    for (int slice = 0; slice < slices; ++slice) {
-        WorldSlice part;
-        for (int ring = 0; ring < ringCount; ++ring) {
-            for (int i = 0; i <= perSlice; ++i) {
-                const std::size_t from = index(ring, slice * perSlice + i);
-                part.points.push_back(points[from]);
-                part.colours.push_back(lit[from]);
-            }
-        }
-        for (int ring = 0; ring + 1 < ringCount; ++ring) {
-            for (int i = 0; i < perSlice; ++i) {
-                const auto a = static_cast<unsigned short>(ring * (perSlice + 1) + i);
-                const auto b = static_cast<unsigned short>(a + 1);
-                const auto c = static_cast<unsigned short>(a + perSlice + 1);
-                const auto d = static_cast<unsigned short>(c + 1);
-                part.triangles.push_back({a, b, d});
-                part.triangles.push_back({a, d, c});
-            }
-        }
-        cap.push_back(std::move(part));
+    for (int slice = 0; slice < defended_world::slices; ++slice) {
+        cap.push_back(ground.slice(slice));
     }
     return cap;
 }

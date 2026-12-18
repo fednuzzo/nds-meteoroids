@@ -69,9 +69,24 @@ MeteoroidField::MeteoroidField(unsigned int seed)
 {
 }
 
-void MeteoroidField::comeDown(const DefenceCorridor& corridor)
+void MeteoroidField::comeDown(const DefenceCorridor& corridor, std::optional<WorldPlace> world)
 {
     corridor_ = corridor;
+    world_ = world;
+}
+
+void MeteoroidField::moveFalling(Meteoroid& meteoroid, float seconds)
+{
+    // Just got past, broken off one that had, or knocked off its way: the
+    // fall begins from here, as it is going now.
+    if (!meteoroid.fall
+        || !(meteoroid.velocity == fallVelocity(*meteoroid.fall, meteoroid.fall->seconds))) {
+        meteoroid.fall = startFall(meteoroid.position, meteoroid.velocity, *world_, meteoroid.seed);
+    }
+    WorldFall& fall = *meteoroid.fall;
+    fall.seconds = std::min(fall.seconds + seconds, world_fall::fallSeconds);
+    meteoroid.position = fallPosition(fall, fall.seconds);
+    meteoroid.velocity = fallVelocity(fall, fall.seconds);
 }
 
 CorridorPath MeteoroidField::wayIn(std::optional<Vec3> awayFrom)
@@ -149,6 +164,7 @@ void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
     std::optional<Vec3> ship, float explorationRadius, bool spawning)
 {
+    landings_.clear();
     if (seconds <= 0.0f) {
         return;
     }
@@ -160,7 +176,7 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
 
     sinceSpawn_ += seconds;
     const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
-        [](const Meteoroid& m) { return m.size == MeteoroidSize::Large; });
+        [](const Meteoroid& m) { return m.size == MeteoroidSize::Large && !m.fall; });
     if (spawning && sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty)
         && large < mostLargeMeteoroidsOf(difficulty)) {
         std::uniform_real_distribution<float> chance(0.0f, 1.0f);
@@ -181,7 +197,11 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     }
 
     for (Meteoroid& meteoroid : meteoroids_) {
-        meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
+        if (world_ && meteoroid.gotPast) {
+            moveFalling(meteoroid, seconds);
+        } else {
+            meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
+        }
         spin(meteoroid, seconds);
     }
 
@@ -197,7 +217,9 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     for (Meteoroid& meteoroid : meteoroids_) {
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         const float distance = length(fromCentre);
-        const float wanted = visibilityAt(length(meteoroid.position - viewer));
+        // One that falls is followed by eye all the way down.
+        const float wanted =
+            meteoroid.fall ? 1.0f : visibilityAt(length(meteoroid.position - viewer));
         meteoroid.visibility = std::clamp(wanted,
             meteoroid.visibility - mostChange, meteoroid.visibility + mostChange);
         if (distance < bounds.radius) {
@@ -217,8 +239,20 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
         }
     }
 
+    // Down on the ground of the world.
+    std::erase_if(meteoroids_, [this](const Meteoroid& meteoroid) {
+        const bool down = meteoroid.fall && meteoroid.fall->seconds >= world_fall::fallSeconds;
+        if (down) {
+            landings_.push_back({meteoroid.position, meteoroid.size, meteoroid.seed});
+        }
+        return down;
+    });
+
     // Faded away, far off and still going, far from the ship too.
     std::erase_if(meteoroids_, [&bounds, viewer](const Meteoroid& meteoroid) {
+        if (meteoroid.fall) {
+            return false;
+        }
         const Vec3 fromCentre = meteoroid.position - bounds.centre;
         return dot(fromCentre, meteoroid.velocity) > 0.0f
             && length(fromCentre) >= meteoroid_field::farDistance
@@ -318,9 +352,15 @@ int MeteoroidField::destroyed() const
     return destroyed_;
 }
 
+const std::vector<MeteoroidField::Landing>& MeteoroidField::landings() const
+{
+    return landings_;
+}
+
 void MeteoroidField::clear()
 {
     meteoroids_.clear();
+    landings_.clear();
     passed_ = 0;
     destroyed_ = 0;
     sinceSpawn_ = longAgo;

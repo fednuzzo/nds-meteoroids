@@ -77,8 +77,10 @@ public:
     explicit MeteoroidField(unsigned int seed = 4900);
 
     // From now on they all come from over the top of `corridor` and fall
-    // along it, or from there straight for the ship.
-    void comeDown(const DefenceCorridor& corridor);
+    // along it, or from there straight for the ship. Those that get past
+    // fall on `world`, if there is one (src/game/world_fall): still
+    // meteoroids like the others, to be hit while they are in reach.
+    void comeDown(const DefenceCorridor& corridor, std::optional<WorldPlace> world = std::nullopt);
 
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid as often as `difficulty` says while there is room, some of
@@ -127,17 +129,29 @@ public:
     // broke into pieces or simply vanished.
     int destroyed() const;
 
+    // Those that hit the ground of the world in the last update.
+    struct Landing {
+        Vec3 at;
+        MeteoroidSize size = MeteoroidSize::Large;
+        unsigned int seed = 0;
+    };
+    const std::vector<Landing>& landings() const;
+
     // Empty, with the counts back to zero; the next one is born at once.
     void clear();
 
 private:
     // A large one on its way into the corridor, not near `awayFrom`.
     CorridorPath wayIn(std::optional<Vec3> awayFrom);
+    // Moves one that is falling on the world, for `seconds`.
+    void moveFalling(Meteoroid& meteoroid, float seconds);
     // Puts a large one in flight, born now and not yet seen.
     Meteoroid& launch(Vec3 start, Vec3 direction);
 
     std::mt19937 random_;
     std::optional<DefenceCorridor> corridor_; // in a map of defence
+    std::optional<WorldPlace> world_;         // the world below it
+    std::vector<Landing> landings_;
     std::vector<Meteoroid> meteoroids_;
     static constexpr float longAgo = 1000.0f;
     float sinceSpawn_ = longAgo; // so the first comes at once
