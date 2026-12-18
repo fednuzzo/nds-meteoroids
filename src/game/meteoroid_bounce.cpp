@@ -2,6 +2,8 @@
 
 #include "meteoroid_field.h"
 
+#include <cmath>
+
 namespace {
 
 // A meteoroid's weight, in proportion: it grows with its volume.
@@ -49,14 +51,46 @@ bool bounce(Meteoroid& a, Meteoroid& b)
     const float total = weightA + weightB;
     const Vec3 knockedA = a.velocity - normal * (2.0f * weightB / total * closing);
     const Vec3 knockedB = b.velocity + normal * (2.0f * weightA / total * closing);
+    const float overlap = radiusOf(a.size) + radiusOf(b.size) - distance;
+    if (isHard(a.size) != isHard(b.size)) {
+        Meteoroid& light = isHard(a.size) ? b : a;
+        const Vec3 away = isHard(a.size) ? normal : normal * -1.0f;
+        light.velocity = atSpeedOfSize(light, isHard(a.size) ? knockedB : knockedA, away);
+        light.position = light.position + away * overlap;
+        return true;
+    }
     a.velocity = atSpeedOfSize(a, knockedA, normal * -1.0f);
     b.velocity = atSpeedOfSize(b, knockedB, normal);
 
     // Pushed apart just enough, the lighter one the more.
-    const float overlap = radiusOf(a.size) + radiusOf(b.size) - distance;
     a.position = a.position - normal * (overlap * weightB / total);
     b.position = b.position + normal * (overlap * weightA / total);
     return true;
+}
+
+void slideRound(Meteoroid& light, const Meteoroid& heavy, Vec3 flow)
+{
+    const Vec3 between = light.position - heavy.position;
+    const Vec3 outward = length(between) > 1e-6f ? normalized(between) : flow * -1.0f;
+    if (dot(outward, flow) >= 0.0f) {
+        return; // already below it: nothing in the way
+    }
+    // Along its surface, the way that goes down; right on top of it, any way.
+    Vec3 along = flow - outward * dot(flow, outward);
+    if (length(along) < 0.05f) {
+        const Vec3 helper = std::abs(flow.z) < 0.9f ? Vec3{0.0f, 0.0f, 1.0f} : Vec3{1.0f, 0.0f, 0.0f};
+        along = cross(flow, helper);
+    }
+    light.velocity = normalized(normalized(along) + outward * 0.1f) * paceOf(light);
+    light.swerving = true;
+}
+
+void comeBackTo(Meteoroid& swerving, Vec3 flow, float seconds)
+{
+    constexpr float pullPerSecond = 0.9f;
+    const Vec3 way = normalized(swerving.velocity) + flow * (pullPerSecond * seconds);
+    swerving.velocity = normalized(way) * paceOf(swerving);
+    swerving.swerving = dot(normalized(way), flow) < 0.99f;
 }
 
 bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 sphereVelocity)
@@ -73,6 +107,9 @@ bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 spher
     const float coming = -dot(meteoroid.velocity - sphereVelocity, outward);
     if (coming <= 0.0f) {
         return false; // already drawing apart
+    }
+    if (isHard(meteoroid.size)) {
+        return true;
     }
     const Vec3 mirrored = meteoroid.velocity + outward * (2.0f * coming);
     meteoroid.velocity = atSpeedOfSize(meteoroid, mirrored, outward);

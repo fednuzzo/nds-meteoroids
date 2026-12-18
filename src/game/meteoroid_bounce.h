@@ -18,13 +18,25 @@ bool touching(const Meteoroid& a, const Meteoroid& b);
 // to the speed of its size, and both pushed apart just enough that they no
 // longer overlap, the lighter one the more. Two that are already moving
 // apart, such as the pieces of a meteoroid just broken, are left alone.
-// Says whether they bounced.
+// Says whether they bounced. A hard one (huge or colossal) is not moved by
+// the others.
 bool bounce(Meteoroid& a, Meteoroid& b);
+
+// After `light` has bounced off `heavy`, a hard one that fills much of the
+// corridor, it does not go back up where it came from: it slides round it
+// and on down, towards `flow`.
+void slideRound(Meteoroid& light, const Meteoroid& heavy, Vec3 flow);
+
+// For `seconds`, turns one that is going round another back towards `flow`,
+// until it falls that way again.
+void comeBackTo(Meteoroid& swerving, Vec3 flow, float seconds);
 
 // Bounces `meteoroid` off a sphere that nothing can push, such as the ship's
 // shield or hull, moving at `sphereVelocity`: if they touch and are closing
 // in on each other (the meteoroid coming at the sphere, or the sphere
 // running into the meteoroid), its way is mirrored on the sphere's surface
 // like a ball off a wall, it goes back to the speed of its size, and it is
-// pushed out just enough. Says whether it bounced.
+// pushed out just enough. A hard one (huge or colossal) goes on as if
+// nothing had happened: it is the sphere that must give way. Says whether
+// they knocked.
 bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 sphereVelocity = {});

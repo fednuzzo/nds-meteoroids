@@ -23,7 +23,8 @@ struct DefenceCorridor {
 
 namespace defence_corridor {
 // The paths cross the middle of the corridor at most this far from its axis,
-// as a share of the radius, so that none grazes its wall...
+// as a share of the radius, so that none grazes its wall, and no farther
+// than lets the largest ones fit in it...
 constexpr float widestPath = 0.8f;
 // ...and each leans by at most this slope, so that they look like a swarm
 // and not like a marching army.
@@ -62,7 +63,9 @@ struct CorridorPath {
     Vec3 start;     // `before` units before the middle of the corridor
     Vec3 direction; // of length 1
 };
-CorridorPath pathDown(const DefenceCorridor& corridor, std::mt19937& random, float before);
+// For something of that `size` (its radius).
+CorridorPath pathDown(const DefenceCorridor& corridor, std::mt19937& random, float before,
+    float size = 0.0f);
 
 // A short stretch of the lines that draw the corridor, `opacity` solid.
 struct CorridorStretch {

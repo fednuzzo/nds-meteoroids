@@ -28,6 +28,7 @@ struct Laser {
     Vec3 head;      // its front end
     Vec3 direction; // where it flies, of length 1
     float flown = 0.0f; // how far it has flown since it was fired
+    int shot = 0;       // which pair it belongs to, counting from 1
     // Where its front end was before the last move: from its tail then to
     // its head now is all it swept through, for hitting meteoroids.
     Vec3 previousHead;
@@ -68,5 +69,6 @@ private:
     static constexpr float longAgo = 1000.0f;
 
     std::vector<Laser> inFlight_;
+    int shots_ = 0; // never starts over, so no two pairs share a number
     float secondsSinceShot_ = longAgo;
 };

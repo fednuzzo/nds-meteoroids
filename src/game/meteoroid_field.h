@@ -5,6 +5,7 @@
 #include "difficulty.h"
 #include "lasers.h"
 #include "meteoroid.h"
+#include "meteoroid_damage.h"
 
 #include <optional>
 #include <random>
@@ -20,7 +21,7 @@
 // The lasers break them apart (src/game/meteoroid_hits): the pieces fly on
 // like the others, and those that come out of the sphere count as past too.
 // Two that touch bounce off each other, whole.
-// In a map of defence they come down a corridor instead, and those that go
+// In a map of defence the hard ones come too (NDS-METEOR-115), and they all come down a corridor instead, and those that go
 // out below it have got past (src/game/defence_corridor).
 // Plain C++: no raylib here, so it can be tested without a window.
 
@@ -53,10 +54,17 @@ constexpr float fadeDistance = 60.0f;
 // How fast a slow meteoroid of the tutorial flies, and its pieces, whatever
 // their size (NDS-METEOR-84): slow enough to follow and to hit.
 constexpr float slowSpeed = 3.0f;
+// Down a corridor, one in so many is huge, and one in so many colossal, the
+// first of them after a while; never two colossal ones on their way at once.
+constexpr int hugeEvery = 6;
+constexpr int firstHuge = 3;
+constexpr int colossalEvery = 18;
+constexpr int firstColossal = 8;
 } // namespace meteoroid_field
 
 // How fast a meteoroid of `size` flies, in units per second of scene time:
-// the smaller, the faster, from 8 for a large one to 20 for a tiny one.
+// the smaller, the faster, from 4 for a colossal one and 8 for a large one to
+// 20 for a tiny one.
 float speedOf(MeteoroidSize size);
 // How fast `meteoroid` flies: slowSpeed if it is a slow one, else the
 // speed of its size.
@@ -99,14 +107,21 @@ public:
     // The lasers against the meteoroids, after both have moved: every laser
     // whose sweep this frame touches a meteoroid vanishes (it stops at the
     // first one on its way), and every meteoroid hit is destroyed, giving
-    // way to its pieces at `difficulty` (src/game/meteoroid_hits). Says the
-    // size of each meteoroid hit, for the score.
+    // way to its pieces at `difficulty` (src/game/meteoroid_hits); a hard one
+    // only once hit enough times (src/game/meteoroid_damage). Says the size
+    // of each meteoroid destroyed, for the score.
     std::vector<MeteoroidSize> hitWith(Lasers& lasers, Difficulty difficulty);
 
-    // A large meteoroid born now, far outside `bounds`, on a path through it,
+    // How many hits hard ones took in the last hitWith() without breaking.
+    int dents() const;
+    // The bursts of the hard ones broken not long ago.
+    const std::vector<MeteoroidBurst>& bursts() const;
+
+    // A meteoroid born now, large but down a corridor (see hugeEvery), far
+    // outside `bounds`, on a path through it,
     // and if it can be, not nearer than clearOfShipAtBirth to `awayFrom`.
     void spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom = std::nullopt);
-    // A large meteoroid born now, as far out, heading straight for `target`,
+    // The same, as far out, heading straight for `target`,
     // and if it can be, not nearer than clearOfShipAtBirth to it.
     void spawnAimedAt(const BoundsSphere& bounds, Vec3 target);
     // Puts `meteoroid` in flight just as it is, with a new id of its own.
@@ -114,9 +129,14 @@ public:
 
     // The first meteoroid that touches a sphere nothing can push, such as
     // the ship's shield or hull, moving at `sphereVelocity`, bounces off it
-    // (src/game/meteoroid_bounce). Says where it struck, as a direction
-    // from the sphere's centre; nothing if none touched.
-    std::optional<Vec3> bounceOffSphere(Vec3 centre, float radius, Vec3 sphereVelocity = {});
+    // (src/game/meteoroid_bounce). Says how; nothing if none touched.
+    struct Knock {
+        Vec3 towards;         // where it struck, from the sphere's centre
+        bool unmoved = false; // a hard one: the sphere must give way...
+        float overlap = 0.0f; // ...by this much, to be clear of it
+        Vec3 velocity;        // how the meteoroid goes on
+    };
+    std::optional<Knock> bounceOffSphere(Vec3 centre, float radius, Vec3 sphereVelocity = {});
 
     // Whether no meteoroid is within `radius` of `centre`, counting its own
     // size: room for the ship to come back.
@@ -141,12 +161,14 @@ public:
     void clear();
 
 private:
-    // A large one on its way into the corridor, not near `awayFrom`.
-    CorridorPath wayIn(std::optional<Vec3> awayFrom);
+    // The way into the corridor for one of `size`, not near `awayFrom`.
+    CorridorPath wayIn(MeteoroidSize size, std::optional<Vec3> awayFrom);
     // Moves one that is falling on the world, for `seconds`.
     void moveFalling(Meteoroid& meteoroid, float seconds);
-    // Puts a large one in flight, born now and not yet seen.
-    Meteoroid& launch(Vec3 start, Vec3 direction);
+    // What the next one born is: large, or now and then a hard one.
+    MeteoroidSize nextSize();
+    // Puts one in flight, born now and not yet seen.
+    Meteoroid& launch(MeteoroidSize size, Vec3 start, Vec3 direction);
 
     std::mt19937 random_;
     std::optional<DefenceCorridor> corridor_; // in a map of defence
@@ -161,4 +183,7 @@ private:
     std::optional<Vec3> lastShip_;
     int passed_ = 0;
     int destroyed_ = 0;
+    int dents_ = 0;
+    std::vector<MeteoroidBurst> bursts_;
+    int bornDown_ = 0; // how many have been born over the corridor
 };

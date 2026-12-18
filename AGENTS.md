@@ -92,6 +92,16 @@ title.
     meteoroids are coming. Those that got past fall on the world, where they
     can still be hit while in reach, blow up and leave a crater as large as
     their size says (`NDS-METEOR-110`).
+  - Two hard sizes in the maps of defence only (`NDS-METEOR-115`): huge (200
+    metres, speed 6) and colossal (400 metres, speed 4). They break at any
+    level after 4 and 10 hits, a pair of lasers counting as one, into two of
+    the next size down (huge, then large), with red-hot cracks that show the
+    harm; they score 200 and 500 points when they break. One in six born is
+    huge; a colossal one comes now and then, never two at once. On the shield
+    they do not budge: the ship is thrown off, unharmed. The others do not
+    bounce back up off them but slide round and go on down; a destroyed ship
+    comes back at the nearest clear place along the corridor, if they keep
+    the centre busy.
   - The score (`NDS-METEOR-66`): every meteoroid a laser hits scores by its
     size, large 50, medium 100, normal 150, small 200, tiny 250, half of it
     while the ship is out of the defence sphere. It shows top right like an

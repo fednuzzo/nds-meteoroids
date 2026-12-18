@@ -13,12 +13,14 @@ bool Lasers::fire(const ShipModel& model, const ShipPose& pose, Vec3 aim)
     if (!canFire()) {
         return false;
     }
+    ++shots_;
     for (const ShipGun& gun : model.guns) {
         const Vec3 muzzle = pose.toScene(gun.muzzle);
         const Vec3 direction = normalized(aim - muzzle);
         Laser laser;
         laser.head = muzzle + direction * laser_shot::length;
         laser.direction = direction;
+        laser.shot = shots_;
         laser.previousHead = laser.head; // so far it has swept only itself
         inFlight_.push_back(laser);
     }

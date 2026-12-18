@@ -21,6 +21,9 @@ namespace explosion_sound {
 // a voice of its own, so it does not cut the one before short.
 constexpr float seconds = 2.2f;
 constexpr int voices = 7;
+// A hit that does not break a hard meteoroid (NDS-METEOR-115): the same
+// sound, quieter.
+constexpr float dentVolume = 0.25f;
 } // namespace explosion_sound
 
 // The same sound, far away (Federico's decision, NDS-METEOR-110): a

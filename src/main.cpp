@@ -61,6 +61,7 @@ class SoundVoices {
 public:
     // `pitch` is how high it sounds: 1 as in its file, 0.5 half as high.
     SoundVoices(const SoundEffect& effect, int voices, float pitch = 1.0f)
+        : volume_(effect.volume)
     {
         const std::filesystem::path path =
             resourcesFolder() / effect.file;
@@ -73,7 +74,6 @@ public:
         }
         for (int i = 0; i < voices; ++i) {
             voices_.push_back(LoadSoundAlias(sound_));
-            SetSoundVolume(voices_.back(), effect.volume);
             SetSoundPitch(voices_.back(), pitch);
         }
     }
@@ -86,23 +86,21 @@ public:
         return !voices_.empty();
     }
 
-    // Plays the sound on the next voice.
+    // Plays the sound on the next voice, as loud as it usually is...
     void play()
+    {
+        play(volume_);
+    }
+
+    // ...or at `volume`, from 0 to 1.
+    void play(float volume)
     {
         if (voices_.empty()) {
             return;
         }
+        SetSoundVolume(voices_[next_], volume);
         PlaySound(voices_[next_]);
         next_ = (next_ + 1) % voices_.size();
-    }
-
-    // The same, at `volume`, from 0 to 1.
-    void play(float volume)
-    {
-        if (!voices_.empty()) {
-            SetSoundVolume(voices_[next_], volume);
-            play();
-        }
     }
 
     // Lets the sound go, before the audio device closes.
@@ -120,6 +118,7 @@ public:
 private:
     Sound sound_{};
     std::vector<Sound> voices_;
+    float volume_ = 1.0f;
     std::size_t next_ = 0;
 };
 
@@ -375,6 +374,8 @@ int main()
         }
         if (flight.explosions() > 0) {
             explosion.play();
+        } else if (flight.dents() > 0) {
+            explosion.play(explosion_sound::dentVolume);
         }
         if (const std::optional<float> radius = flight.largestLanding()) {
             impact.play(impactVolume(*radius));

@@ -13,7 +13,9 @@ namespace {
 // share of its distance: the eye can follow it down to the ground.
 constexpr float smallestLook = 0.02f;
 
-void drawPuffs(const std::vector<FirePuff>& puffs, float smallest, const Camera3D& camera)
+} // namespace
+
+void drawFirePuffs(const std::vector<FirePuff>& puffs, float smallest, const Camera3D& camera)
 {
     const Vec3 eye{camera.position.x, camera.position.y, camera.position.z};
     for (const FirePuff& puff : puffs) {
@@ -26,20 +28,18 @@ void drawPuffs(const std::vector<FirePuff>& puffs, float smallest, const Camera3
     }
 }
 
-} // namespace
-
 void drawWorldFalls(const std::vector<Meteoroid>& meteoroids,
     const std::vector<WorldImpact>& impacts, const Camera3D& camera)
 {
     beginStarGlows();
     for (const Meteoroid& meteoroid : meteoroids) {
         if (meteoroid.fall) {
-            drawPuffs(fireTrail(*meteoroid.fall, radiusOf(meteoroid.size), meteoroid.seed),
+            drawFirePuffs(fireTrail(*meteoroid.fall, radiusOf(meteoroid.size), meteoroid.seed),
                 smallestLook, camera);
         }
     }
     for (const WorldImpact& impact : impacts) {
-        drawPuffs(impactFire(impact), 0.0f, camera);
+        drawFirePuffs(impactFire(impact), 0.0f, camera);
     }
     endStarGlows();
 }

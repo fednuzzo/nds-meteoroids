@@ -9,16 +9,18 @@ using Catch::Matchers::WithinAbs;
 
 namespace {
 
-constexpr std::array<MeteoroidSize, meteoroidSizeCount> sizes = {MeteoroidSize::Large,
-    MeteoroidSize::Medium, MeteoroidSize::Normal, MeteoroidSize::Small, MeteoroidSize::Tiny};
+constexpr std::array<MeteoroidSize, meteoroidSizeCount> sizes = {MeteoroidSize::Colossal,
+    MeteoroidSize::Huge, MeteoroidSize::Large, MeteoroidSize::Medium, MeteoroidSize::Normal, MeteoroidSize::Small, MeteoroidSize::Tiny};
 
 } // namespace
 
-TEST_CASE("the five sizes of meteoroid go from large down to tiny")
+TEST_CASE("the seven sizes of meteoroid go from colossal down to tiny")
 {
     for (std::size_t i = 1; i < sizes.size(); ++i) {
         REQUIRE(radiusOf(sizes[i]) < radiusOf(sizes[i - 1]));
     }
+    REQUIRE(radiusOf(MeteoroidSize::Colossal) == 40.0f);
+    REQUIRE(radiusOf(MeteoroidSize::Huge) == 20.0f);
     REQUIRE(radiusOf(MeteoroidSize::Large) == 6.0f);
     REQUIRE(radiusOf(MeteoroidSize::Tiny) == 1.4f);
 }
@@ -29,8 +31,12 @@ TEST_CASE("a meteoroid's rock stays close to its size, lumpy but whole")
         const float radius = radiusOf(size);
         for (unsigned int seed = 1; seed <= 8; ++seed) {
             const MeteoroidShape rock = makeMeteoroidShape(size, seed);
-            REQUIRE(rock.points.size() == 642);
-            REQUIRE(rock.triangles.size() == 1280);
+            // Finer for the hard ones, whose cracks are thin.
+            const std::size_t points = size == MeteoroidSize::Colossal ? 10242
+                : size == MeteoroidSize::Huge                         ? 2562
+                                                                      : 642;
+            REQUIRE(rock.points.size() == points);
+            REQUIRE(rock.triangles.size() == 2 * points - 4);
             float nearest = radius * 10.0f;
             float farthest = 0.0f;
             for (const Vec3& point : rock.points) {
