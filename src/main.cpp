@@ -15,6 +15,8 @@
 #include "game/resource_paths.h"
 #include "game/screen_flow.h"
 #include "game/settings.h"
+#include "game/ship_model.h"
+#include "game/space_map.h"
 #include "game/studio_badge.h"
 #include "game/title_screen.h"
 #include "game/ui_scale.h"
@@ -36,6 +38,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 namespace {
@@ -271,12 +274,13 @@ int main()
 
     Screen screen = firstScreen;
     TitleScreen titleScreen(static_cast<unsigned int>(std::time(nullptr)));
-    DebugScene debugScene(settings.interfaceOptions);
-    debugScene.setDifficulty(settings.difficulty);
-    // The planets' meshes go to the graphics card once; their light is
-    // worked out again as they move (src/view/planet_view).
-    loadPlanets(debugScene.planets());
-    loadShip(debugScene.ship());
+    // The scene being played, the debug scene or a mission, each in its own
+    // map (src/game/space_map). Only the one on the screen exists: it is
+    // made on entering and let go on leaving, with its planets on the
+    // graphics card (NDS-METEOR-106).
+    std::optional<DebugScene> debugScene;
+    std::optional<MissionScene> missionScene;
+    loadShip(makeShipModel());
     // The options, opened over the title or over the paused debug scene.
     OptionsScreen options(settings);
     // A new campaign: its level of difficulty, chosen over the title's stars
@@ -287,8 +291,6 @@ int main()
     // The screen that closes the tutorial (NDS-METEOR-89).
     BriefingScreen debriefingScreen(tutorialDebriefing(), BriefingScreen::backToTitleEntry);
     Difficulty campaignDifficulty = settings.difficulty;
-    // The mission under way, out of the debug scene (NDS-METEOR-72).
-    MissionScene missionScene;
 
     // The background music plays over and over (ADR-10): one track on the
     // title's screens, another in the game's scenes (NDS-METEOR-74). Their
@@ -439,8 +441,10 @@ int main()
             clickIfUsed(menuInput);
             if (options.update(menuInput, settings) == OptionsScreenEvent::Changed) {
                 saveSettings(settingsPath, settings);
-                debugScene.setToggles(settings.interfaceOptions);
-                debugScene.setDifficulty(settings.difficulty);
+                if (debugScene) {
+                    debugScene->setToggles(settings.interfaceOptions);
+                    debugScene->setDifficulty(settings.difficulty);
+                }
                 applyGraphics(settings.graphics);
             }
             if (screen == Screen::Title) {
@@ -481,12 +485,7 @@ int main()
                 titleScreen.update(GetFrameTime(), MenuInput{});
                 const MenuInput menuInput = readMenuInput();
                 clickIfUsed(menuInput, false); // no way back from a briefing
-                if (briefingScreen.update(menuInput)) {
-                    screenInput.missionStarted = true;
-                    missionScene.start(
-                        tutorialMission(missionScene.flight().bounds().centre, campaignDifficulty),
-                        campaignDifficulty);
-                }
+                screenInput.missionStarted = briefingScreen.update(menuInput);
                 break;
             }
             case Screen::Debriefing: {
@@ -499,11 +498,11 @@ int main()
             case Screen::Mission: {
                 const MissionSceneInput input = readMissionSceneInput();
                 // The pause menu clicks: Esc opens it, then it is used.
-                if (missionScene.pauseMenu().isOpen() || input.menu.back) {
+                if (missionScene->pauseMenu().isOpen() || input.menu.back) {
                     clickIfUsed(input.menu);
                 }
-                const MissionSceneRequest request = missionScene.update(input, GetFrameTime());
-                playFlightSounds(missionScene.flight());
+                const MissionSceneRequest request = missionScene->update(input, GetFrameTime());
+                playFlightSounds(missionScene->flight());
                 screenInput.backToTitleChosen = request == MissionSceneRequest::BackToTitle;
                 screenInput.missionCompleted = request == MissionSceneRequest::Completed;
                 if (request == MissionSceneRequest::OpenOptions) {
@@ -514,11 +513,11 @@ int main()
             }
             case Screen::Debug: {
                 const DebugSceneInput input = readDebugSceneInput();
-                if (debugScene.pauseMenu().isOpen() || input.menu.back) {
+                if (debugScene->pauseMenu().isOpen() || input.menu.back) {
                     clickIfUsed(input.menu);
                 }
-                const DebugSceneRequest request = debugScene.update(input, GetFrameTime());
-                playFlightSounds(debugScene.flight());
+                const DebugSceneRequest request = debugScene->update(input, GetFrameTime());
+                playFlightSounds(debugScene->flight());
                 screenInput.backToTitleChosen =
                     request == DebugSceneRequest::BackToTitle;
                 if (request == DebugSceneRequest::OpenOptions) {
@@ -529,13 +528,34 @@ int main()
             }
             }
         }
+        const Screen before = screen;
         screen = nextScreen(screen, screenInput);
+        if (screen != before) {
+            // The map left behind goes first, so there are never two.
+            if (debugScene || missionScene) {
+                unloadPlanets();
+                unloadMeteoroids();
+                debugScene.reset();
+                missionScene.reset();
+            }
+            if (screen == Screen::Debug) {
+                debugScene.emplace(settings.interfaceOptions);
+                debugScene->setDifficulty(settings.difficulty);
+                loadPlanets(debugScene->planets());
+            } else if (screen == Screen::Mission) {
+                missionScene.emplace(tutorialMap());
+                missionScene->start(
+                    tutorialMission(missionScene->flight().bounds().centre, campaignDifficulty),
+                    campaignDifficulty);
+                loadPlanets(missionScene->flight().planets());
+            }
+        }
 
         // The mouse cursor is hidden and held inside the window only while
         // it turns the ship, in the debug scene or in a mission (never with
         // a pause menu open).
-        const bool captureMouse = (screen == Screen::Debug && debugScene.isMouseCaptured())
-            || (screen == Screen::Mission && missionScene.isMouseCaptured());
+        const bool captureMouse = (screen == Screen::Debug && debugScene->isMouseCaptured())
+            || (screen == Screen::Mission && missionScene->isMouseCaptured());
         if (captureMouse && !IsCursorHidden()) {
             DisableCursor();
         } else if (!captureMouse && IsCursorHidden()) {
@@ -548,7 +568,7 @@ int main()
             drawTitleScreen(titleScreen, !options.isOpen());
             break;
         case Screen::Debug:
-            drawDebugScene(debugScene, !options.isOpen());
+            drawDebugScene(*debugScene, !options.isOpen());
             break;
         case Screen::ChooseDifficulty:
             drawTitleScreen(titleScreen, false);
@@ -564,7 +584,7 @@ int main()
             drawBriefing(debriefingScreen, UiScale(GetScreenHeight()));
             break;
         case Screen::Mission:
-            drawMissionScene(missionScene, !options.isOpen());
+            drawMissionScene(*missionScene, !options.isOpen());
             break;
         }
         // The studio's badge stays on the title also while the options are
@@ -592,8 +612,10 @@ int main()
     ding.unload();
     victory.unload();
     CloseAudioDevice();
-    unloadPlanets();
-    unloadMeteoroids();
+    if (debugScene || missionScene) {
+        unloadPlanets();
+        unloadMeteoroids();
+    }
     unloadShield();
     unloadShip();
     unloadStudioLogo();

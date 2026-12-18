@@ -85,7 +85,7 @@ TEST_CASE("no streak pops in or out: they fade at the edge and near the eye")
 
 TEST_CASE("in flight the wind rises as the ship speeds up and drops as it stops")
 {
-    Flight flight;
+    Flight flight{tutorialMap()};
     REQUIRE(flight.windStreaks().empty());
 
     FlightInput forward;

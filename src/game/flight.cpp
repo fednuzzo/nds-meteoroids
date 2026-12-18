@@ -3,6 +3,29 @@
 #include <algorithm>
 #include <utility>
 
+Flight::Flight(SpaceMap map)
+    : map_(std::move(map))
+{
+    camera_.setPosition(bounds_.centre);
+    stageMap();
+}
+
+const SpaceMap& Flight::map() const
+{
+    return map_;
+}
+
+void Flight::stageMap()
+{
+    buoys_ = Buoys(map_.buoys);
+    rings_ = RingCourse(map_.rings);
+    aliens_ = AlienCourse(map_.aliens);
+    bonuses_.clear();
+    for (const Bonus& bonus : map_.bonuses) {
+        bonuses_.add(bonus);
+    }
+}
+
 void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& input,
     Difficulty difficulty)
 {
@@ -223,6 +246,7 @@ int Flight::stepShieldDrill(bool shieldKnocked, int bonusesTaken)
 void Flight::reset()
 {
     camera_ = FreeCamera{};
+    camera_.setPosition(bounds_.centre);
     bank_.reset();
     motion_.reset();
     lasers_.clear();
@@ -231,10 +255,7 @@ void Flight::reset()
     shipLife_.reset();
     score_.reset();
     mission_.reset();
-    buoys_ = Buoys{};
-    rings_ = RingCourse{};
-    aliens_ = AlienCourse{};
-    bonuses_.clear();
+    stageMap();
     drill_ = DrillStage::None;
     awaitingReturn_ = false;
     notice_.stop();
@@ -247,34 +268,14 @@ void Flight::startMission(Mission mission)
     stageMicroMission();
 }
 
-void Flight::setBuoys(const std::vector<Vec3>& positions)
-{
-    buoys_ = Buoys(positions);
-}
-
-void Flight::setRings(const std::vector<RingGate>& gates)
-{
-    rings_ = RingCourse(gates);
-}
-
 const RingCourse& Flight::rings() const
 {
     return rings_;
 }
 
-void Flight::setAliens(const std::vector<Vec3>& positions)
-{
-    aliens_ = AlienCourse(positions);
-}
-
 const AlienCourse& Flight::aliens() const
 {
     return aliens_;
-}
-
-void Flight::addBonus(Bonus bonus)
-{
-    bonuses_.add(bonus);
 }
 
 const Bonuses& Flight::bonuses() const
@@ -375,18 +376,11 @@ int Flight::indicatorsReached() const
     return indicatorsReached_;
 }
 
-SceneLight Flight::sceneLight(Vec3 centre)
+SceneLight Flight::sceneLight(const SpaceMap& map)
 {
-    // The sun stands still: up and to the right of where the player first
-    // looks (towards -Z), so that a small turn of the head finds it.
     SceneLight light;
-    light.sunPosition = centre + normalized(Vec3{0.55f, 0.35f, -0.75f}) * sunDistance;
+    light.sunPosition = map.defence.centre + normalized(map.sunTowards) * map.sunDistance;
     return light;
-}
-
-Vec3 Flight::firstGaze()
-{
-    return normalized(Vec3{-0.4f, -0.12f, -0.9f});
 }
 
 const FreeCamera& Flight::camera() const

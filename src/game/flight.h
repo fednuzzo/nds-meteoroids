@@ -24,6 +24,7 @@
 #include "ship_model.h"
 #include "ship_motion.h"
 #include "ship_view_point.h"
+#include "space_map.h"
 #include "sun_light.h"
 #include "wind.h"
 
@@ -41,7 +42,8 @@ struct FlightInput {
 // defence sphere it guards and the exploration sphere it cannot leave, the
 // sky (stars, sun, planets), the lasers, the meteoroids, the shield, the
 // score, the buoys, and the mission under way, if any, whose rules say what
-// the player may do.
+// the player may do. Where it happens, the spheres, the sky and what is
+// found there, is the map's (src/game/space_map).
 // Plain C++: no raylib here, so it can be tested without a window. How it
 // looks is drawn in src/view/flight_view.
 //
@@ -50,32 +52,20 @@ struct FlightInput {
 // or slow down (ADR-7) and a mission runs as real time.
 class Flight {
 public:
-    // How far from the centre the ship can fly: four times the radius of
-    // the defence sphere.
-    static constexpr float explorationRadius = 200.0f;
-
-    // The sky, from near to far: the defence sphere (radius 50), the
-    // exploration sphere (radius 200), then the backdrop: the planets
-    // (their centres between 480 and 1320, see src/game/planet_system),
-    // the sun, and the stars beyond them all. The sun is the only light of
-    // the scene (ADR-12).
-    static constexpr float sunDistance = 1800.0f;
-    static constexpr float sunRadius = 56.0f;
-    // Stars far beyond the sun, always the same ones.
-    static constexpr float distantStarRadius = 3200.0f;
-    // How near and how far the scene is drawn: nearer than the ship's own
-    // hull to the eye is never needed, and the farthest stars, seen from
-    // the edge of the exploration sphere, are well within reach.
+    // How near the scene is drawn: nearer than the ship's own hull to the
+    // eye is never needed. How far is the map's.
     static constexpr float nearestDrawn = 0.1f;
-    static constexpr float farthestDrawn = 5000.0f;
-    static constexpr int distantStarCount = 700;
-    static constexpr unsigned int distantStarSeed = 2026;
-    // The small system of planets round the centre, always the same one.
-    static constexpr unsigned int planetSystemSeed = 2027;
     // The rock of the tutorial's first meteoroid.
     static constexpr unsigned int firstMeteoroidSeed = 2084;
     // The rock of the meteoroid of the shield drill.
     static constexpr unsigned int drillMeteoroidSeed = 2086;
+
+    // A flight in `map`, whose stars and planets are made now: the ship at
+    // its centre, and everything the map holds in its place.
+    explicit Flight(SpaceMap map);
+
+    // Where this flight happens.
+    const SpaceMap& map() const;
 
     // Moves everything on: the ship by `realSeconds` (turning, moving,
     // firing, as far as the mission's rules allow, and only while it is
@@ -85,20 +75,13 @@ public:
 
     // Back to the start: the ship at the centre with its first gaze, no
     // lasers, no meteoroids, the shield charged, the score at zero, no
-    // mission and no buoys, the scene's time at zero.
+    // mission, the scene's time at zero, and what the map holds back in its
+    // place.
     void reset();
 
     // Starts `mission`, from its first micro mission, whose buoys come on
     // the stage and whose rules hold from now on.
     void startMission(Mission mission);
-    // Buoys waiting at `positions` (none found yet).
-    void setBuoys(const std::vector<Vec3>& positions);
-    // A course of rings to fly through in order (none passed yet).
-    void setRings(const std::vector<RingGate>& gates);
-    // A row of aliens to hit in order (none hit yet).
-    void setAliens(const std::vector<Vec3>& positions);
-    // Puts a bonus in the scene, to be taken by flying into it.
-    void addBonus(Bonus bonus);
 
     // The mission under way, if any.
     const std::optional<MissionDirector>& missionDirector() const;
@@ -178,10 +161,10 @@ public:
     MeteoroidField& meteoroidFieldForTests();
 
 private:
-    static SceneLight sceneLight(Vec3 centre);
-    // Where the player looks on entering, as a direction from the centre:
-    // the Earth starts there, ahead and a little to the left and below.
-    static Vec3 firstGaze();
+    // The map's sun as the light of the scene.
+    static SceneLight sceneLight(const SpaceMap& map);
+    // Puts what the map holds in its place: buoys, rings, aliens, bonuses.
+    void stageMap();
     void steerShip(const FlightInput& input, float seconds, const MissionRules& rules);
     // Says whether the shield turned a meteoroid away in this step.
     bool guardShip(float sceneSeconds, Difficulty difficulty);
@@ -198,17 +181,18 @@ private:
     // Puts the micro mission under way on the stage: its buoys.
     void stageMicroMission();
 
+    SpaceMap map_;
     FreeCamera camera_;
-    BoundsSphere bounds_; // centred on the centre of the scene
-    BoundsSphere exploration_{bounds_.centre, explorationRadius};
+    BoundsSphere bounds_ = map_.defence;
+    BoundsSphere exploration_{bounds_.centre, map_.explorationRadius};
     // Made once, round the centre of the scene; they never move.
     std::vector<DistantStar> distantStars_ = makeDistantStars(
-        bounds_.centre, distantStarRadius, distantStarCount, distantStarSeed);
-    SceneLight light_ = sceneLight(bounds_.centre);
-    std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, planetSystemSeed,
-        firstGaze());
+        bounds_.centre, map_.distantStarRadius, map_.distantStarCount, map_.distantStarSeed);
+    SceneLight light_ = sceneLight(map_);
+    std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, map_.planetSystemSeed,
+        normalized(map_.earthTowards));
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
-        planetPlans(), planetSystemSeed);
+        planetPlans(), map_.planetSystemSeed);
     std::vector<Vec3> windMotes_ = makeWindMotes(wind::moteCount, wind::reach, wind::seed);
     ShipModel ship_ = makeShipModel();
     ShipBank bank_;       // follows real time, like the camera

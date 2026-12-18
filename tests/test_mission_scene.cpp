@@ -12,7 +12,7 @@ namespace {
 
 MissionScene tutorialScene(Difficulty difficulty = Difficulty::Normal)
 {
-    MissionScene scene;
+    MissionScene scene{tutorialMap()};
     scene.start(tutorialMission({}, Difficulty::Normal), difficulty);
     return scene;
 }
@@ -181,7 +181,7 @@ TEST_CASE("once the last micro mission's Completato has shown, the scene asks fo
 {
     MicroMission last;
     last.name = "Ultima";
-    MissionScene scene;
+    MissionScene scene{tutorialMap()};
     scene.start(Mission{"Prova", {last}}, Difficulty::Normal);
     REQUIRE(scene.update(MissionSceneInput{}, 0.0f) == MissionSceneRequest::None);
     wait(scene, mission::completedSeconds - 0.1f);

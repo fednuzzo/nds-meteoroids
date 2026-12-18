@@ -43,8 +43,8 @@ constexpr float defenceGridOpacity = 0.16f;
 
 // The stars' size grows with their distance, so that they look the same
 // wherever the sky is put: from 0.15 to 0.4 when they were 100 away.
-constexpr float smallestDistantStar = 0.0015f * Flight::distantStarRadius;
-constexpr float largestDistantStar = 0.004f * Flight::distantStarRadius;
+constexpr float smallestDistantStar = 0.0015f; // times the stars' distance
+constexpr float largestDistantStar = 0.004f;
 // The halo round each distant star: how wide it is, as many times the
 // star's own size, and how bright it is at its heart compared with the star.
 constexpr float distantGlowReach = 6.0f;
@@ -122,6 +122,25 @@ void drawBoundsSphere(const BoundsSphere& sphere, float distanceFromCentre, floa
     }
 }
 
+// The grid of a sphere, worked out once and again only for another sphere,
+// as in another map.
+class SphereGrid {
+public:
+    const std::vector<std::vector<Vec3>>& of(const BoundsSphere& sphere, int meridians,
+        int parallels, int segmentsPerLine)
+    {
+        if (lines_.empty() || !(sphere.centre == sphere_.centre) || sphere.radius != sphere_.radius) {
+            sphere_ = sphere;
+            lines_ = gridLines(sphere, meridians, parallels, segmentsPerLine);
+        }
+        return lines_;
+    }
+
+private:
+    BoundsSphere sphere_;
+    std::vector<std::vector<Vec3>> lines_;
+};
+
 // The light grid on the edge of the exploration sphere, shown only as the
 // ship gets near it, and only round the ship: each short stretch of line as
 // visible as the edge warning says at its place.
@@ -131,8 +150,8 @@ void drawExplorationEdge(const Flight& flight)
     if (warning <= 0.0f) {
         return;
     }
-    // The sphere never changes: its grid is worked out once.
-    static const std::vector<std::vector<Vec3>> grid = gridLines(flight.exploration(),
+    static SphereGrid kept;
+    const std::vector<std::vector<Vec3>>& grid = kept.of(flight.exploration(),
         exploration_edge::meridians, exploration_edge::parallels,
         exploration_edge::segmentsPerLine);
     const Vec3 ship = flight.camera().position();
@@ -165,8 +184,8 @@ void drawDefenceGrid(const Flight& flight)
     if (!flight.showsDefenceSphere()) {
         return;
     }
-    // The sphere never changes: its grid is worked out once.
-    static const std::vector<std::vector<Vec3>> grid = gridLines(flight.bounds(),
+    static SphereGrid kept;
+    const std::vector<std::vector<Vec3>>& grid = kept.of(flight.bounds(),
         defence_grid::meridians, defence_grid::parallels, defence_grid::segmentsPerLine);
     const Color colour{edgeGridColour.r, edgeGridColour.g, edgeGridColour.b,
         static_cast<unsigned char>(defenceGridOpacity * 255.0f)};
@@ -277,11 +296,12 @@ void drawBuoyGlows(const Buoys& buoys, const Camera3D& camera)
 // The far-away stars: tiny white balls, bigger and brighter for the bright
 // ones, like the stars of the title screen. Their light rises and falls on
 // the scene's clock, so the twinkle stops while the scene's time is paused.
-void drawDistantStars(const std::vector<DistantStar>& stars, float sceneSeconds,
+void drawDistantStars(const std::vector<DistantStar>& stars, float starRadius, float sceneSeconds,
     const Camera3D& camera)
 {
-    auto sizeOf = [](const DistantStar& star) {
-        return smallestDistantStar + star.brightness * (largestDistantStar - smallestDistantStar);
+    auto sizeOf = [starRadius](const DistantStar& star) {
+        return starRadius
+            * (smallestDistantStar + star.brightness * (largestDistantStar - smallestDistantStar));
     };
     auto lightOf = [sceneSeconds](const DistantStar& star) {
         return star.brightness * twinkleLight(star.twinkle, sceneSeconds);
@@ -515,13 +535,14 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     const float shipDistance = length(flight.shipPose().position - flight.bounds().centre);
     // The sky is far away: the scene is drawn out to the farthest stars,
     // and from a little nearer than raylib would, for more depth precision.
-    rlSetClipPlanes(Flight::nearestDrawn, Flight::farthestDrawn);
+    rlSetClipPlanes(Flight::nearestDrawn, flight.map().farthestDrawn);
     BeginMode3D(camera);
     if (toggles.distantStars) {
-        drawDistantStars(flight.distantStars(), flight.elapsedSeconds(), camera);
+        drawDistantStars(flight.distantStars(), flight.map().distantStarRadius,
+            flight.elapsedSeconds(), camera);
     }
     if (toggles.sun) {
-        drawSun(flight.light(), Flight::sunRadius, camera);
+        drawSun(flight.light(), flight.map().sunRadius, camera);
     }
     if (toggles.planets) {
         const std::vector<PlanetPose> poses = flight.planetPoses();
