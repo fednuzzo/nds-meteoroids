@@ -28,6 +28,7 @@ public:
     static constexpr const char* aimLabel = "Mirino";
     static constexpr const char* buoysLabel = "Boe";
     static constexpr const char* objectivesLabel = "Obiettivi";
+    static constexpr const char* windLabel = "Vento";
 
     // The entries show the options as they are in `toggles`.
     explicit OptionsMenu(const DebugToggles& toggles);

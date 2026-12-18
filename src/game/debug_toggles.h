@@ -19,6 +19,7 @@ struct DebugToggles {
     bool aim = true;          // "Mirino": the reticle
     bool buoys = true;        // "Boe": the tutorial's markers
     bool objectives = true;   // "Obiettivi": the objectives' panel
+    bool wind = true;         // "Vento": the streaks that stream past
 
     // Equal only if every switch is the same.
     bool operator==(const DebugToggles&) const = default;

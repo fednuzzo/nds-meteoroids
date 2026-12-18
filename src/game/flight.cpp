@@ -468,6 +468,11 @@ Vec3 Flight::shipVelocity() const
     return motion_.velocity();
 }
 
+std::vector<WindStreak> Flight::windStreaks() const
+{
+    return ::windStreaks(windMotes_, viewPoint().eye, motion_.velocity());
+}
+
 Vec3 Flight::aimPoint() const
 {
     return ::aimPoint(ship_, shipPose());

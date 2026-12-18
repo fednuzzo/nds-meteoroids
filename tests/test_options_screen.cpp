@@ -131,6 +131,7 @@ TEST_CASE("Interfaccia lists the options of the debug scene, ON or OFF")
         "Mirino: ON",
         "Boe: ON",
         "Obiettivi: ON",
+        "Vento: ON",
     });
 }
 

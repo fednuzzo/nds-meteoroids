@@ -46,6 +46,7 @@ TEST_CASE("the options menu has one entry for each thing of the scene")
         "Mirino: ON",
         "Boe: ON",
         "Obiettivi: ON",
+        "Vento: ON",
     });
 }
 
@@ -67,6 +68,7 @@ TEST_CASE("Enter switches only the chosen option, and its entry follows")
     REQUIRE(toggles.aim);
     REQUIRE(toggles.buoys);
     REQUIRE(toggles.objectives);
+    REQUIRE(toggles.wind);
     REQUIRE(options.menu().entries()[2] == "Pannello informazioni: OFF");
 
     REQUIRE(options.update(confirm(), toggles) == OptionsChoice::Changed);

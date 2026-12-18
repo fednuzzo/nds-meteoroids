@@ -14,6 +14,7 @@
 #include "ship_view.h"
 #include "star_glow.h"
 #include "sun_view.h"
+#include "wind_view.h"
 
 #include "raylib.h"
 #include "rlgl.h"
@@ -551,6 +552,9 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     // Not an option: it warns the player of the edge.
     drawExplorationEdge(flight);
     drawDefenceGrid(flight);
+    if (toggles.wind) {
+        drawWind(flight.windStreaks(), view.eye);
+    }
     // Last, since their light adds to everything behind them.
     drawLasers(flight.lasers(), flight.ship(), flight.shipPose(), camera);
     if (shipThere) {
