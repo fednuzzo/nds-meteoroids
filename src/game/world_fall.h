@@ -35,6 +35,10 @@ constexpr float trailSeconds = 1.5f; // how far back along its way it reaches
 // than the true ones, which nobody would see from up here.
 constexpr float smallestCrater = 18.0f;
 constexpr float craterPerRadius = 12.0f;
+// Beyond a large one's radius it grows more slowly: the hard ones would
+// otherwise wipe out half the world.
+constexpr float largeRadius = 6.0f;
+constexpr float craterPerHardRadius = 6.0f;
 
 // The blast: a flash, a ball of fire, sparks thrown up and around that fall
 // back, and the crater left glowing. After impactSeconds nothing is left.

@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 using Catch::Matchers::WithinAbs;
 
@@ -119,7 +120,7 @@ TEST_CASE("a laser strikes the side of the rock it comes from")
 {
     const Meteoroid rock = still(MeteoroidSize::Huge, {0.0f, 0.0f, -50.0f});
     const Vec3 at = strikePoint(rock, {0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f});
-    REQUIRE_THAT(at.z, WithinAbs(-40.0, 1e-3));
+    REQUIRE_THAT(at.z, WithinAbs(-30.0, 1e-3));
 }
 
 TEST_CASE("the rock lights up where it is hit, and cracks open further as the harm grows")
@@ -204,7 +205,7 @@ TEST_CASE("a hard one does not budge on the shield: the ship is thrown off, unha
     Flight flight(moonDefenceMap());
     flight.update(frame, frame, FlightInput{}, Difficulty::Easy);
     const Vec3 start = flight.shipPose().position;
-    Meteoroid colossal = still(MeteoroidSize::Colossal, start + Vec3{0.0f, 0.0f, -21.0f});
+    Meteoroid colossal = still(MeteoroidSize::Colossal, start + Vec3{0.0f, 0.0f, -43.0f});
     colossal.velocity = {0.0f, 0.0f, speedOf(MeteoroidSize::Colossal)};
     flight.meteoroidFieldForTests().add(colossal);
     for (int i = 0; i < 60 * 2; ++i) {
@@ -218,6 +219,73 @@ TEST_CASE("a hard one does not budge on the shield: the ship is thrown off, unha
         [](const Meteoroid& m) { return m.size == MeteoroidSize::Colossal; });
     REQUIRE(now != all.end());
     REQUIRE_THAT(now->velocity.z, WithinAbs(speedOf(MeteoroidSize::Colossal), 1e-3));
+}
+
+TEST_CASE("the others slide round a colossal one and go on down, rather than back up")
+{
+    const SpaceMap map = moonDefenceMap();
+    const Vec3 flow = map.corridor->flow;
+    const Vec3 aside = normalized(cross(flow, Vec3{0.0f, 0.0f, 1.0f}));
+    for (float offset : {0.0f, 12.0f, 35.0f}) {
+        MeteoroidField field(2);
+        field.comeDown(*map.corridor);
+        Meteoroid colossal = still(MeteoroidSize::Colossal, {});
+        colossal.velocity = flow * speedOf(MeteoroidSize::Colossal);
+        Meteoroid large = still(MeteoroidSize::Large, flow * -60.0f + aside * offset);
+        large.velocity = flow * speedOf(MeteoroidSize::Large);
+        field.add(colossal);
+        field.add(large);
+        for (int i = 0; i < 60 * 60 && countOf(field, MeteoroidSize::Large) == 1; ++i) {
+            field.update(frame, map.defence, Difficulty::Easy, std::nullopt, 200.0f, false);
+            for (const Meteoroid& m : field.meteoroids()) {
+                if (m.size == MeteoroidSize::Colossal) { // not moved at all
+                    REQUIRE(length(m.velocity - flow * speedOf(m.size)) < 1e-3f);
+                }
+            }
+        }
+        // Without a world below, what has gone by flies away: both went down.
+        REQUIRE(field.passed() >= 1);
+        for (const Meteoroid& m : field.meteoroids()) {
+            REQUIRE(dot(m.velocity, flow) > 0.0f);
+        }
+    }
+}
+
+TEST_CASE("a destroyed ship comes back along the corridor while a colossal one fills the centre")
+{
+    Flight flight(moonDefenceMap());
+    const Vec3 flow = flight.map().corridor->flow;
+    flight.update(frame, frame, FlightInput{}, Difficulty::Easy);
+    flight.meteoroidFieldForTests().clear();
+    // It runs the ship over twice: the first time the shield is spent.
+    Meteoroid colossal = still(MeteoroidSize::Colossal, flow * -44.0f);
+    colossal.velocity = flow * speedOf(MeteoroidSize::Colossal);
+    flight.meteoroidFieldForTests().add(colossal);
+    int gone = 0;
+    for (int i = 0; i < 60 * 40 && flight.shipLife().destroyed() < 1; ++i) {
+        flight.update(frame, frame, FlightInput{}, Difficulty::Easy);
+    }
+    REQUIRE(flight.shipLife().destroyed() == 1);
+    while (!flight.shipLife().alive() && gone < 60 * 60) {
+        flight.update(frame, frame, FlightInput{}, Difficulty::Easy);
+        ++gone;
+    }
+    REQUIRE(gone < 60 * 5); // soon, not once it has gone by
+    const Vec3 back = flight.camera().position();
+    REQUIRE(flight.shipInsideDefence());
+    REQUIRE(flight.meteoroidField().clearAround(back, ship_life::clearRadius - 1.0f));
+}
+
+TEST_CASE("the hard ones fit in the corridor")
+{
+    const DefenceCorridor corridor = *moonDefenceMap().corridor;
+    std::mt19937 random(3);
+    for (int i = 0; i < 500; ++i) {
+        const float radius = radiusOf(MeteoroidSize::Colossal);
+        const CorridorPath path = pathDown(corridor, random, 240.0f, radius);
+        const Vec3 middle = path.start + path.direction * 240.0f;
+        REQUIRE(length(middle - corridor.centre) <= corridor.radius - radius + 0.01f);
+    }
 }
 
 TEST_CASE("a knock throws the ship off and dies away in a moment")

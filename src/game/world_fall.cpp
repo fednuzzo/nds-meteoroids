@@ -100,7 +100,9 @@ std::vector<FirePuff> fireTrail(const WorldFall& fall, float radius, unsigned in
 
 float craterRadiusFor(float meteoroidRadius)
 {
-    return world_fall::smallestCrater + world_fall::craterPerRadius * meteoroidRadius;
+    using namespace world_fall;
+    return smallestCrater + craterPerRadius * std::min(meteoroidRadius, largeRadius)
+        + craterPerHardRadius * std::max(0.0f, meteoroidRadius - largeRadius);
 }
 
 std::vector<FirePuff> impactFire(const WorldImpact& impact)

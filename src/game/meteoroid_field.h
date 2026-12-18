@@ -161,14 +161,14 @@ public:
     void clear();
 
 private:
-    // A large one on its way into the corridor, not near `awayFrom`.
-    CorridorPath wayIn(std::optional<Vec3> awayFrom);
+    // The way into the corridor for one of `size`, not near `awayFrom`.
+    CorridorPath wayIn(MeteoroidSize size, std::optional<Vec3> awayFrom);
     // Moves one that is falling on the world, for `seconds`.
     void moveFalling(Meteoroid& meteoroid, float seconds);
     // What the next one born is: large, or now and then a hard one.
     MeteoroidSize nextSize();
     // Puts one in flight, born now and not yet seen.
-    Meteoroid& launch(Vec3 start, Vec3 direction);
+    Meteoroid& launch(MeteoroidSize size, Vec3 start, Vec3 direction);
 
     std::mt19937 random_;
     std::optional<DefenceCorridor> corridor_; // in a map of defence

@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr std::array<float, meteoroidSizeCount> radii = {18.0f, 10.0f, 6.0f, 4.5f, 3.2f, 2.2f, 1.4f};
+constexpr std::array<float, meteoroidSizeCount> radii = {40.0f, 20.0f, 6.0f, 4.5f, 3.2f, 2.2f, 1.4f};
 
 // The rock's tints: one is chosen for each meteoroid, between grey and brown.
 constexpr Rgb greyRock{0.46f, 0.45f, 0.43f};
@@ -74,17 +74,26 @@ MeteoroidShape makeMeteoroidShape(MeteoroidSize size, unsigned int seed)
     const Noise noise(seed);
     const Noise spots(seed + 7u);
 
-    // A few craters scattered on the rock.
+    const bool hard = isHard(size);
+
+    // A few craters scattered on the rock, or many smaller ones.
     std::vector<Crater> craters;
     const int craterCount = fewestCraters
         + static_cast<int>(unit(random) * static_cast<float>(mostCraters - fewestCraters + 1));
     for (int i = 0; i < std::min(craterCount, mostCraters); ++i) {
         craters.push_back({randomDirection(random), 0.35f + 0.4f * unit(random)});
     }
+    if (hard) {
+        craters.clear();
+        for (int i = 0; i < hardCraters; ++i) {
+            const float pick = unit(random);
+            craters.push_back({randomDirection(random), 0.10f + 0.32f * pick * pick});
+        }
+    }
 
     // Squashed a little along one axis of its own.
     const Vec3 squashAxis = randomDirection(random);
-    const float flattest = isHard(size) ? hardLeastSquash : leastSquash;
+    const float flattest = hard ? hardLeastSquash : leastSquash;
     const float squash = flattest + (1.0f - flattest) * unit(random);
     const Rgb tint = blend(greyRock, brownRock, unit(random));
 
@@ -93,9 +102,9 @@ MeteoroidShape makeMeteoroidShape(MeteoroidSize size, unsigned int seed)
     MeteoroidShape shape;
     shape.triangles = sphere.triangles;
     for (const Vec3& direction : sphere.points) {
-        const float lump = noise.fractal(direction * frequency, octaves)
+        const float lump = noise.fractal(direction * (hard ? hardFrequency : frequency), hard ? hardOctaves : octaves)
             + craterShape(craters, craterDepth, direction);
-        Vec3 point = direction * (radius * (1.0f + relief * lump));
+        Vec3 point = direction * (radius * (1.0f + (hard ? hardRelief : relief) * lump));
         point = point - squashAxis * (dot(point, squashAxis) * (1.0f - squash));
         shape.points.push_back(point);
 

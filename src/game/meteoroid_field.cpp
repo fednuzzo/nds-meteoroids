@@ -89,13 +89,13 @@ void MeteoroidField::moveFalling(Meteoroid& meteoroid, float seconds)
     meteoroid.velocity = fallVelocity(fall, fall.seconds);
 }
 
-CorridorPath MeteoroidField::wayIn(std::optional<Vec3> awayFrom)
+CorridorPath MeteoroidField::wayIn(MeteoroidSize size, std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
-    CorridorPath path = pathDown(*corridor_, random_, farDistance);
+    CorridorPath path = pathDown(*corridor_, random_, farDistance, radiusOf(size));
     // With the ship up there, it comes from farther still.
-    if (awayFrom && length(path.start - *awayFrom) < clearOfShipAtBirth) {
-        path.start = path.start - path.direction * clearOfShipAtBirth;
+    if (awayFrom && length(path.start - *awayFrom) < clearOfShipAtBirth + radiusOf(size)) {
+        path.start = path.start - path.direction * (clearOfShipAtBirth + radiusOf(size));
     }
     return path;
 }
@@ -115,9 +115,8 @@ MeteoroidSize MeteoroidField::nextSize()
     return bornDown_ % hugeEvery == firstHuge ? MeteoroidSize::Huge : MeteoroidSize::Large;
 }
 
-Meteoroid& MeteoroidField::launch(Vec3 start, Vec3 direction)
+Meteoroid& MeteoroidField::launch(MeteoroidSize size, Vec3 start, Vec3 direction)
 {
-    const MeteoroidSize size = nextSize();
     Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
     meteoroid.velocity = direction * speedOf(size);
     meteoroid.visibility = 0.0f;
@@ -129,9 +128,10 @@ Meteoroid& MeteoroidField::launch(Vec3 start, Vec3 direction)
 void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
+    const MeteoroidSize size = nextSize();
     if (corridor_) {
-        const CorridorPath path = wayIn(awayFrom);
-        launch(path.start, path.direction);
+        const CorridorPath path = wayIn(size, awayFrom);
+        launch(size, path.start, path.direction);
         return;
     }
     std::uniform_real_distribution<float> unit(0.0f, 1.0f);
@@ -155,16 +155,17 @@ void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayF
             break;
         }
     }
-    launch(start, direction);
+    launch(size, start, direction);
 }
 
 void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 {
     // Born as far out as the others, from anywhere round the sphere, but not
     // right beside its target; or over the corridor, like all the others.
+    const MeteoroidSize size = nextSize();
     Vec3 start{};
     if (corridor_) {
-        start = wayIn(target).start;
+        start = wayIn(size, target).start;
     } else {
         for (int attempt = 0; attempt < meteoroid_field::birthTries; ++attempt) {
             start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
@@ -173,7 +174,7 @@ void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
             }
         }
     }
-    launch(start, normalized(target - start)).aimed = true;
+    launch(size, start, normalized(target - start)).aimed = true;
 }
 
 void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
@@ -222,6 +223,9 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
         if (world_ && meteoroid.gotPast) {
             moveFalling(meteoroid, seconds);
         } else {
+            if (corridor_ && meteoroid.swerving) {
+                comeBackTo(meteoroid, corridor_->flow, seconds);
+            }
             meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
         }
         spin(meteoroid, seconds);
@@ -233,7 +237,17 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     // Those that touch bounce off each other, wherever they are.
     for (std::size_t i = 0; i < meteoroids_.size(); ++i) {
         for (std::size_t j = i + 1; j < meteoroids_.size(); ++j) {
-            bounce(meteoroids_[i], meteoroids_[j]);
+            Meteoroid& a = meteoroids_[i];
+            Meteoroid& b = meteoroids_[j];
+            if (!bounce(a, b) || !corridor_ || !(isHard(a.size) || isHard(b.size))) {
+                continue;
+            }
+            // The larger one fills the way down: the other goes round it.
+            if (radiusOf(a.size) < radiusOf(b.size)) {
+                slideRound(a, b, corridor_->flow);
+            } else if (radiusOf(b.size) < radiusOf(a.size)) {
+                slideRound(b, a, corridor_->flow);
+            }
         }
     }
 

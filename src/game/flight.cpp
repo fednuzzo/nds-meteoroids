@@ -107,10 +107,9 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     // Destroyed, the ship comes back at the centre once it has waited and
     // no meteoroid is near: with its shield charged and its gaze as it was.
     // There is no game over.
-    const bool centreIsClear = !shipLife_.alive()
-        && meteoroidField_.clearAround(bounds_.centre, ship_life::clearRadius);
-    if (shipLife_.update(sceneSeconds, centreIsClear)) {
-        camera_.setPosition(bounds_.centre);
+    const std::optional<Vec3> place = shipLife_.alive() ? std::nullopt : returnPlace();
+    if (shipLife_.update(sceneSeconds, place.has_value())) {
+        camera_.setPosition(*place);
         shield_.reset();
     }
 
@@ -453,6 +452,25 @@ void Flight::updateImpacts(float sceneSeconds)
             {landing.at, normalized(landing.at - worldCentre), radius, landing.seed, 0.0f});
         craters_.push_back({landing.at, radius});
     }
+}
+
+std::optional<Vec3> Flight::returnPlace() const
+{
+    if (meteoroidField_.clearAround(bounds_.centre, ship_life::clearRadius)) {
+        return bounds_.centre;
+    }
+    if (map_.corridor) {
+        constexpr float step = 5.0f;
+        for (float away = step; away <= map_.corridor->halfLength; away += step) {
+            for (const float along : {-away, away}) {
+                const Vec3 place = bounds_.centre + map_.corridor->flow * along;
+                if (meteoroidField_.clearAround(place, ship_life::clearRadius)) {
+                    return place;
+                }
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 const std::vector<WorldImpact>& Flight::impacts() const

@@ -215,6 +215,10 @@ private:
     // How much the sun should dazzle, for where the player looks and what
     // stands before it: planets, meteoroids, the ship's own hull.
     float wantedGlare() const;
+    // Where the ship can come back now, if anywhere: the centre, once no
+    // meteoroid is near. In a map with a corridor, whose largest meteoroids
+    // keep the centre busy for long, the nearest clear place along it.
+    std::optional<Vec3> returnPlace() const;
     // Moves the blasts on, and adds those of the meteoroids just landed.
     void updateImpacts(float sceneSeconds);
     // Whether any meteoroid in flight has not got past yet.

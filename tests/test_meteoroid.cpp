@@ -19,8 +19,8 @@ TEST_CASE("the seven sizes of meteoroid go from colossal down to tiny")
     for (std::size_t i = 1; i < sizes.size(); ++i) {
         REQUIRE(radiusOf(sizes[i]) < radiusOf(sizes[i - 1]));
     }
-    REQUIRE(radiusOf(MeteoroidSize::Colossal) == 18.0f);
-    REQUIRE(radiusOf(MeteoroidSize::Huge) == 10.0f);
+    REQUIRE(radiusOf(MeteoroidSize::Colossal) == 40.0f);
+    REQUIRE(radiusOf(MeteoroidSize::Huge) == 20.0f);
     REQUIRE(radiusOf(MeteoroidSize::Large) == 6.0f);
     REQUIRE(radiusOf(MeteoroidSize::Tiny) == 1.4f);
 }

@@ -18,8 +18,8 @@
 // Plain C++: no raylib here, so it can be tested without a window.
 
 enum class MeteoroidSize {
-    Colossal, // "colossale", 180 metres across
-    Huge,     // "enorme", 100 metres
+    Colossal, // "colossale", 400 metres across
+    Huge,     // "enorme", 200 metres
     Large,  // "grande"
     Medium, // "medio"
     Normal, // "normale"
@@ -28,8 +28,8 @@ enum class MeteoroidSize {
 };
 constexpr int meteoroidSizeCount = 7;
 
-// How round a meteoroid's own measure is, in the scene's units: 18 for a
-// colossal one, 10 for a huge one, then from 6 for a large one down to 1.4
+// How round a meteoroid's own measure is, in the scene's units: 40 for a
+// colossal one, 20 for a huge one, then from 6 for a large one down to 1.4
 // for a tiny one.
 float radiusOf(MeteoroidSize size);
 // Whether it is one of the hard ones, huge or colossal.
@@ -43,8 +43,13 @@ constexpr float relief = 0.22f;    // how far the noise pushes, as a share of th
 constexpr float frequency = 1.4f;  // how many lumps across
 constexpr int octaves = 4;         // layers of finer detail
 constexpr float leastSquash = 0.7f; // the flattest a meteoroid gets along one axis
-// The hard ones are rounder: they are hit where their rock is seen to be.
-constexpr float hardLeastSquash = 0.9f;
+// The hard ones are rounder, so that they are touched where their rock is
+// seen to be, with smaller lumps and more craters: they look their size.
+constexpr float hardRelief = 0.13f;
+constexpr float hardFrequency = 2.3f;
+constexpr int hardOctaves = 6;
+constexpr float hardLeastSquash = 0.94f;
+constexpr int hardCraters = 14;
 constexpr int fewestCraters = 1;
 constexpr int mostCraters = 4;
 constexpr float craterDepth = 0.9f; // in the same measure as the noise
@@ -79,6 +84,7 @@ struct Meteoroid {
                               // after entering it
     bool slow = false;        // the tutorial's: it and its pieces go slowly
                               // (meteoroid_field::slowSpeed), whatever their size
+    bool swerving = false;    // going round a hard one that stands in its way
     std::vector<MeteoroidStrike> strikes; // the hits taken so far
     int lastShot = 0;         // which pair of lasers the last one came from
     std::optional<WorldFall> fall; // falling on the world below, once past

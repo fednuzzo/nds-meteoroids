@@ -60,11 +60,13 @@ bool pastCorridor(const DefenceCorridor& corridor, Vec3 position, Vec3 velocity,
         && alongCorridor(corridor, position) > corridor.halfLength + size;
 }
 
-CorridorPath pathDown(const DefenceCorridor& corridor, std::mt19937& random, float before)
+CorridorPath pathDown(const DefenceCorridor& corridor, std::mt19937& random, float before, float size)
 {
     using namespace defence_corridor;
     const Across across = acrossOf(corridor);
-    const Vec3 middle = corridor.centre + onDisc(across, random) * (widestPath * corridor.radius);
+    const float widest =
+        std::clamp(corridor.radius - size, 0.0f, widestPath * corridor.radius);
+    const Vec3 middle = corridor.centre + onDisc(across, random) * widest;
     const Vec3 direction = normalized(corridor.flow + onDisc(across, random) * mostLean);
     return {middle - direction * before, direction};
 }
