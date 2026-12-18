@@ -1,6 +1,7 @@
 #include "planet_view.h"
 
 #include "cloud_puff.h"
+#include "earth_view.h"
 #include "star_glow.h"
 
 #include "raylib.h"
@@ -125,6 +126,9 @@ void loadPlanets(const std::vector<SystemPlanet>& planets)
 {
     plain = LoadMaterialDefault();
     for (const SystemPlanet& member : planets) {
+        if (member.plan.kind == PlanetKind::Earth) {
+            loadEarth(member.plan);
+        }
         PlanetMeshes meshes;
         meshes.land = toMesh(member.planet.land);
         meshes.sea = toMesh(member.planet.sea);
@@ -134,6 +138,7 @@ void loadPlanets(const std::vector<SystemPlanet>& planets)
 
 void unloadPlanets()
 {
+    unloadEarthPictures();
     for (PlanetMeshes& meshes : loaded) {
         if (meshes.land.vertexCount > 0) {
             UnloadMesh(meshes.land);
@@ -153,6 +158,10 @@ void drawPlanets(const std::vector<SystemPlanet>& planets, const std::vector<Pla
     for (std::size_t i = 0; i < planets.size() && i < poses.size() && i < loaded.size(); ++i) {
         PlanetMeshes& meshes = loaded[i];
         const PlanetPose& pose = poses[i];
+        if (planets[i].plan.kind == PlanetKind::Earth) {
+            drawEarth(planets[i].plan, pose, light);
+            continue;
+        }
         if (meshes.litFor != pose) {
             relight(meshes.land, planets[i].planet.land, pose, light);
             relight(meshes.sea, planets[i].planet.sea, pose, light);
@@ -208,4 +217,10 @@ void drawPlanetParticles(const std::vector<SystemPlanet>& planets,
         drawCloudPuff3D(camera, place, puff.size, puff.turn, colour);
     });
     endCloudPuffs();
+
+    for (std::size_t i = 0; i < count; ++i) {
+        if (planets[i].plan.kind == PlanetKind::Earth) {
+            drawEarthAir(planets[i].plan, poses[i], light, camera);
+        }
+    }
 }

@@ -402,9 +402,7 @@ std::vector<SystemPlanet> Flight::makeSkyOf(const SpaceMap& map)
         plan.orbit.axis = normalized(cross(plan.orbit.start, Vec3{0.0f, 1.0f, 0.0f}));
         plan.orbit.periodSeconds = 1e9f;
         plan.spin.periodSeconds = planet_system::longestSpinSeconds;
-        planets.push_back({plan, makePlanet(recipeFor(plan.kind),
-                                     centre + plan.orbit.start * plan.orbit.distance, plan.radius,
-                                     plan.surfaceSeed)});
+        planets.push_back(makeSystemPlanet(plan, centre));
     }
     return planets;
 }

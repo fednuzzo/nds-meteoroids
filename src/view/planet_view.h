@@ -17,6 +17,8 @@
 // pose changes, its colours are worked out again and only they are sent to
 // the graphics card. While the scene's time stands still, nothing is sent.
 
+// The Earth is drawn in its own way (src/view/earth_view).
+
 // Hands the planets to the graphics card: after InitWindow().
 void loadPlanets(const std::vector<SystemPlanet>& planets);
 // Lets them go: before CloseWindow().
@@ -28,9 +30,9 @@ void drawPlanets(const std::vector<SystemPlanet>& planets, const std::vector<Pla
     const SceneLight& light);
 
 // Draws the clouds and rings of the planets (one entry for each planet, in
-// the same order) as soft lights, each as bright as the sun makes it. Call
-// it inside BeginMode3D(), after drawPlanets(), so the planets hide what
-// lies behind them.
+// the same order) as soft lights, each as bright as the sun makes it, and
+// the air of the Earth. Call it inside BeginMode3D(), after drawPlanets(),
+// so the planets hide what lies behind them.
 void drawPlanetParticles(const std::vector<SystemPlanet>& planets,
     const std::vector<PlanetPose>& poses, const std::vector<PlanetParticles>& particles,
     const SceneLight& light, const Camera3D& camera);

@@ -160,14 +160,25 @@ std::vector<PlanetPlan> planPlanetSystem(unsigned int seed, Vec3 inView)
     return plans;
 }
 
+SystemPlanet makeSystemPlanet(const PlanetPlan& plan, Vec3 centre, int splits)
+{
+    const Vec3 start = centre + plan.orbit.start * plan.orbit.distance;
+    if (plan.kind == PlanetKind::Earth) {
+        Planet earth;
+        earth.kind = plan.kind;
+        earth.centre = start;
+        earth.radius = plan.radius;
+        return {plan, earth};
+    }
+    return {plan, makePlanet(recipeFor(plan.kind), start, plan.radius, plan.surfaceSeed, splits)};
+}
+
 std::vector<SystemPlanet> makePlanetSystem(Vec3 centre, unsigned int seed, Vec3 inView,
     int splits)
 {
     std::vector<SystemPlanet> system;
     for (const PlanetPlan& plan : planPlanetSystem(seed, inView)) {
-        const Vec3 start = centre + plan.orbit.start * plan.orbit.distance;
-        system.push_back(
-            {plan, makePlanet(recipeFor(plan.kind), start, plan.radius, plan.surfaceSeed, splits)});
+        system.push_back(makeSystemPlanet(plan, centre, splits));
     }
     return system;
 }

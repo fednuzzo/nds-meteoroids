@@ -24,6 +24,7 @@
 #include "view/briefing_view.h"
 #include "view/cloud_puff.h"
 #include "view/debug_scene_view.h"
+#include "view/earth_view.h"
 #include "view/menu_view.h"
 #include "view/mission_scene_view.h"
 #include "view/now_playing_view.h"
@@ -646,6 +647,7 @@ int main()
     unloadStarGlow();
     unloadCloudPuff();
     unloadSun();
+    unloadEarth();
     CloseWindow();
     return 0;
 }

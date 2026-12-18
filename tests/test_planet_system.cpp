@@ -187,6 +187,14 @@ TEST_CASE("the planets of a system are made where their orbits start")
     }
 }
 
+TEST_CASE("the Earth needs no spheres of points, the other planets do")
+{
+    for (const SystemPlanet& member : makePlanetSystem(centre, 3, inView, 1)) {
+        const bool none = member.planet.land.points.empty() && member.planet.sea.points.empty();
+        REQUIRE(none == (member.plan.kind == PlanetKind::Earth));
+    }
+}
+
 TEST_CASE("at the start the planets are spread all round, not bunched together")
 {
     for (unsigned int seed = 0; seed < seedCount; ++seed) {

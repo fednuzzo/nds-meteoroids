@@ -41,11 +41,16 @@ struct PlanetPlan {
     Spin spin;
 };
 
-// A planet of the system: its plan and its two spheres.
+// A planet of the system: its plan and its two spheres. The Earth has none:
+// it is a picture laid on a smooth ball (src/game/earth_surface).
 struct SystemPlanet {
     PlanetPlan plan;
     Planet planet; // made where its orbit starts
 };
+
+// The planet planned in `plan`, going round `centre`. `splits` sets how fine
+// its triangles are (makeSphereMesh).
+SystemPlanet makeSystemPlanet(const PlanetPlan& plan, Vec3 centre, int splits = 5);
 
 namespace planet_system {
 

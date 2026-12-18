@@ -64,6 +64,7 @@ add_library(meteoroids_logic STATIC
     src/game/difficulty.cpp
     src/game/difficulty_screen.cpp
     src/game/distant_stars.cpp
+    src/game/earth_surface.cpp
     src/game/flight.cpp
     src/game/free_camera.cpp
     src/game/laser_look.cpp
@@ -197,6 +198,7 @@ add_executable(meteoroids MACOSX_BUNDLE WIN32
     src/view/briefing_view.cpp
     src/view/cloud_puff.cpp
     src/view/debug_scene_view.cpp
+    src/view/earth_view.cpp
     src/view/flight_view.cpp
     src/view/laser_view.cpp
     src/view/menu_view.cpp
@@ -324,6 +326,7 @@ add_executable(meteoroids_tests
     tests/test_difficulty.cpp
     tests/test_difficulty_screen.cpp
     tests/test_distant_stars.cpp
+    tests/test_earth_surface.cpp
     tests/test_flight.cpp
     tests/test_free_camera.cpp
     tests/test_laser_look.cpp
