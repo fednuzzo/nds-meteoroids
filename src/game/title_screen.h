@@ -7,7 +7,7 @@
 enum class TitleChoice {
     None,      // nothing chosen yet
     NewCampaign, // "Nuova campagna": choose the level, then the first mission
-    OpenDebug,   // "Debug": open the debug scene
+    OpenDebug,   // "Debug": choose the map, then the debug scene
     OpenOptions, // "Opzioni": open the options over the title
     Quit,        // "Esci": close the game
 };

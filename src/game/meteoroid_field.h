@@ -50,6 +50,12 @@ constexpr float fadeDistance = 60.0f;
 // How fast a slow meteoroid of the tutorial flies, and its pieces, whatever
 // their size (NDS-METEOR-84): slow enough to follow and to hit.
 constexpr float slowSpeed = 3.0f;
+// In a map of defence the meteoroids are born only on the side of the sky:
+// this high over the level, in degrees, and round the front as a bell curve
+// this wide: most of them ahead, some from the sides, a few from behind.
+constexpr float lowestBirthDegrees = 5.0f;
+constexpr float highestBirthDegrees = 60.0f;
+constexpr float birthSpreadDegrees = 60.0f;
 } // namespace meteoroid_field
 
 // How fast a meteoroid of `size` flies, in units per second of scene time:
@@ -72,6 +78,10 @@ float aimedShareAt(float shipDistance, float defenceRadius, float explorationRad
 class MeteoroidField {
 public:
     explicit MeteoroidField(unsigned int seed = 4900);
+
+    // From now on they are born only in the sky, over the level and mostly
+    // ahead (towards -Z), as in a map with a world to defend below.
+    void comeFromTheSky();
 
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid as often as `difficulty` says while there is room, some of
@@ -124,7 +134,11 @@ public:
     void clear();
 
 private:
+    // Where in the sky the next one comes from: a direction from the centre.
+    Vec3 skyDirection();
+
     std::mt19937 random_;
+    bool fromTheSky_ = false;
     std::vector<Meteoroid> meteoroids_;
     static constexpr float longAgo = 1000.0f;
     float sinceSpawn_ = longAgo; // so the first comes at once

@@ -55,6 +55,10 @@ public:
     // How near the scene is drawn: nearer than the ship's own hull to the
     // eye is never needed. How far is the map's.
     static constexpr float nearestDrawn = 0.1f;
+    // The backdrop (the sky and the world to defend) is drawn on its own,
+    // from this far on: nothing of it ever comes nearer to the ship, and so
+    // far-away things keep their depth.
+    static constexpr float nearestBackdrop = 50.0f;
     // The rock of the tutorial's first meteoroid.
     static constexpr unsigned int firstMeteoroidSeed = 2084;
     // The rock of the meteoroid of the shield drill.
@@ -126,6 +130,10 @@ public:
     // The light of the scene: where the sun is, its colour and strength.
     const SceneLight& light() const;
     const std::vector<SystemPlanet>& planets() const;
+    // The world to defend, as far as it can be seen, for the drawing to keep
+    // (src/game/defended_world); nothing in a map without one. Made when
+    // asked for, as it takes a while.
+    std::vector<WorldSlice> makeWorld() const;
     // Where each planet is at this moment of the scene's time.
     std::vector<PlanetPose> planetPoses() const;
     const std::vector<PlanetParticles>& planetParticles() const;
@@ -161,6 +169,8 @@ public:
     MeteoroidField& meteoroidFieldForTests();
 
 private:
+    // The planets of the map's sky: its own, or a small system of them.
+    static std::vector<SystemPlanet> makeSkyOf(const SpaceMap& map);
     // The map's sun as the light of the scene.
     static SceneLight sceneLight(const SpaceMap& map);
     // Puts what the map holds in its place: buoys, rings, aliens, bonuses.
@@ -189,8 +199,7 @@ private:
     std::vector<DistantStar> distantStars_ = makeDistantStars(
         bounds_.centre, map_.distantStarRadius, map_.distantStarCount, map_.distantStarSeed);
     SceneLight light_ = sceneLight(map_);
-    std::vector<SystemPlanet> planets_ = makePlanetSystem(bounds_.centre, map_.planetSystemSeed,
-        normalized(map_.earthTowards));
+    std::vector<SystemPlanet> planets_ = makeSkyOf(map_);
     std::vector<PlanetParticles> planetParticles_ = makePlanetParticles(
         planetPlans(), map_.planetSystemSeed);
     std::vector<Vec3> windMotes_ = makeWindMotes(wind::moteCount, wind::reach, wind::seed);

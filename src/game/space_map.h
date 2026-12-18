@@ -2,11 +2,23 @@
 
 #include "bonus.h"
 #include "bounds_sphere.h"
+#include "defended_world.h"
+#include "planet_recipe.h"
 #include "ring_gate.h"
 #include "vec3.h"
 
+#include <optional>
 #include <string>
 #include <vector>
+
+// A planet set in the sky of a map, far beyond the battle: what kind it is,
+// where it stands, as a direction from the centre, and how wide it looks.
+struct SkyPlanet {
+    PlanetKind kind = PlanetKind::Earth;
+    Vec3 towards{0.0f, 0.0f, -1.0f};
+    float acrossDegrees = 6.0f;
+    unsigned int seed = 1;
+};
 
 // A map: the place a flight happens in (NDS-METEOR-106). Its spheres, its
 // sky and what is found there on entering. Only data: how the ship flies,
@@ -25,7 +37,14 @@ struct SpaceMap {
     // How far from the centre the ship can fly: the exploration sphere.
     float explorationRadius = 200.0f;
 
-    // The sky, from near to far, all of it backdrop. The planets: the system
+    // A map of defence has a world to protect, under the battle; the
+    // meteoroids then come from the sky on the other side of it.
+    std::optional<DefendedWorld> world;
+    // The planets in its sky, set one by one.
+    std::vector<SkyPlanet> skyPlanets;
+
+    // Without a world, the sky from near to far, all of it backdrop. The
+    // planets: the system
     // made from this seed, with the Earth starting towards `earthTowards`,
     // as a direction from the centre.
     unsigned int planetSystemSeed = 2027;
@@ -63,3 +82,11 @@ SpaceMap debugMap();
 // Where the tutorial is played: empty on entering, as each micro mission
 // brings what it needs.
 SpaceMap tutorialMap();
+
+// The defence of the Moon: the Moon under the battle, the Earth over its
+// horizon, the sun up on the right, low enough to draw the craters' shade.
+SpaceMap moonDefenceMap();
+
+// The maps that can be tried from "Debug" on the title, in the order of its
+// menu. Every map made is added here.
+std::vector<SpaceMap> debugMaps();

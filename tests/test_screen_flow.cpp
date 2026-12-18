@@ -27,9 +27,20 @@ TEST_CASE("the game starts on the title screen")
     REQUIRE(firstScreen == Screen::Title);
 }
 
-TEST_CASE("choosing Debug on the title screen opens the debug scene")
+TEST_CASE("choosing Debug on the title screen opens the choice of the map, then the debug scene")
 {
-    REQUIRE(nextScreen(Screen::Title, debugChosen()) == Screen::Debug);
+    REQUIRE(nextScreen(Screen::Title, debugChosen()) == Screen::ChooseMap);
+    REQUIRE(nextScreen(Screen::ChooseMap, nothingPressed) == Screen::ChooseMap);
+    ScreenInput chosen;
+    chosen.mapChosen = true;
+    REQUIRE(nextScreen(Screen::ChooseMap, chosen) == Screen::Debug);
+}
+
+TEST_CASE("Esc on the choice of the map goes back to the title")
+{
+    ScreenInput back;
+    back.mapBack = true;
+    REQUIRE(nextScreen(Screen::ChooseMap, back) == Screen::Title);
 }
 
 TEST_CASE("the title screen stays until Debug is chosen")

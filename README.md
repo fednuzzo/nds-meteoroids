@@ -45,8 +45,13 @@ then the title's track starts again. Whenever a new objective comes,
 the first one too, "Missione aggiornata!" shows in yellow above the reticle
 for a moment, then turns into a small glowing ball that flies to the
 objectives' panel, to draw the eye to it.
-"Debug" opens the debug scene, the test bench where game elements are tried
-one at a time before they enter the game; "Opzioni" opens the options;
+"Debug" opens a menu of maps, all played with the debug scene's tools: "Test",
+the test bench where game elements are tried one at a time before they enter
+the game, and one entry for each map being made; Esc goes back. "Luna
+(difesa)" is the first map of defence: the Moon fills the lower part of the
+view, 400 km below and as wide as it would truly look, pitted by craters of
+every size, with the Earth over its horizon, and the meteoroids come from the
+sky, mostly from ahead. "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
 
 The options are reached from the title and from the pause menu. They have three

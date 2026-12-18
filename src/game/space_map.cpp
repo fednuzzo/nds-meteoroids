@@ -2,10 +2,26 @@
 
 #include "mission.h"
 
+namespace {
+
+// Puts the sun and the stars of a map of defence beyond its world's
+// horizon, looking as large as in the other maps.
+void setSkyBeyondWorld(SpaceMap& map)
+{
+    const SpaceMap usual;
+    const float horizon = horizonDistance(*map.world);
+    map.sunDistance = 1.4f * horizon;
+    map.sunRadius = usual.sunRadius * map.sunDistance / usual.sunDistance;
+    map.distantStarRadius = 1.6f * horizon;
+    map.farthestDrawn = 2.0f * horizon;
+}
+
+} // namespace
+
 SpaceMap debugMap()
 {
     SpaceMap map;
-    map.name = "Debug";
+    map.name = "Test";
     const Vec3 centre = map.defence.centre;
     // The player starts looking towards -Z: left is -X, right +X, up +Y,
     // and behind +Z.
@@ -29,4 +45,23 @@ SpaceMap tutorialMap()
     SpaceMap map;
     map.name = "Tutorial";
     return map;
+}
+
+SpaceMap moonDefenceMap()
+{
+    SpaceMap map;
+    map.name = "Luna (difesa)";
+    DefendedWorld moon;
+    moon.name = "Luna";
+    moon.radiusKm = 1738.0f;
+    map.world = moon;
+    map.skyPlanets = {SkyPlanet{PlanetKind::Earth, {-0.28f, 0.10f, -1.0f}, 7.0f, 2027}};
+    map.sunTowards = {0.69f, 0.64f, -0.34f};
+    setSkyBeyondWorld(map);
+    return map;
+}
+
+std::vector<SpaceMap> debugMaps()
+{
+    return {debugMap(), moonDefenceMap()};
 }

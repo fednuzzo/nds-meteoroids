@@ -74,7 +74,7 @@ void drawDebugScene(const DebugScene& debugScene, bool showPauseMenu)
     if (toggles.infoPanel) {
         objectiveTop = drawInfoPanel(debugScene, scale) + scale.px(objective_panel::gapBelowInfoPanel);
     }
-    if (toggles.objectives) {
+    if (toggles.objectives && !debugScene.objective().name.empty()) {
         drawObjectivePanel(debugScene.objective(), objectiveTop, scale);
         drawMissionNotice(debugScene.flight().missionNotice(), reticleOnScreen(debugScene.flight()),
             objectiveNameAt(objectiveTop, scale), scale);

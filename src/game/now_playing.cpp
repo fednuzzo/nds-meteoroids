@@ -4,6 +4,7 @@ const Track& trackFor(Screen screen)
 {
     switch (screen) {
     case Screen::Title:
+    case Screen::ChooseMap:
     case Screen::ChooseDifficulty:
     case Screen::Briefing:
     case Screen::Debriefing:

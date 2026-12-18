@@ -7,7 +7,12 @@ Screen nextScreen(Screen current, const ScreenInput& input)
         if (input.newCampaignChosen) {
             return Screen::ChooseDifficulty;
         }
-        return input.debugChosen ? Screen::Debug : Screen::Title;
+        return input.debugChosen ? Screen::ChooseMap : Screen::Title;
+    case Screen::ChooseMap:
+        if (input.mapChosen) {
+            return Screen::Debug;
+        }
+        return input.mapBack ? Screen::Title : Screen::ChooseMap;
     case Screen::Debug:
         return input.backToTitleChosen ? Screen::Title : Screen::Debug;
     case Screen::ChooseDifficulty:
