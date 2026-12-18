@@ -6,7 +6,7 @@
 
 namespace {
 
-constexpr std::array<int, meteoroidSizeCount> pointsBySize = {50, 100, 150, 200, 250};
+constexpr std::array<int, meteoroidSizeCount> pointsBySize = {500, 200, 50, 100, 150, 200, 250};
 
 } // namespace
 

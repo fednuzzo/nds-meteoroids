@@ -74,6 +74,9 @@ bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 spher
     if (coming <= 0.0f) {
         return false; // already drawing apart
     }
+    if (isHard(meteoroid.size)) {
+        return true;
+    }
     const Vec3 mirrored = meteoroid.velocity + outward * (2.0f * coming);
     meteoroid.velocity = atSpeedOfSize(meteoroid, mirrored, outward);
     meteoroid.position = centre + outward * reach;

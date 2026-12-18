@@ -10,7 +10,7 @@
 
 namespace {
 
-constexpr std::array<float, meteoroidSizeCount> speeds = {8.0f, 10.0f, 13.0f, 16.0f, 20.0f};
+constexpr std::array<float, meteoroidSizeCount> speeds = {4.0f, 6.0f, 8.0f, 10.0f, 13.0f, 16.0f, 20.0f};
 
 Vec3 randomDirection(std::mt19937& random)
 {
@@ -100,9 +100,24 @@ CorridorPath MeteoroidField::wayIn(std::optional<Vec3> awayFrom)
     return path;
 }
 
+MeteoroidSize MeteoroidField::nextSize()
+{
+    using namespace meteoroid_field;
+    if (!corridor_) {
+        return MeteoroidSize::Large;
+    }
+    ++bornDown_;
+    if (bornDown_ % colossalEvery == firstColossal) {
+        const bool oneAlready = std::any_of(meteoroids_.begin(), meteoroids_.end(),
+            [](const Meteoroid& m) { return m.size == MeteoroidSize::Colossal && !m.fall; });
+        return oneAlready ? MeteoroidSize::Huge : MeteoroidSize::Colossal;
+    }
+    return bornDown_ % hugeEvery == firstHuge ? MeteoroidSize::Huge : MeteoroidSize::Large;
+}
+
 Meteoroid& MeteoroidField::launch(Vec3 start, Vec3 direction)
 {
-    const MeteoroidSize size = MeteoroidSize::Large;
+    const MeteoroidSize size = nextSize();
     Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
     meteoroid.velocity = direction * speedOf(size);
     meteoroid.visibility = 0.0f;
@@ -174,9 +189,16 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     // Whoever looks: the ship, where it was last, or else the centre.
     const Vec3 viewer = lastShip_.value_or(bounds.centre);
 
+    for (MeteoroidBurst& burst : bursts_) {
+        burst.seconds += seconds;
+    }
+    std::erase_if(bursts_, [](const MeteoroidBurst& burst) {
+        return burst.seconds >= meteoroid_damage::burstSeconds;
+    });
+
     sinceSpawn_ += seconds;
     const auto large = std::count_if(meteoroids_.begin(), meteoroids_.end(),
-        [](const Meteoroid& m) { return m.size == MeteoroidSize::Large && !m.fall; });
+        [](const Meteoroid& m) { return m.size <= MeteoroidSize::Large && !m.fall; });
     if (spawning && sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty)
         && large < mostLargeMeteoroidsOf(difficulty)) {
         std::uniform_real_distribution<float> chance(0.0f, 1.0f);
@@ -203,6 +225,9 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
             meteoroid.position = meteoroid.position + meteoroid.velocity * seconds;
         }
         spin(meteoroid, seconds);
+        for (MeteoroidStrike& strike : meteoroid.strikes) {
+            strike.seconds += seconds;
+        }
     }
 
     // Those that touch bounce off each other, wherever they are.
@@ -263,6 +288,7 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
 
 std::vector<MeteoroidSize> MeteoroidField::hitWith(Lasers& lasers, Difficulty difficulty)
 {
+    dents_ = 0;
     const std::vector<Laser>& flying = lasers.inFlight();
     std::vector<std::size_t> spentLasers;
     std::vector<bool> isHit(meteoroids_.size(), false);
@@ -284,8 +310,15 @@ std::vector<MeteoroidSize> MeteoroidField::hitWith(Lasers& lasers, Difficulty di
             }
         }
         if (first) {
-            isHit[*first] = true;
             spentLasers.push_back(l);
+            Meteoroid& struck = meteoroids_[*first];
+            if (takeHit(struck, laser.shot, strikePoint(struck, from, laser.direction))) {
+                if (damageOf(struck) >= 1.0f) {
+                    isHit[*first] = true;
+                } else {
+                    ++dents_;
+                }
+            }
         }
     }
     if (spentLasers.empty()) {
@@ -301,6 +334,10 @@ std::vector<MeteoroidSize> MeteoroidField::hitWith(Lasers& lasers, Difficulty di
             continue;
         }
         hits.push_back(meteoroids_[m].size);
+        if (isHard(meteoroids_[m].size)) {
+            bursts_.push_back({meteoroids_[m].position, radiusOf(meteoroids_[m].size),
+                meteoroids_[m].seed, 0.0f});
+        }
         for (Meteoroid piece : splitOf(meteoroids_[m], difficulty,
                  static_cast<unsigned int>(random_()))) {
             piece.id = nextId_;
@@ -320,11 +357,15 @@ void MeteoroidField::add(Meteoroid meteoroid)
     meteoroids_.push_back(meteoroid);
 }
 
-std::optional<Vec3> MeteoroidField::bounceOffSphere(Vec3 centre, float radius, Vec3 sphereVelocity)
+std::optional<MeteoroidField::Knock> MeteoroidField::bounceOffSphere(
+    Vec3 centre, float radius, Vec3 sphereVelocity)
 {
     for (Meteoroid& meteoroid : meteoroids_) {
         if (::bounceOffSphere(meteoroid, centre, radius, sphereVelocity)) {
-            return normalized(meteoroid.position - centre);
+            const Vec3 between = meteoroid.position - centre;
+            return Knock{normalized(between), isHard(meteoroid.size),
+                std::max(0.0f, radius + radiusOf(meteoroid.size) - length(between)),
+                meteoroid.velocity};
         }
     }
     return std::nullopt;
@@ -347,6 +388,16 @@ int MeteoroidField::passed() const
     return passed_;
 }
 
+const std::vector<MeteoroidBurst>& MeteoroidField::bursts() const
+{
+    return bursts_;
+}
+
+int MeteoroidField::dents() const
+{
+    return dents_;
+}
+
 int MeteoroidField::destroyed() const
 {
     return destroyed_;
@@ -363,6 +414,9 @@ void MeteoroidField::clear()
     landings_.clear();
     passed_ = 0;
     destroyed_ = 0;
+    dents_ = 0;
+    bursts_.clear();
+    bornDown_ = 0;
     sinceSpawn_ = longAgo;
     lastShip_.reset();
 }

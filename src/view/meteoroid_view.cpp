@@ -1,6 +1,11 @@
 #include "meteoroid_view.h"
 
+#include "star_glow.h"
+#include "world_fall_view.h"
+
 #include "raylib.h"
+
+#include <algorithm>
 
 #include <cstring>
 #include <map>
@@ -12,9 +17,15 @@ namespace {
 // card (RL_DEFAULT_SHADER_ATTRIB_LOCATION_COLOR in rlgl.h).
 constexpr int colourBuffer = 3;
 
+// The flash where a laser hits a hard one.
+constexpr float strikeFlashSeconds = 0.35f;
+constexpr float strikeFlashSize = 9.0f;
+constexpr StarTint strikeTint{1.0f, 0.55f, 0.2f}; // orange
+
 struct LoadedRock {
     MeteoroidShape shape;
     Mesh mesh{};
+    std::vector<float> cracks; // of a hard one, opened by the hits
     // Which rock it is: in two scenes (the debug scene and a mission) two
     // different meteoroids may have the same id.
     MeteoroidSize size{};
@@ -127,6 +138,9 @@ void drawMeteoroids(const std::vector<Meteoroid>& meteoroids, const SceneLight& 
             LoadedRock rock;
             rock.shape = makeMeteoroidShape(meteoroid.size, meteoroid.seed);
             rock.mesh = toMesh(rock.shape);
+            if (isHard(meteoroid.size)) {
+                rock.cracks = cracksOf(rock.shape, meteoroid.seed);
+            }
             rock.size = meteoroid.size;
             rock.seed = meteoroid.seed;
             found = rocks.emplace(meteoroid.id, std::move(rock)).first;
@@ -136,10 +150,44 @@ void drawMeteoroids(const std::vector<Meteoroid>& meteoroids, const SceneLight& 
             continue; // not there yet, or gone
         }
         const PlanetPose pose = meteoroid.pose();
-        setColours(rock.mesh, litColours(rock.shape, pose, light), meteoroid.visibility);
+        std::vector<Rgb> colours = litColours(rock.shape, pose, light);
+        if (!meteoroid.strikes.empty() && !rock.cracks.empty()) {
+            // The cracks glow with a light of their own, over the sun's.
+            const std::vector<Rgb> glow = damageGlow(rock.shape, rock.cracks, meteoroid);
+            for (std::size_t i = 0; i < colours.size(); ++i) {
+                colours[i] = {std::min(1.0f, colours[i].red + glow[i].red),
+                    std::min(1.0f, colours[i].green + glow[i].green),
+                    std::min(1.0f, colours[i].blue + glow[i].blue)};
+            }
+        }
+        setColours(rock.mesh, colours, meteoroid.visibility);
         UpdateMeshBuffer(rock.mesh, colourBuffer, rock.mesh.colors, rock.mesh.vertexCount * 4, 0);
         DrawMesh(rock.mesh, plain, placedAs(pose));
     }
+}
+
+void drawMeteoroidStrikes(const std::vector<Meteoroid>& meteoroids,
+    const std::vector<MeteoroidBurst>& bursts, const Camera3D& camera)
+{
+    beginStarGlows();
+    for (const Meteoroid& meteoroid : meteoroids) {
+        const float radius = radiusOf(meteoroid.size);
+        for (const MeteoroidStrike& strike : meteoroid.strikes) {
+            const float left = 1.0f - strike.seconds / strikeFlashSeconds;
+            if (left <= 0.0f) {
+                continue;
+            }
+            const Vec3 at = meteoroid.position
+                + turnedToWorld(meteoroid.pose(), strike.at) * (1.08f * radius);
+            const Vector3 where{at.x, at.y, at.z};
+            drawStarGlow3D(camera, where, strikeFlashSize * (1.6f - 0.6f * left), strikeTint, left);
+            drawStarGlow3D(camera, where, 0.4f * strikeFlashSize, whiteStar, left * left);
+        }
+    }
+    for (const MeteoroidBurst& burst : bursts) {
+        drawFirePuffs(burstFire(burst), 0.0f, camera);
+    }
+    endStarGlows();
 }
 
 void unloadMeteoroids()

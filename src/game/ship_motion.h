@@ -15,6 +15,8 @@ public:
     // in this time, while a key is pressed, and once all are let go.
     static constexpr float speedUpSeconds = 0.25f;
     static constexpr float slowDownSeconds = 0.45f;
+    // How quickly a knock dies away, in the same way.
+    static constexpr float knockSeconds = 0.5f;
 
     // `wanted` is where the keys push, of length up to 1 (FreeCamera's
     // moveDirection); the velocity follows it for `seconds` of real time.
@@ -25,11 +27,16 @@ public:
     // and slides along it.
     void stopGoingAlong(Vec3 outward);
 
+    // Something far heavier struck the ship: it is thrown off at `velocity`,
+    // on top of its own, which dies away in a moment.
+    void knock(Vec3 velocity);
+
     // Stopped.
     void reset();
 
     Vec3 velocity() const;
 
 private:
-    Vec3 velocity_{};
+    Vec3 velocity_{}; // from the keys
+    Vec3 knock_{};    // from the last knock
 };

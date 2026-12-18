@@ -16,8 +16,9 @@ constexpr long long highest = 99'999'999;
 constexpr int digits = 8;
 } // namespace score
 
-// The points a meteoroid of `size` is worth when hit: 50 for a large one,
-// then 50 more for each size down, up to 250 for a tiny one.
+// The points a meteoroid of `size` is worth when hit, or broken if it takes
+// several hits: 500 for a colossal one, 200 for a huge one, 50 for a large
+// one, then 50 more for each size down, up to 250 for a tiny one.
 int pointsFor(MeteoroidSize size);
 
 // The same, for a ship `insideDefence` or not: half out of the defence sphere.

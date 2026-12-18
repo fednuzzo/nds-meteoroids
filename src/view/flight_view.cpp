@@ -611,6 +611,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         drawWind(flight.windStreaks(), view.eye);
     }
     // Last, since their light adds to everything behind them.
+    drawMeteoroidStrikes(flight.meteoroids(), flight.meteoroidField().bursts(), camera);
     drawWorldFalls(flight.meteoroids(), flight.impacts(), camera);
     drawLasers(flight.lasers(), flight.ship(), flight.shipPose(), camera);
     if (shipThere) {

@@ -11,6 +11,9 @@
 // as many times as the level of difficulty says; the last size of the
 // level, hit, simply vanishes. At "Normale" a large one gives two medium
 // ones, each medium one two normal ones, and a normal one hit is gone.
+// The hard ones always break, at any level, once hit enough times
+// (src/game/meteoroid_damage): a colossal one into two huge ones, a huge one
+// into two large ones.
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace meteoroid_split {
@@ -37,9 +40,9 @@ bool laserHits(Vec3 from, Vec3 to, const Meteoroid& meteoroid);
 // simply vanishes.
 bool breaksApart(MeteoroidSize size, Difficulty difficulty);
 
-// How many hits it takes to destroy a meteoroid of `size` and every piece
-// of it at `difficulty`: for a large one 3, 7, 15 or 31, from Facile to
-// Estrema.
+// How many meteoroids there are to break or destroy to be rid of one of
+// `size` and every piece of it at `difficulty`: for a large one 3, 7, 15 or
+// 31, from Facile to Estrema.
 int hitsToClear(MeteoroidSize size, Difficulty difficulty);
 
 // The pieces of `meteoroid` when it is hit at `difficulty`: two of the next

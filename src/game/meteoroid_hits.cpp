@@ -56,9 +56,9 @@ bool laserHits(Vec3 from, Vec3 to, const Meteoroid& meteoroid)
 
 bool breaksApart(MeteoroidSize size, Difficulty difficulty)
 {
-    // Large is the first size, so a level that splits n times breaks the
-    // first n sizes and lets the next one vanish.
-    return static_cast<int>(size) < splitsOf(difficulty);
+    // The hard ones always do. Then, from large on, a level that splits n
+    // times breaks n sizes and lets the next one vanish.
+    return static_cast<int>(size) - static_cast<int>(MeteoroidSize::Large) < splitsOf(difficulty);
 }
 
 std::vector<Meteoroid> splitOf(const Meteoroid& meteoroid, Difficulty difficulty, unsigned int seed)

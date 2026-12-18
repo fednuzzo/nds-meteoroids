@@ -26,5 +26,7 @@ bool bounce(Meteoroid& a, Meteoroid& b);
 // in on each other (the meteoroid coming at the sphere, or the sphere
 // running into the meteoroid), its way is mirrored on the sphere's surface
 // like a ball off a wall, it goes back to the speed of its size, and it is
-// pushed out just enough. Says whether it bounced.
+// pushed out just enough. A hard one (huge or colossal) goes on as if
+// nothing had happened: it is the sphere that must give way. Says whether
+// they knocked.
 bool bounceOffSphere(Meteoroid& meteoroid, Vec3 centre, float radius, Vec3 sphereVelocity = {});

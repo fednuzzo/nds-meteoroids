@@ -58,7 +58,12 @@ foot have got past. It shows while meteoroids are coming. Those that got past
 fall on the Moon, faster and faster, smaller and smaller, with fire behind
 them; in reach they can still be hit. Where they land they blow up and leave a
 crater with bright rays, larger for a larger meteoroid, red-hot for a while,
-with the sound of a deep, far explosion. "Opzioni" opens the options;
+with the sound of a deep, far explosion. Here two larger kinds come too, huge
+(100 metres) and colossal (180 metres): slower, and so hard that they take 4
+and 10 pairs of lasers to break, into two of the next size. Each hit lights up
+the rock and opens red-hot cracks, so one sees how near it is to bursting; then
+it scores 200 or 500 points. They do not budge on the shield: it is the ship
+that is thrown off. "Opzioni" opens the options;
 "Esci" closes the game. Esc does not close the game.
 
 The options are reached from the title and from the pause menu. They have three

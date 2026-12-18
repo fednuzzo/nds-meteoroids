@@ -389,13 +389,14 @@ TEST_CASE("a meteoroid that touches the shield in the field bounces off it, and 
     const int id = field.meteoroids()[0].id;
     const Vec3 shipAt{0.0f, 0.0f, 0.0f};
 
-    std::optional<Vec3> struck;
+    std::optional<MeteoroidField::Knock> struck;
     for (int i = 0; i < 5 * 60 && !struck; ++i) {
         field.update(frame, bounds);
         struck = field.bounceOffSphere(shipAt, 2.5f);
     }
     REQUIRE(struck.has_value());
-    REQUIRE_THAT(struck->z, WithinAbs(-1.0, 1e-3)); // from the side it came
+    REQUIRE_THAT(struck->towards.z, WithinAbs(-1.0, 1e-3)); // from the side it came
+    REQUIRE_FALSE(struck->unmoved);
     const Meteoroid* now = findById(field, id);
     REQUIRE(now != nullptr);
     REQUIRE(now->velocity.z < 0.0f); // turned back, whole

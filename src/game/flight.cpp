@@ -172,7 +172,13 @@ bool Flight::guardShip(float sceneSeconds, Difficulty difficulty)
     const Vec3 shipVelocity = motion_.velocity();
     if (shield_.charged()) {
         if (const auto struck = meteoroidField_.bounceOffSphere(shipAt, shield::radius, shipVelocity)) {
-            shield_.hit(*struck);
+            shield_.hit(struck->towards);
+            if (struck->unmoved) {
+                // Too heavy to turn away: it is the ship that is thrown off.
+                camera_.setPosition(keepInside(
+                    exploration_, camera_.position() - struck->towards * struck->overlap));
+                motion_.knock(struck->velocity - struck->towards * knockSpeed);
+            }
             return true;
         }
         return false;
@@ -383,6 +389,11 @@ int Flight::shotsFired() const
 int Flight::explosions() const
 {
     return explosions_;
+}
+
+int Flight::dents() const
+{
+    return meteoroidField_.dents();
 }
 
 int Flight::indicatorsReached() const

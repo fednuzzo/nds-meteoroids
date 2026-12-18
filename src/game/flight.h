@@ -65,6 +65,8 @@ public:
     static constexpr unsigned int firstMeteoroidSeed = 2084;
     // The rock of the meteoroid of the shield drill.
     static constexpr unsigned int drillMeteoroidSeed = 2086;
+    // How fast a hard meteoroid throws the ship off when it meets its shield.
+    static constexpr float knockSpeed = 24.0f;
 
     // A flight in `map`, whose stars and planets are made now: the ship at
     // its centre, and everything the map holds in its place.
@@ -113,6 +115,9 @@ public:
     // meteoroid a laser hit and one for the ship destroyed. The game plays
     // the explosion's sound for them (src/game/explosion_sound).
     int explosions() const;
+    // How many times a laser hit a hard meteoroid without breaking it in the
+    // last update: a quieter explosion (src/game/explosion_sound).
+    int dents() const;
     // How many indicators were reached in the last update: buoys found,
     // rings flown through and aliens hit. The game plays a ding for them
     // (src/game/objective_sound).

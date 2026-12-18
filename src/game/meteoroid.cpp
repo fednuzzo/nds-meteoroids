@@ -11,7 +11,7 @@
 
 namespace {
 
-constexpr std::array<float, meteoroidSizeCount> radii = {6.0f, 4.5f, 3.2f, 2.2f, 1.4f};
+constexpr std::array<float, meteoroidSizeCount> radii = {18.0f, 10.0f, 6.0f, 4.5f, 3.2f, 2.2f, 1.4f};
 
 // The rock's tints: one is chosen for each meteoroid, between grey and brown.
 constexpr Rgb greyRock{0.46f, 0.45f, 0.43f};
@@ -44,6 +44,27 @@ float radiusOf(MeteoroidSize size)
     return radii[static_cast<std::size_t>(size)];
 }
 
+namespace {
+
+int splitsOf(MeteoroidSize size)
+{
+    switch (size) {
+    case MeteoroidSize::Colossal:
+        return meteoroid_shape::colossalSplits;
+    case MeteoroidSize::Huge:
+        return meteoroid_shape::hugeSplits;
+    default:
+        return meteoroid_shape::splits;
+    }
+}
+
+} // namespace
+
+bool isHard(MeteoroidSize size)
+{
+    return size == MeteoroidSize::Colossal || size == MeteoroidSize::Huge;
+}
+
 MeteoroidShape makeMeteoroidShape(MeteoroidSize size, unsigned int seed)
 {
     using namespace meteoroid_shape;
@@ -63,11 +84,12 @@ MeteoroidShape makeMeteoroidShape(MeteoroidSize size, unsigned int seed)
 
     // Squashed a little along one axis of its own.
     const Vec3 squashAxis = randomDirection(random);
-    const float squash = leastSquash + (1.0f - leastSquash) * unit(random);
+    const float flattest = isHard(size) ? hardLeastSquash : leastSquash;
+    const float squash = flattest + (1.0f - flattest) * unit(random);
     const Rgb tint = blend(greyRock, brownRock, unit(random));
 
     const float radius = radiusOf(size);
-    const SphereMesh sphere = makeSphereMesh(splits);
+    const SphereMesh sphere = makeSphereMesh(splitsOf(size));
     MeteoroidShape shape;
     shape.triangles = sphere.triangles;
     for (const Vec3& direction : sphere.points) {
