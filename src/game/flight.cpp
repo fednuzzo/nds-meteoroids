@@ -262,6 +262,7 @@ void Flight::reset()
     meteoroidField_.clear();
     impacts_.clear();
     craters_.clear();
+    largestLanding_.reset();
     shield_.reset();
     shipLife_.reset();
     score_.reset();
@@ -423,6 +424,7 @@ std::optional<WorldGround> Flight::makeWorld() const
 
 void Flight::updateImpacts(float sceneSeconds)
 {
+    largestLanding_.reset();
     for (WorldImpact& impact : impacts_) {
         impact.seconds += sceneSeconds;
     }
@@ -433,7 +435,9 @@ void Flight::updateImpacts(float sceneSeconds)
     }
     const Vec3 worldCentre = placeOf(*map_.world, bounds_.centre).centre;
     for (const MeteoroidField::Landing& landing : meteoroidField_.landings()) {
-        const float radius = craterRadiusFor(radiusOf(landing.size));
+        const float size = radiusOf(landing.size);
+        largestLanding_ = std::max(size, largestLanding_.value_or(0.0f));
+        const float radius = craterRadiusFor(size);
         impacts_.push_back(
             {landing.at, normalized(landing.at - worldCentre), radius, landing.seed, 0.0f});
         craters_.push_back({landing.at, radius});
@@ -443,6 +447,11 @@ void Flight::updateImpacts(float sceneSeconds)
 const std::vector<WorldImpact>& Flight::impacts() const
 {
     return impacts_;
+}
+
+std::optional<float> Flight::largestLanding() const
+{
+    return largestLanding_;
 }
 
 const std::vector<WorldCrater>& Flight::craters() const

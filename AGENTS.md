@@ -137,7 +137,8 @@ title.
   MP3 kept in `assets/sounds/` too (decided in `NDS-METEOR-77`, ADR-13).
   A meteoroid hit by a laser and the ship destroyed sound an explosion,
   another short MP3 in `assets/sounds/` (decided in `NDS-METEOR-78`,
-  ADR-13). A buoy found and a ring flown through sound a ding, a short MP3
+  ADR-13); a meteoroid that falls on the world below sounds the same one,
+  deeper and quieter, louder the larger it is (`NDS-METEOR-110`). A buoy found and a ring flown through sound a ding, a short MP3
   in `assets/sounds/` as well (decided in `NDS-METEOR-79`, ADR-13). A
   victory screen, for now the one that closes the tutorial, plays a jingle
   once, another short MP3 in `assets/sounds/`, while the background music

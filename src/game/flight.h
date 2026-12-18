@@ -144,6 +144,10 @@ public:
     // (src/game/world_fall).
     const std::vector<WorldImpact>& impacts() const;
     const std::vector<WorldCrater>& craters() const;
+    // The radius of the largest meteoroid that hit that ground in the last
+    // update, if any did: the game plays a far explosion for it
+    // (src/game/explosion_sound).
+    std::optional<float> largestLanding() const;
     // Where each planet is at this moment of the scene's time.
     std::vector<PlanetPose> planetPoses() const;
     const std::vector<PlanetParticles>& planetParticles() const;
@@ -234,6 +238,7 @@ private:
     MeteoroidField meteoroidField_; // follows the scene's time
     std::vector<WorldImpact> impacts_;  // so do the blasts on the ground
     std::vector<WorldCrater> craters_;
+    std::optional<float> largestLanding_; // in the last update
     Shield shield_;                 // so does the shield
     ShipLife shipLife_;             // and whether the ship is there
     Score score_;

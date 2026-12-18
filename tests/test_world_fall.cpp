@@ -1,4 +1,5 @@
 #include "game/defended_world.h"
+#include "game/explosion_sound.h"
 #include "game/flight.h"
 #include "game/meteoroid_field.h"
 #include "game/meteoroid_hits.h"
@@ -274,4 +275,24 @@ TEST_CASE("without a world below nobody falls")
     }
     REQUIRE(flight.meteoroidField().passed() > 0);
     REQUIRE(flight.craters().empty());
+}
+
+TEST_CASE("each impact is heard once, louder for a larger meteoroid but always below one nearby")
+{
+    Flight flight(moonDefenceMap());
+    runFor(flight, frame);
+    flight.meteoroidFieldForTests().add(justPast(MeteoroidSize::Small, 5));
+    int heard = 0;
+    for (int i = 0; i < 60 * 15; ++i) {
+        flight.update(frame, frame, FlightInput{}, Difficulty::Easy);
+        if (const auto radius = flight.largestLanding()) {
+            ++heard;
+            REQUIRE(*radius == radiusOf(MeteoroidSize::Small));
+        }
+    }
+    REQUIRE(heard == 1);
+
+    REQUIRE(impactVolume(radiusOf(MeteoroidSize::Tiny)) > 0.1f);
+    REQUIRE(impactVolume(radiusOf(MeteoroidSize::Large)) > 2.0f * impactVolume(radiusOf(MeteoroidSize::Tiny)));
+    REQUIRE(impactVolume(100.0f) < explosionSound.volume);
 }

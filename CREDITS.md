@@ -62,7 +62,8 @@ repository to use or share it by itself; download it from Pixabay instead.
 - **Licence:** Pixabay Content License,
   <https://pixabay.com/service/license-summary/>
 - **Used as:** the explosion, when a laser hits a meteoroid and when the ship
-  is destroyed.
+  is destroyed; played deeper and quieter, when a meteoroid falls on the world
+  below.
 
 ### Ding
 
