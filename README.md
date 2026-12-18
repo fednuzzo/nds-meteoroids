@@ -101,13 +101,15 @@ right of the first gaze, has no edge: a blinding heart that frays into flames,
 streaming out of it all the time. Looking towards it dazzles, with a veil of
 light and rays, the more the straighter one looks, and the less the more of it
 is covered by a planet, a meteoroid or the ship. It is the only light of the scene; it lights the planets,
-made by code of two spheres: a smooth sea and an uneven land that rises above
-it. Four kinds come from the same recipe: an Earth, a rocky planet full of
-craters, a gas giant in bands and an icy planet with cracks. Three to five
-of them, always the Earth among them, make a small system: each turns very
+of four kinds. A rocky planet full of craters, a gas giant in bands and an icy
+planet with cracks are made by code of two spheres, a smooth one and an uneven
+one that rises above it, with a colour on each point. The Earth is a picture
+worked out by code and laid on a smooth ball: deep seas, continents with their
+climates, polar ice, veils and whirls of cloud, a thin blue edge of air and, by
+night, the lights of the cities. Three to five of them, always the Earth among them, make a small system: each turns very
 slowly on itself and goes very slowly round the centre on an orbit of its own,
-and orbits never meet. Clouds, banks of soft puffs, veil the Earth and the
-gas giant and turn with them; one or two planets have a thin ring of dust,
+and orbits never meet. Clouds, banks of soft puffs, veil the gas giant and
+turn with it; one or two planets have a thin ring of dust,
 never wide enough to reach another planet. They follow the scene's clock too.
 Planets, sun and stars are backdrop: they all lie far beyond the exploration
 sphere (planets between 480 and 1320 units from the centre, the sun at 1800,

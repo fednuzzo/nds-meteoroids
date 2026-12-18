@@ -8,8 +8,8 @@
 #include <vector>
 
 // Clouds and dust round the planets of the system, few enough not to slow
-// the game. Clouds float just above the Earth and the gas giant, in banks
-// of soft puffs that veil the ground; a ring of dust, small soft lights,
+// the game. Clouds float just above the gas giant, in banks of soft puffs
+// that veil it (the Earth's are part of its picture, src/game/earth_surface); a ring of dust, small soft lights,
 // lies on the equator of one or two planets.
 // Plain C++: no raylib here, so it can be tested without a window.
 //
@@ -41,15 +41,13 @@ struct PlanetParticles {
 namespace planet_particles {
 
 // A cloud is a bank of puffs gathered round one place.
-constexpr int earthCloudBanks = 35;
 constexpr int gasCloudBanks = 20;
 constexpr int puffsPerBank = 6;
 constexpr int ringDust = 200;
 constexpr int mostRings = 2;
-// The most particles a system can have: two Earths and a gas giant with
-// clouds, and two rings. Under a thousand.
-constexpr int mostParticles =
-    (2 * earthCloudBanks + gasCloudBanks) * puffsPerBank + mostRings * ringDust;
+// The most particles a system can have: a gas giant with clouds, and two
+// rings. Under a thousand.
+constexpr int mostParticles = gasCloudBanks * puffsPerBank + mostRings * ringDust;
 
 // A ring's edges, as many times the planet's radius.
 constexpr float ringInnerEdge = 1.4f;

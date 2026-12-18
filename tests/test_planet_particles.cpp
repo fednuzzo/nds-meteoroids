@@ -45,7 +45,7 @@ TEST_CASE("the same seed gives the same clouds and rings")
     }
 }
 
-TEST_CASE("only the Earth and the gas giant have clouds, just above their ground")
+TEST_CASE("only the gas giant has clouds of puffs, just above its ground")
 {
     for (unsigned int seed = 0; seed < seedCount; ++seed) {
         const std::vector<PlanetPlan> plans = planPlanetSystem(seed, inView);
@@ -61,7 +61,7 @@ TEST_CASE("only the Earth and the gas giant have clouds, just above their ground
                 REQUIRE(height > 1.0f);
                 REQUIRE(height < 1.1f);
             }
-            const bool cloudy = plans[i].kind == PlanetKind::Earth || plans[i].kind == PlanetKind::Gas;
+            const bool cloudy = plans[i].kind == PlanetKind::Gas; // the Earth's are in its picture
             REQUIRE((clouds > 0) == cloudy);
         }
     }
@@ -69,7 +69,7 @@ TEST_CASE("only the Earth and the gas giant have clouds, just above their ground
 
 TEST_CASE("clouds stand above the highest ground")
 {
-    for (PlanetKind kind : {PlanetKind::Earth, PlanetKind::Gas}) {
+    for (PlanetKind kind : {PlanetKind::Gas}) {
         PlanetPlan plan = earthAt(20.0f);
         plan.kind = kind;
         const Planet planet = makePlanet(recipeFor(kind), {}, plan.radius, plan.surfaceSeed, 3);

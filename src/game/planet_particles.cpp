@@ -13,7 +13,6 @@ using namespace planet_particles;
 
 constexpr float fullTurn = 6.28318531f;
 
-const Rgb earthCloud{1.0f, 1.0f, 1.0f};
 const Rgb gasCloud{1.0f, 0.94f, 0.82f};
 const Rgb dust{0.86f, 0.78f, 0.62f};
 
@@ -57,10 +56,9 @@ float highestGround(PlanetKind kind)
 int cloudBanksOf(PlanetKind kind)
 {
     switch (kind) {
-    case PlanetKind::Earth:
-        return earthCloudBanks;
     case PlanetKind::Gas:
         return gasCloudBanks;
+    case PlanetKind::Earth: // in its picture
     case PlanetKind::Rocky:
     case PlanetKind::Ice:
         return 0;
@@ -92,7 +90,6 @@ void addClouds(std::mt19937& random, const PlanetPlan& plan, std::vector<Particl
     }
     const Noise patches(plan.surfaceSeed + 7u);
     const float height = plan.radius * (1.0f + highestGround(plan.kind) + cloudHeight);
-    const Rgb colour = plan.kind == PlanetKind::Gas ? gasCloud : earthCloud;
 
     int made = 0;
     for (int tries = 0; made < banks && tries < 100 * banks; ++tries) {
@@ -100,7 +97,7 @@ void addClouds(std::mt19937& random, const PlanetPlan& plan, std::vector<Particl
         if (patches.fractal(direction * cloudNoiseFrequency, cloudNoiseOctaves) < cloudThreshold) {
             continue; // clear sky here
         }
-        addBank(random, plan, direction, height, colour, particles);
+        addBank(random, plan, direction, height, gasCloud, particles);
         ++made;
     }
 }
