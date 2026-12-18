@@ -6,6 +6,7 @@
 #include "game/explosion_sound.h"
 #include "game/laser_sound.h"
 #include "game/objective_sound.h"
+#include "game/maps_screen.h"
 #include "game/menu_sound.h"
 #include "game/mission_scene.h"
 #include "game/now_playing.h"
@@ -34,6 +35,7 @@
 #include "view/star_glow.h"
 #include "view/studio_badge_view.h"
 #include "view/title_screen_view.h"
+#include "view/world_view.h"
 
 #include <cstdlib>
 #include <ctime>
@@ -287,6 +289,8 @@ int main()
     // and kept for the campaign (the options keep their own), then the
     // briefing of its first mission, the tutorial.
     DifficultyScreen difficultyScreen;
+    // The menu behind "Debug": the maps the debug scene can open in.
+    MapsScreen mapsScreen(debugMaps());
     BriefingScreen briefingScreen(tutorialBriefing());
     // The screen that closes the tutorial (NDS-METEOR-89).
     BriefingScreen debriefingScreen(tutorialDebriefing(), BriefingScreen::backToTitleEntry);
@@ -468,6 +472,15 @@ int main()
                 }
                 break;
             }
+            case Screen::ChooseMap: {
+                titleScreen.update(GetFrameTime(), MenuInput{});
+                const MenuInput menuInput = readMenuInput();
+                clickIfUsed(menuInput);
+                const MapChoice choice = mapsScreen.update(menuInput);
+                screenInput.mapChosen = choice == MapChoice::Chosen;
+                screenInput.mapBack = choice == MapChoice::Back;
+                break;
+            }
             case Screen::ChooseDifficulty: {
                 // The title's stars keep flying behind.
                 titleScreen.update(GetFrameTime(), MenuInput{});
@@ -534,20 +547,23 @@ int main()
             // The map left behind goes first, so there are never two.
             if (debugScene || missionScene) {
                 unloadPlanets();
+                unloadWorld();
                 unloadMeteoroids();
                 debugScene.reset();
                 missionScene.reset();
             }
             if (screen == Screen::Debug) {
-                debugScene.emplace(settings.interfaceOptions);
+                debugScene.emplace(settings.interfaceOptions, mapsScreen.selected());
                 debugScene->setDifficulty(settings.difficulty);
                 loadPlanets(debugScene->planets());
+                loadWorld(debugScene->flight().makeWorld());
             } else if (screen == Screen::Mission) {
                 missionScene.emplace(tutorialMap());
                 missionScene->start(
                     tutorialMission(missionScene->flight().bounds().centre, campaignDifficulty),
                     campaignDifficulty);
                 loadPlanets(missionScene->flight().planets());
+                loadWorld(missionScene->flight().makeWorld());
             }
         }
 
@@ -569,6 +585,11 @@ int main()
             break;
         case Screen::Debug:
             drawDebugScene(*debugScene, !options.isOpen());
+            break;
+        case Screen::ChooseMap:
+            drawTitleScreen(titleScreen, false);
+            drawMenuWithHeading(MapsScreen::headingText, mapsScreen.menu(),
+                UiScale(GetScreenHeight()));
             break;
         case Screen::ChooseDifficulty:
             drawTitleScreen(titleScreen, false);
@@ -614,6 +635,7 @@ int main()
     CloseAudioDevice();
     if (debugScene || missionScene) {
         unloadPlanets();
+        unloadWorld();
         unloadMeteoroids();
     }
     unloadShield();

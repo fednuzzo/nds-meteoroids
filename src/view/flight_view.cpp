@@ -15,6 +15,7 @@
 #include "star_glow.h"
 #include "sun_view.h"
 #include "wind_view.h"
+#include "world_view.h"
 
 #include "raylib.h"
 #include "rlgl.h"
@@ -323,6 +324,16 @@ void drawDistantStars(const std::vector<DistantStar>& stars, float starRadius, f
     endStarGlows();
 }
 
+// Whatever is drawn from now on goes in front of what was drawn so far: the
+// picture stays, only its depth is forgotten.
+void forgetDepth()
+{
+    rlDrawRenderBatchActive();
+    rlColorMask(false, false, false, false);
+    rlClearScreenBuffers();
+    rlColorMask(true, true, true, true);
+}
+
 // The flash where the ship was destroyed: a white heart in a large orange
 // glow, its light added to the scene, gone in ship_life::flashSeconds.
 void drawWreckFlash(const ShipLife& life, const Camera3D& camera)
@@ -533,9 +544,8 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     // How far the ship is from the defence sphere's centre: the arrow and
     // the boldness of the sphere's circles follow it.
     const float shipDistance = length(flight.shipPose().position - flight.bounds().centre);
-    // The sky is far away: the scene is drawn out to the farthest stars,
-    // and from a little nearer than raylib would, for more depth precision.
-    rlSetClipPlanes(Flight::nearestDrawn, flight.map().farthestDrawn);
+    // First the backdrop, out to the farthest stars...
+    rlSetClipPlanes(Flight::nearestBackdrop, flight.map().farthestDrawn);
     BeginMode3D(camera);
     if (toggles.distantStars) {
         drawDistantStars(flight.distantStars(), flight.map().distantStarRadius,
@@ -550,6 +560,15 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
         drawPlanetParticles(flight.planets(), poses, flight.planetParticles(),
             flight.light(), camera);
     }
+    // Not an option: the world to defend, if the map has one. It hides the
+    // sky behind its horizon.
+    drawWorld();
+    EndMode3D();
+
+    // ...then, in front of it all, what is near the ship.
+    forgetDepth();
+    rlSetClipPlanes(Flight::nearestDrawn, flight.map().farthestDrawn);
+    BeginMode3D(camera);
     drawMeteoroids(flight.meteoroids(), flight.light());
     if (toggles.buoys) {
         drawBuoyFrames(flight.buoys());

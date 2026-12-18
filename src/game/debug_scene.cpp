@@ -1,12 +1,15 @@
 #include "debug_scene.h"
 
+#include <utility>
+
 DebugScene::DebugScene()
     : DebugScene(DebugToggles{})
 {
 }
 
-DebugScene::DebugScene(const DebugToggles& options)
-    : toggles_(options)
+DebugScene::DebugScene(const DebugToggles& options, SpaceMap map)
+    : flight_(std::move(map))
+    , toggles_(options)
 {
 }
 
@@ -106,6 +109,9 @@ Objective DebugScene::objective() const
     }
     const Buoys& buoys = flight_.buoys();
     Objective objective;
+    if (buoys.buoys().empty()) {
+        return objective;
+    }
     objective.name = "Guardati intorno";
     objective.description = "Individua i 4 indicatori muovendo il mouse";
     objective.counterLabel = "Indicatori individuati";

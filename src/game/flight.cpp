@@ -1,12 +1,16 @@
 #include "flight.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 Flight::Flight(SpaceMap map)
     : map_(std::move(map))
 {
     camera_.setPosition(bounds_.centre);
+    if (map_.world) {
+        meteoroidField_.comeFromTheSky();
+    }
     stageMap();
 }
 
@@ -374,6 +378,40 @@ int Flight::explosions() const
 int Flight::indicatorsReached() const
 {
     return indicatorsReached_;
+}
+
+std::vector<SystemPlanet> Flight::makeSkyOf(const SpaceMap& map)
+{
+    const Vec3 centre = map.defence.centre;
+    if (!map.world) {
+        return makePlanetSystem(centre, map.planetSystemSeed, normalized(map.earthTowards));
+    }
+    // Each one just beyond the horizon of the world below, as large as it
+    // must be to look as wide as the map says, and as good as still.
+    std::vector<SystemPlanet> planets;
+    for (const SkyPlanet& body : map.skyPlanets) {
+        PlanetPlan plan;
+        plan.kind = body.kind;
+        plan.surfaceSeed = body.seed;
+        plan.orbit.distance = 1.2f * horizonDistance(*map.world);
+        plan.radius = plan.orbit.distance * std::sin(body.acrossDegrees * 0.5f * 3.14159265f / 180.0f);
+        plan.orbit.start = normalized(body.towards);
+        plan.orbit.axis = normalized(cross(plan.orbit.start, Vec3{0.0f, 1.0f, 0.0f}));
+        plan.orbit.periodSeconds = 1e9f;
+        plan.spin.periodSeconds = planet_system::longestSpinSeconds;
+        planets.push_back({plan, makePlanet(recipeFor(plan.kind),
+                                     centre + plan.orbit.start * plan.orbit.distance, plan.radius,
+                                     plan.surfaceSeed)});
+    }
+    return planets;
+}
+
+std::vector<WorldSlice> Flight::makeWorld() const
+{
+    if (!map_.world) {
+        return {};
+    }
+    return makeWorldCap(*map_.world, bounds_.centre, map_.sunTowards);
 }
 
 SceneLight Flight::sceneLight(const SpaceMap& map)

@@ -69,6 +69,24 @@ MeteoroidField::MeteoroidField(unsigned int seed)
 {
 }
 
+void MeteoroidField::comeFromTheSky()
+{
+    fromTheSky_ = true;
+}
+
+Vec3 MeteoroidField::skyDirection()
+{
+    using namespace meteoroid_field;
+    constexpr float degrees = 3.14159265f / 180.0f;
+    std::uniform_real_distribution<float> height(std::sin(lowestBirthDegrees * degrees),
+        std::sin(highestBirthDegrees * degrees));
+    std::normal_distribution<float> around(0.0f, birthSpreadDegrees * degrees);
+    const float up = height(random_);
+    const float level = std::sqrt(1.0f - up * up);
+    const float turn = around(random_);
+    return {level * std::sin(turn), up, -level * std::cos(turn)};
+}
+
 void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
@@ -84,7 +102,7 @@ void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayF
     Vec3 start{};
     for (int attempt = 0; attempt < birthTries; ++attempt) {
         const float offset = farthestOffset * std::sqrt(unit(random_)); // even over the disc
-        direction = randomDirection(random_);
+        direction = fromTheSky_ ? skyDirection() * -1.0f : randomDirection(random_);
         const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
         // Born on its path where it is farDistance from the centre, coming in.
         const float before = std::sqrt(farDistance * farDistance - offset * offset);
@@ -108,7 +126,8 @@ void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
     // right beside its target.
     Vec3 start{};
     for (int attempt = 0; attempt < meteoroid_field::birthTries; ++attempt) {
-        start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
+        const Vec3 from = fromTheSky_ ? skyDirection() : randomDirection(random_);
+        start = bounds.centre + from * meteoroid_field::farDistance;
         if (length(start - target) >= meteoroid_field::clearOfShipAtBirth) {
             break;
         }

@@ -60,6 +60,7 @@ add_library(meteoroids_logic STATIC
     src/game/buoy.cpp
     src/game/debug_panel.cpp
     src/game/debug_scene.cpp
+    src/game/defended_world.cpp
     src/game/difficulty.cpp
     src/game/difficulty_screen.cpp
     src/game/distant_stars.cpp
@@ -67,6 +68,7 @@ add_library(meteoroids_logic STATIC
     src/game/free_camera.cpp
     src/game/laser_look.cpp
     src/game/lasers.cpp
+    src/game/maps_screen.cpp
     src/game/menu.cpp
     src/game/menu_layout.cpp
     src/game/menu_sound.cpp
@@ -210,6 +212,7 @@ add_executable(meteoroids MACOSX_BUNDLE WIN32
     src/view/sun_view.cpp
     src/view/title_screen_view.cpp
     src/view/wind_view.cpp
+    src/view/world_view.cpp
 )
 target_link_libraries(meteoroids PRIVATE meteoroids_logic raylib)
 
@@ -315,6 +318,7 @@ add_executable(meteoroids_tests
     tests/test_debug_panel.cpp
     tests/test_debug_scene.cpp
     tests/test_debug_toggles.cpp
+    tests/test_defended_world.cpp
     tests/test_difficulty.cpp
     tests/test_difficulty_screen.cpp
     tests/test_distant_stars.cpp
@@ -322,6 +326,7 @@ add_executable(meteoroids_tests
     tests/test_free_camera.cpp
     tests/test_laser_look.cpp
     tests/test_lasers.cpp
+    tests/test_maps_screen.cpp
     tests/test_menu.cpp
     tests/test_menu_layout.cpp
     tests/test_menu_sound.cpp

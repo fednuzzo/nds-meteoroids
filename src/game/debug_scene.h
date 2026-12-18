@@ -51,15 +51,17 @@ enum class DebugSceneRequest {
 // its options (src/game/options_screen); the scene shows what they say.
 //
 // It is played in a map of its own (src/game/space_map, debugMap), which
-// holds the elements under test.
+// holds the elements under test, or in any other map to be tried, chosen in
+// the menu behind "Debug" (src/game/maps_screen).
 class DebugScene {
 public:
     static constexpr const char* labelText = "SCENA DI DEBUG";
 
     // A scene with everything shown.
     DebugScene();
-    // A scene starting with the options given, such as the saved ones.
-    explicit DebugScene(const DebugToggles& options);
+    // A scene starting with the options given, such as the saved ones, in
+    // `map`: the test bench, or any other map to try with the same tools.
+    explicit DebugScene(const DebugToggles& options, SpaceMap map = debugMap());
 
     // Advances the scene by `seconds` of real time with this frame's input,
     // and says whether the player asked to go back to the title.
@@ -115,7 +117,8 @@ public:
     const Bonuses& bonuses() const;
     // What the objectives' panel shows: the objective of the micro mission
     // under way while the tutorial runs; otherwise a trial one, find the
-    // four buoys, counted as they are found, reached when all four are.
+    // four buoys, counted as they are found, reached when all four are. In
+    // a map without buoys there is none, and its name is empty.
     Objective objective() const;
     // The meteoroids, to be moved about by the tests: never by the game.
     MeteoroidField& meteoroidFieldForTests();
@@ -142,7 +145,7 @@ public:
     bool isMouseCaptured() const;
 
 private:
-    Flight flight_{debugMap()};
+    Flight flight_;
     SceneClock clock_;
     DebugToggles toggles_;
     Difficulty difficulty_ = Difficulty::Normal;

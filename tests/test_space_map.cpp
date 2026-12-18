@@ -98,3 +98,45 @@ TEST_CASE("starting over puts the ship and what the map holds back in place")
     REQUIRE(flight.buoys().buoys().size() == 1); // the map's again
     REQUIRE_FALSE(flight.missionDirector().has_value());
 }
+
+TEST_CASE("in the defence of the Moon the sky lies beyond its horizon, the Earth over it")
+{
+    const SpaceMap map = moonDefenceMap();
+    REQUIRE(map.world.has_value());
+    const float horizon = horizonDistance(*map.world);
+    REQUIRE(map.sunDistance > horizon);
+    REQUIRE(map.distantStarRadius > map.sunDistance);
+    REQUIRE(map.farthestDrawn > map.distantStarRadius + map.explorationRadius);
+
+    const Flight flight(map);
+    REQUIRE(flight.planets().size() == 1);
+    const PlanetPose earth = flight.planetPoses()[0];
+    REQUIRE(flight.planets()[0].plan.kind == PlanetKind::Earth);
+    REQUIRE(length(earth.centre) > horizon);
+    REQUIRE(normalized(earth.centre).y > 0.0f);  // over the horizon
+    REQUIRE(normalized(earth.centre).z < -0.8f); // ahead on entering
+    REQUIRE_FALSE(flight.makeWorld().empty());
+    REQUIRE(Flight(debugMap()).makeWorld().empty());
+}
+
+TEST_CASE("in the defence of the Moon the meteoroids come from the sky, never from the Moon")
+{
+    Flight flight(moonDefenceMap());
+    int ahead = 0;
+    int born = 0;
+    int lastId = 0;
+    for (int frame = 0; frame < 60 * 240; ++frame) {
+        flight.update(0.0f, 1.0f / 60.0f, FlightInput{}, Difficulty::Extreme);
+        for (const Meteoroid& meteoroid : flight.meteoroids()) {
+            if (meteoroid.id <= lastId || meteoroid.size != MeteoroidSize::Large) {
+                continue;
+            }
+            lastId = meteoroid.id;
+            ++born;
+            REQUIRE(normalized(meteoroid.position).y > -0.25f);
+            ahead += meteoroid.position.z < 0.0f ? 1 : 0;
+        }
+    }
+    REQUIRE(born > 30);
+    REQUIRE(ahead > 2 * (born - ahead)); // most of them ahead
+}
