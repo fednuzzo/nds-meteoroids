@@ -69,27 +69,41 @@ MeteoroidField::MeteoroidField(unsigned int seed)
 {
 }
 
-void MeteoroidField::comeFromTheSky()
+void MeteoroidField::comeDown(const DefenceCorridor& corridor)
 {
-    fromTheSky_ = true;
+    corridor_ = corridor;
 }
 
-Vec3 MeteoroidField::skyDirection()
+CorridorPath MeteoroidField::wayIn(std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
-    constexpr float degrees = 3.14159265f / 180.0f;
-    std::uniform_real_distribution<float> height(std::sin(lowestBirthDegrees * degrees),
-        std::sin(highestBirthDegrees * degrees));
-    std::normal_distribution<float> around(0.0f, birthSpreadDegrees * degrees);
-    const float up = height(random_);
-    const float level = std::sqrt(1.0f - up * up);
-    const float turn = around(random_);
-    return {level * std::sin(turn), up, -level * std::cos(turn)};
+    CorridorPath path = pathDown(*corridor_, random_, farDistance);
+    // With the ship up there, it comes from farther still.
+    if (awayFrom && length(path.start - *awayFrom) < clearOfShipAtBirth) {
+        path.start = path.start - path.direction * clearOfShipAtBirth;
+    }
+    return path;
+}
+
+Meteoroid& MeteoroidField::launch(Vec3 start, Vec3 direction)
+{
+    const MeteoroidSize size = MeteoroidSize::Large;
+    Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
+    meteoroid.velocity = direction * speedOf(size);
+    meteoroid.visibility = 0.0f;
+    meteoroids_.push_back(meteoroid);
+    ++nextId_;
+    return meteoroids_.back();
 }
 
 void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayFrom)
 {
     using namespace meteoroid_field;
+    if (corridor_) {
+        const CorridorPath path = wayIn(awayFrom);
+        launch(path.start, path.direction);
+        return;
+    }
     std::uniform_real_distribution<float> unit(0.0f, 1.0f);
     const float radius = bounds.radius;
 
@@ -102,7 +116,7 @@ void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayF
     Vec3 start{};
     for (int attempt = 0; attempt < birthTries; ++attempt) {
         const float offset = farthestOffset * std::sqrt(unit(random_)); // even over the disc
-        direction = fromTheSky_ ? skyDirection() * -1.0f : randomDirection(random_);
+        direction = randomDirection(random_);
         const Vec3 closest = bounds.centre + sideways(direction, random_) * offset;
         // Born on its path where it is farDistance from the centre, coming in.
         const float before = std::sqrt(farDistance * farDistance - offset * offset);
@@ -111,34 +125,25 @@ void MeteoroidField::spawn(const BoundsSphere& bounds, std::optional<Vec3> awayF
             break;
         }
     }
-    const MeteoroidSize size = MeteoroidSize::Large;
-
-    Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
-    meteoroid.velocity = direction * speedOf(size);
-    meteoroid.visibility = 0.0f;
-    meteoroids_.push_back(meteoroid);
-    ++nextId_;
+    launch(start, direction);
 }
 
 void MeteoroidField::spawnAimedAt(const BoundsSphere& bounds, Vec3 target)
 {
     // Born as far out as the others, from anywhere round the sphere, but not
-    // right beside its target.
+    // right beside its target; or over the corridor, like all the others.
     Vec3 start{};
-    for (int attempt = 0; attempt < meteoroid_field::birthTries; ++attempt) {
-        const Vec3 from = fromTheSky_ ? skyDirection() : randomDirection(random_);
-        start = bounds.centre + from * meteoroid_field::farDistance;
-        if (length(start - target) >= meteoroid_field::clearOfShipAtBirth) {
-            break;
+    if (corridor_) {
+        start = wayIn(target).start;
+    } else {
+        for (int attempt = 0; attempt < meteoroid_field::birthTries; ++attempt) {
+            start = bounds.centre + randomDirection(random_) * meteoroid_field::farDistance;
+            if (length(start - target) >= meteoroid_field::clearOfShipAtBirth) {
+                break;
+            }
         }
     }
-    const MeteoroidSize size = MeteoroidSize::Large;
-    Meteoroid meteoroid = makeMeteoroid(nextId_, size, static_cast<unsigned int>(random_()), start);
-    meteoroid.velocity = normalized(target - start) * speedOf(size);
-    meteoroid.visibility = 0.0f;
-    meteoroid.aimed = true;
-    meteoroids_.push_back(meteoroid);
-    ++nextId_;
+    launch(start, normalized(target - start)).aimed = true;
 }
 
 void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficulty difficulty,
@@ -159,9 +164,14 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
     if (spawning && sinceSpawn_ >= meteoroidSpawnSecondsOf(difficulty)
         && large < mostLargeMeteoroidsOf(difficulty)) {
         std::uniform_real_distribution<float> chance(0.0f, 1.0f);
-        const float share = ship
-            ? aimedShareAt(length(*ship - bounds.centre), bounds.radius, explorationRadius)
-            : 0.0f;
+        float share = 0.0f;
+        if (ship) {
+            // How far the ship has strayed, measured as from the sphere.
+            const float shipDistance = corridor_
+                ? bounds.radius + distanceFromCorridor(*corridor_, *ship)
+                : length(*ship - bounds.centre);
+            share = aimedShareAt(shipDistance, bounds.radius, explorationRadius);
+        }
         if (chance(random_) < share) {
             spawnAimedAt(bounds, *ship);
         } else {
@@ -194,11 +204,14 @@ void MeteoroidField::update(float seconds, const BoundsSphere& bounds, Difficult
             meteoroid.entered = true;
         }
 
-        // Out the other side: once in, now wholly outside the sphere, flying
+        // Down the corridor, or out the other side: once in, now wholly outside the sphere, flying
         // away from it. A piece born outside and going away never entered.
         const bool goingAway = dot(fromCentre, meteoroid.velocity) > 0.0f;
-        if (meteoroid.entered && !meteoroid.gotPast && goingAway
-            && distance > bounds.radius + radiusOf(meteoroid.size)) {
+        const float size = radiusOf(meteoroid.size);
+        const bool out = corridor_
+            ? pastCorridor(*corridor_, meteoroid.position, meteoroid.velocity, size)
+            : meteoroid.entered && goingAway && distance > bounds.radius + size;
+        if (out && !meteoroid.gotPast) {
             meteoroid.gotPast = true;
             ++passed_;
         }

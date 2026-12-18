@@ -18,7 +18,7 @@ struct DebugPanelData {
     float pitchDegrees = 0.0f; // 0 looks level; positive is up
     float distanceFromCentre = 0.0f;
     float explorationRadius = 0.0f; // how far from the centre the ship can go
-    float defenceRadius = 0.0f;     // the sphere the meteoroids cross
+    bool insideDefence = true;      // in the sphere, or corridor, they cross
     bool mouseCaptured = true;
     bool timePaused = false;
     bool timeSlowMotion = false;

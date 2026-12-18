@@ -2,6 +2,7 @@
 
 #include "bonus.h"
 #include "bounds_sphere.h"
+#include "defence_corridor.h"
 #include "defended_world.h"
 #include "planet_recipe.h"
 #include "ring_gate.h"
@@ -37,9 +38,11 @@ struct SpaceMap {
     // How far from the centre the ship can fly: the exploration sphere.
     float explorationRadius = 200.0f;
 
-    // A map of defence has a world to protect, under the battle; the
-    // meteoroids then come from the sky on the other side of it.
+    // A map of defence has a world to protect, under the battle...
     std::optional<DefendedWorld> world;
+    // ...and, in place of the defence sphere, the corridor the meteoroids
+    // fall along towards it.
+    std::optional<DefenceCorridor> corridor;
     // The planets in its sky, set one by one.
     std::vector<SkyPlanet> skyPlanets;
 

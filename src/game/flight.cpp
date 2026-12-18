@@ -8,8 +8,8 @@ Flight::Flight(SpaceMap map)
     : map_(std::move(map))
 {
     camera_.setPosition(bounds_.centre);
-    if (map_.world) {
-        meteoroidField_.comeFromTheSky();
+    if (map_.corridor) {
+        meteoroidField_.comeDown(*map_.corridor);
     }
     stageMap();
 }
@@ -113,6 +113,7 @@ void Flight::update(float realSeconds, float sceneSeconds, const FlightInput& in
     }
 
     glare_.update(wantedGlare(), realSeconds);
+    signal_.update(map_.corridor && meteoroidsComing(), sceneSeconds);
 
     // Last, the mission under way counts what was reached in this step
     // (buoys, rings, aliens, meteoroid hits, the shield drill), and moves on
@@ -266,6 +267,7 @@ void Flight::reset()
     awaitingReturn_ = false;
     notice_.stop();
     glare_.reset();
+    signal_.reset();
     elapsed_ = 0.0f;
 }
 
@@ -563,8 +565,22 @@ const ShipLife& Flight::shipLife() const
     return shipLife_;
 }
 
+bool Flight::meteoroidsComing() const
+{
+    const std::vector<Meteoroid>& all = meteoroidField_.meteoroids();
+    return std::any_of(all.begin(), all.end(), [](const Meteoroid& m) { return !m.gotPast; });
+}
+
+float Flight::corridorStrength() const
+{
+    return signal_.strength();
+}
+
 bool Flight::shipInsideDefence() const
 {
+    if (map_.corridor) {
+        return insideCorridor(*map_.corridor, shipPose().position);
+    }
     return length(shipPose().position - bounds_.centre) <= bounds_.radius;
 }
 

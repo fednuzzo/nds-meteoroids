@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bounds_sphere.h"
+#include "defence_corridor.h"
 #include "difficulty.h"
 #include "lasers.h"
 #include "meteoroid.h"
@@ -19,6 +20,8 @@
 // The lasers break them apart (src/game/meteoroid_hits): the pieces fly on
 // like the others, and those that come out of the sphere count as past too.
 // Two that touch bounce off each other, whole.
+// In a map of defence they come down a corridor instead, and those that go
+// out below it have got past (src/game/defence_corridor).
 // Plain C++: no raylib here, so it can be tested without a window.
 
 namespace meteoroid_field {
@@ -50,12 +53,6 @@ constexpr float fadeDistance = 60.0f;
 // How fast a slow meteoroid of the tutorial flies, and its pieces, whatever
 // their size (NDS-METEOR-84): slow enough to follow and to hit.
 constexpr float slowSpeed = 3.0f;
-// In a map of defence the meteoroids are born only on the side of the sky:
-// this high over the level, in degrees, and round the front as a bell curve
-// this wide: most of them ahead, some from the sides, a few from behind.
-constexpr float lowestBirthDegrees = 5.0f;
-constexpr float highestBirthDegrees = 60.0f;
-constexpr float birthSpreadDegrees = 60.0f;
 } // namespace meteoroid_field
 
 // How fast a meteoroid of `size` flies, in units per second of scene time:
@@ -79,9 +76,9 @@ class MeteoroidField {
 public:
     explicit MeteoroidField(unsigned int seed = 4900);
 
-    // From now on they are born only in the sky, over the level and mostly
-    // ahead (towards -Z), as in a map with a world to defend below.
-    void comeFromTheSky();
+    // From now on they all come from over the top of `corridor` and fall
+    // along it, or from there straight for the ship.
+    void comeDown(const DefenceCorridor& corridor);
 
     // Moves everything on for `seconds` of the scene's time: a new large
     // meteoroid as often as `difficulty` says while there is room, some of
@@ -134,11 +131,13 @@ public:
     void clear();
 
 private:
-    // Where in the sky the next one comes from: a direction from the centre.
-    Vec3 skyDirection();
+    // A large one on its way into the corridor, not near `awayFrom`.
+    CorridorPath wayIn(std::optional<Vec3> awayFrom);
+    // Puts a large one in flight, born now and not yet seen.
+    Meteoroid& launch(Vec3 start, Vec3 direction);
 
     std::mt19937 random_;
-    bool fromTheSky_ = false;
+    std::optional<DefenceCorridor> corridor_; // in a map of defence
     std::vector<Meteoroid> meteoroids_;
     static constexpr float longAgo = 1000.0f;
     float sinceSpawn_ = longAgo; // so the first comes at once
