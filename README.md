@@ -364,7 +364,8 @@ open build/ModelViewer.app
 
 The window has the ship in the middle of a grid in metres. Drag or use the
 arrows to turn it, the wheel to zoom, L for its net of lines, Space to compare
-with the version before, S to bring the sun behind you, R to start over. Leave
+with the version before, S to bring the sun behind you, G to see it
+as in the game, R to start over. Leave
 it open: each time the code of a model changes, run the second command again
 and the window shows the new shape, from where you were looking. If the code
 does not build, the last good shape stays.

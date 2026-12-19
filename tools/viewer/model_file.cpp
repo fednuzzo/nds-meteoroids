@@ -7,7 +7,7 @@
 
 namespace {
 
-constexpr const char* firstLine = "meteoroids-model 1";
+constexpr const char* firstLine = "meteoroids-model 2";
 
 std::optional<std::string> readAll(const std::filesystem::path& path)
 {
@@ -33,8 +33,10 @@ std::string toText(const ModelMesh& model)
         const Vec3& p = model.points[i];
         const Vec3& n = model.normals[i];
         const Rgb& c = model.colours[i];
+        const Rgb g = i < model.glows.size() ? model.glows[i] : Rgb{};
         text << p.x << ' ' << p.y << ' ' << p.z << ' ' << n.x << ' ' << n.y << ' ' << n.z << ' '
-             << c.red << ' ' << c.green << ' ' << c.blue << '\n';
+             << c.red << ' ' << c.green << ' ' << c.blue << ' ' << g.red << ' ' << g.green << ' '
+             << g.blue << '\n';
     }
     for (const auto& [a, b, c] : model.triangles) {
         text << a << ' ' << b << ' ' << c << '\n';
@@ -63,12 +65,15 @@ std::optional<ModelMesh> fromText(const std::string& text)
         Vec3 p;
         Vec3 n;
         Rgb c;
-        if (!(in >> p.x >> p.y >> p.z >> n.x >> n.y >> n.z >> c.red >> c.green >> c.blue)) {
+        Rgb g;
+        if (!(in >> p.x >> p.y >> p.z >> n.x >> n.y >> n.z >> c.red >> c.green >> c.blue >> g.red
+                >> g.green >> g.blue)) {
             return std::nullopt;
         }
         model.points.push_back(p);
         model.normals.push_back(n);
         model.colours.push_back(c);
+        model.glows.push_back(g);
     }
     for (std::size_t i = 0; i < triangles; ++i) {
         std::array<int, 3> corners{};
@@ -144,6 +149,9 @@ std::vector<Rgb> litModel(const ModelMesh& model, const SceneLight& light, Vec3 
             colour = colour
                 + light.sunColour
                     * (model.glint * shineAt(light, point, normal, eye, model.shininess));
+        }
+        if (i < model.glows.size()) {
+            colour = colour + model.glows[i];
         }
         lit.push_back({std::min(colour.red, 1.0f), std::min(colour.green, 1.0f),
             std::min(colour.blue, 1.0f)});

@@ -18,6 +18,7 @@ ModelMesh wedge(float height)
     model.points = {{0.0f, height, 0.1f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f, 1.0f / 3.0f}};
     model.normals = {{0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}};
     model.colours = {{0.5f, 0.6f, 0.7f}, {0.5f, 0.6f, 0.7f}, {0.5f, 0.6f, 0.7f}};
+    model.glows = {{}, {0.1f, 0.2f, 0.3f}, {}};
     model.triangles = {{0, 1, 2}};
     model.glint = 0.8f;
     return model;
@@ -45,6 +46,7 @@ TEST_CASE("a model written and read back is the same, to the last digit")
     REQUIRE(back->points == model.points);
     REQUIRE(back->normals == model.normals);
     REQUIRE(back->triangles == model.triangles);
+    REQUIRE(back->glows[1].blue == 0.3f);
     REQUIRE(back->glint == model.glint);
     REQUIRE(toText(*back) == toText(model));
 }
@@ -99,4 +101,6 @@ TEST_CASE("a model is lit as in the game: bright towards the sun, dark away from
     const float dark = litModel(model, light, {0.0f, 5.0f, 5.0f})[0].red;
     REQUIRE_THAT(dark, WithinAbs(0.5 * light.ambient, 1e-4));
     REQUIRE(bright > 5.0f * dark);
+    // What glows does so in the dark too.
+    REQUIRE(litModel(model, light, {0.0f, 5.0f, 5.0f})[1].blue > dark + 0.2f);
 }

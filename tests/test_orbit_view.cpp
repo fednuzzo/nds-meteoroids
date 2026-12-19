@@ -42,6 +42,7 @@ TEST_CASE("a view written and read back is the same")
     view.zoom(2.5f);
     view.wires = true;
     view.sunBehind = true;
+    view.inGame = true;
     REQUIRE(orbitViewFrom(toText(view)) == view);
     REQUIRE_FALSE(orbitViewFrom("").has_value());
     REQUIRE_FALSE(orbitViewFrom("35 20").has_value());

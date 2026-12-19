@@ -20,6 +20,7 @@ struct OrbitView {
     bool wires = false;     // its net of lines
     bool previous = false;  // the version before, in place of this one
     bool sunBehind = false; // the sun behind the eye, rather than where the game has it
+    bool inGame = false;    // from where the player sees the ship in the game
 
     // Goes round by so many degrees, never over the top.
     void turn(float yawDegrees, float pitchDegrees);

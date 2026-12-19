@@ -4,6 +4,7 @@
 
 #include "model_file.h"
 
+#include "game/nds88.h"
 #include "game/ship_model.h"
 
 #include <cstdio>
@@ -15,15 +16,14 @@ namespace {
 
 ModelMesh shipMesh()
 {
-    const ShipModel ship = makeShipModel();
+    KitMesh ship = makeNds88();
     ModelMesh mesh;
-    mesh.name = "Navetta";
-    mesh.points = ship.points;
-    mesh.normals = ship.normals;
-    mesh.colours = ship.colours;
-    for (const auto& [a, b, c] : ship.triangles) {
-        mesh.triangles.push_back({a, b, c});
-    }
+    mesh.name = "NDS88";
+    mesh.points = std::move(ship.points);
+    mesh.normals = std::move(ship.normals);
+    mesh.colours = std::move(ship.colours);
+    mesh.glows = std::move(ship.glows);
+    mesh.triangles = std::move(ship.triangles);
     mesh.glint = shipGlint;
     mesh.shininess = shipShininess;
     return mesh;

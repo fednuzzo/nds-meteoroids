@@ -20,6 +20,7 @@ struct ModelMesh {
     std::vector<Vec3> points;  // in the scene's units, forward is -Z, up +Y
     std::vector<Vec3> normals; // outward, of length 1
     std::vector<Rgb> colours;  // its own colours, before any light
+    std::vector<Rgb> glows;    // and the light of its own, where it has any
     std::vector<std::array<int, 3>> triangles;
     float glint = 0.0f;      // how strong the sun's glint is on it, 0 for none
     float shininess = 32.0f; // and how sharp
