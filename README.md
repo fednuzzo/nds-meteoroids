@@ -351,6 +351,34 @@ ctest --test-dir build --output-on-failure
 
 It prints how many tests passed, and the details of any that failed.
 
+## Looking at a model while it is designed
+
+The models are made by code, and this shows them on their own, before they go
+into the game (on the Mac only; it never goes into the packages):
+
+```
+cmake --build build
+cmake --build build --target models
+open build/ModelViewer.app
+```
+
+The window has the ship in the middle of a grid in metres. Drag or use the
+arrows to turn it, the wheel to zoom, L for its net of lines, Space to compare
+with the version before, S to bring the sun behind you, R to start over. Leave
+it open: each time the code of a model changes, run the second command again
+and the window shows the new shape, from where you were looking. If the code
+does not build, the last good shape stays.
+
+The window saves where it looks from, so the same picture can be drawn with no
+window at all:
+
+```
+build/ModelViewer.app/Contents/MacOS/ModelViewer --shot ship.png
+```
+
+The models are listed in `tools/viewer/export_models.cpp`. Their files stay in
+`build/models`, out of the repository.
+
 ## Preflight before a release
 
 Before a version is promoted to `main`, its commit goes through a preflight

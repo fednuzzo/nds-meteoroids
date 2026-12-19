@@ -297,14 +297,47 @@ elseif(WIN32)
     include(CPack)
 endif()
 
-# Tests: Catch2 is downloaded the same way as raylib, at a fixed version.
-# The tests never open a window: they only check plain game logic. They are
-# built and run on the Mac only: a build for Windows made on the Mac could
-# not run them (ADR-14).
+# From here on, what is built and run on the Mac only: a build for Windows
+# made on the Mac could not run it (ADR-14).
 if(CMAKE_CROSSCOMPILING)
     return()
 endif()
 
+# The models' viewer (NDS-METEOR-118), a tool for whoever works on the game,
+# on the Mac only and never in the packages: `--target models` writes the
+# models the code makes into build/models, and ModelViewer.app, left open,
+# shows them again as they change.
+add_library(meteoroids_viewer_logic STATIC
+    tools/viewer/model_file.cpp
+    tools/viewer/orbit_view.cpp
+)
+target_include_directories(meteoroids_viewer_logic PUBLIC tools/viewer)
+target_link_libraries(meteoroids_viewer_logic PUBLIC meteoroids_logic)
+
+set(METEOROIDS_MODELS ${CMAKE_BINARY_DIR}/models)
+add_executable(meteoroids_export_models tools/viewer/export_models.cpp)
+target_link_libraries(meteoroids_export_models PRIVATE meteoroids_viewer_logic)
+add_custom_target(models
+    COMMAND meteoroids_export_models ${METEOROIDS_MODELS}
+    COMMENT "Writing the models for the viewer"
+    VERBATIM
+)
+
+add_executable(meteoroids_model_viewer MACOSX_BUNDLE tools/viewer/model_viewer.cpp)
+target_compile_definitions(meteoroids_model_viewer PRIVATE MODELS_FOLDER="${METEOROIDS_MODELS}")
+target_link_libraries(meteoroids_model_viewer PRIVATE meteoroids_viewer_logic raylib)
+set_target_properties(meteoroids_model_viewer PROPERTIES
+    OUTPUT_NAME ModelViewer
+    MACOSX_BUNDLE_BUNDLE_NAME "ModelViewer"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "com.nuzzodevstudio.meteoroids.modelviewer"
+)
+if(APPLE)
+    target_link_libraries(meteoroids_model_viewer PRIVATE
+        "-framework Cocoa" "-framework IOKit" "-framework OpenGL")
+endif()
+
+# Tests: Catch2 is downloaded the same way as raylib, at a fixed version.
+# The tests never open a window: they only check plain logic.
 FetchContent_Declare(
     Catch2
     URL https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
@@ -349,11 +382,13 @@ add_executable(meteoroids_tests
     tests/test_mission.cpp
     tests/test_mission_notice.cpp
     tests/test_mission_scene.cpp
+    tests/test_model_file.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp
     tests/test_objective_panel.cpp
     tests/test_options_menu.cpp
     tests/test_options_screen.cpp
+    tests/test_orbit_view.cpp
     tests/test_pause_menu.cpp
     tests/test_planet.cpp
     tests/test_planet_particles.cpp
@@ -392,7 +427,7 @@ add_executable(meteoroids_tests
     tests/test_wind.cpp
     tests/test_world_fall.cpp
 )
-target_link_libraries(meteoroids_tests PRIVATE meteoroids_logic Catch2::Catch2WithMain)
+target_link_libraries(meteoroids_tests PRIVATE meteoroids_viewer_logic Catch2::Catch2WithMain)
 
 # Registers every TEST_CASE with CTest, so `ctest` runs them all.
 list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
