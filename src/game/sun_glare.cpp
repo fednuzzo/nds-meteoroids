@@ -45,9 +45,8 @@ bool meetsShip(Vec3 eye, Vec3 way, const ShipModel& ship, const ShipPose& pose)
     };
     const Vec3 ownEye = toOwn(eye - pose.position);
     const Vec3 ownWay = toOwn(way);
-    return std::any_of(ship.triangles.begin(), ship.triangles.end(), [&](const auto& t) {
-        return meetsTriangle(ownEye, ownWay, ship.points[t[0]], ship.points[t[1]], ship.points[t[2]]);
-    });
+    return std::any_of(ship.outline.begin(), ship.outline.end(),
+        [&](const auto& t) { return meetsTriangle(ownEye, ownWay, t[0], t[1], t[2]); });
 }
 
 } // namespace

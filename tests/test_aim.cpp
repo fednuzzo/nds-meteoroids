@@ -68,3 +68,31 @@ TEST_CASE("as the ship leans, the reticle moves a little, and stays in view")
     REQUIRE(length(moved - still) > 1.0f);
     REQUIRE(angleFromMiddle(view, moved) < ship_view::verticalFieldOfViewDegrees / 2.0f * degree);
 }
+
+TEST_CASE("the lasers pass where the reticle is seen to be, whatever the distance of what it covers")
+{
+    const ShipModel ship = makeShipModel();
+    const ShipPose pose;
+    const Vec3 eye = viewPointOf(pose).eye;
+    const Vec3 aim = aimPoint(ship, pose);
+    const Vec3 way = normalized(aim - eye);
+    for (float distance : {20.0f, 60.0f, 150.0f, 190.0f}) {
+        // A tiny rock right under the reticle.
+        const AimTarget rock{eye + way * distance, 1.4f};
+        const Vec3 point = firingPoint(eye, aim, {rock}, 6.0f);
+        REQUIRE(length(point - rock.centre) < 1e-3f);
+        for (const ShipGun& gun : ship.guns) {
+            const Vec3 shot = normalized(point - gun.muzzle);
+            const float along = dot(rock.centre - gun.muzzle, shot);
+            REQUIRE(length(rock.centre - gun.muzzle - shot * along) < 0.01f);
+        }
+    }
+    // Nothing under it, only beside it or too near: straight ahead as ever.
+    REQUIRE(firingPoint(eye, aim, {}, 6.0f) == aim);
+    REQUIRE(firingPoint(eye, aim, {{eye + way * 50.0f + Vec3{5.0f, 0.0f, 0.0f}, 1.4f}}, 6.0f) == aim);
+    REQUIRE(firingPoint(eye, aim, {{eye + way * 4.0f, 1.4f}}, 6.0f) == aim);
+    // Of two, the nearer.
+    const Vec3 nearer = firingPoint(
+        eye, aim, {{eye + way * 90.0f, 2.0f}, {eye + way * 30.0f, 2.0f}}, 6.0f);
+    REQUIRE(length(nearer - (eye + way * 30.0f)) < 1e-3f);
+}

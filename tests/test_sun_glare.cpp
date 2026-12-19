@@ -61,13 +61,13 @@ TEST_CASE("what stands before the sun covers it, all of it or only a part")
     REQUIRE(sunShown({}, sun, sunRadius, {{{0.0f, 0.0f, -3000.0f}, 200.0f}}) == 1.0f);
 }
 
-TEST_CASE("the ship's own hull covers a sun below it")
+TEST_CASE("the ship's own hull covers a sun behind it")
 {
     const ShipModel ship = makeShipModel();
     const ShipPose pose; // at the centre, pointing towards -Z
     const Vec3 eye = viewPointOf(pose).eye;
-    const Vec3 under = eye + normalized(Vec3{0.0f, -1.0f, -1.0f}) * 1800.0f;
-    REQUIRE(sunShown(eye, under, 10.0f, {}, &ship, pose) < 0.1f);
+    const Vec3 behind = eye + normalized(pose.position - eye) * 1800.0f;
+    REQUIRE(sunShown(eye, behind, 10.0f, {}, &ship, pose) < 0.1f);
     REQUIRE(sunShown(eye, eye + sun, sunRadius, {}, &ship, pose) == 1.0f);
 }
 

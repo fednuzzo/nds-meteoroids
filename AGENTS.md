@@ -8,7 +8,7 @@ Italian. The two must say the same thing: whoever changes one updates the other.
 
 ## What this is
 
-Meteoroids is a small first-person asteroid shooter in C++ for macOS. It is a
+Meteoroids is a small asteroid shooter in three dimensions, in C++ for macOS. It is a
 public demonstration of an agent and a person working together, tracked in
 Quasar as project `NDS-METEOR`. Keep it small and readable: someone who does
 not program should be able to follow what each change does from its issue
@@ -34,8 +34,13 @@ title.
   closed, the new rule is written in the constitution's list of deviations in
   force, with the issue key. Whatever is not in that list follows the baseline.
 - Deviations in force (starting decisions of the project):
-  - First-person view from the cockpit: the play space is three-dimensional and
-    rocks come from every direction.
+  - The play space is three-dimensional and rocks come from every direction.
+    The view is third person, from behind and above the ship, all of it in
+    sight (`NDS-METEOR-119`; at the start of the project it was from the
+    cockpit). The lasers go where the reticle is seen to be, as far as what
+    it covers.
+  - The ship is the NDS88 (`NDS-METEOR-119`), the explorer's ship one starts
+    with: an arrowhead, neither sturdy nor powerful. Other ships may come.
   - Graphics made by code: see "Look" below.
   - Background music from files, with their credits: one track on the
     title's screens, another in the game's scenes (`NDS-METEOR-29`,

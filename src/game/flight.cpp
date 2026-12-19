@@ -156,7 +156,7 @@ void Flight::steerShip(const FlightInput& input, float seconds, const MissionRul
     const float goingForward = dot(motion_.velocity(), camera_.forward()) / ShipMotion::topSpeed;
     bank_.update(camera_.yaw() - yawBefore, goingForward, seconds);
 
-    if (input.fire && rules.canFire && lasers_.fire(ship_, shipPose(), aimPoint())) {
+    if (input.fire && rules.canFire && lasers_.fire(ship_, shipPose(), firingPoint())) {
         ++shotsFired_;
     }
 }
@@ -609,6 +609,22 @@ std::vector<WindStreak> Flight::windStreaks() const
 Vec3 Flight::aimPoint() const
 {
     return ::aimPoint(ship_, shipPose());
+}
+
+Vec3 Flight::firingPoint() const
+{
+    std::vector<AimTarget> targets;
+    for (const Meteoroid& meteoroid : meteoroidField_.meteoroids()) {
+        if (meteoroid.visibility > 0.5f) {
+            targets.push_back({meteoroid.position, radiusOf(meteoroid.size)});
+        }
+    }
+    if (const auto alien = aliens_.next()) {
+        targets.push_back({alien->position, alien_target::hitRadius});
+    }
+    // Nothing nearer than the ship's own tip.
+    const float nearest = ship_view::eyeBehind + 2.0f;
+    return ::firingPoint(viewPoint().eye, aimPoint(), targets, nearest);
 }
 
 const Lasers& Flight::lasers() const

@@ -20,8 +20,8 @@ struct Paint {
     Rgb glow{}; // light of its own, over the sun's: a nozzle, a lamp
 };
 
-// The model, ready to be lit and drawn: every triangle has points of its
-// own, wound anticlockwise seen from outside.
+// The model, ready to be lit and drawn. Triangles are wound anticlockwise
+// seen from outside, and share the points that are the same in everything.
 struct KitMesh {
     std::vector<Vec3> points;
     std::vector<Vec3> normals; // outward, of length 1
@@ -57,6 +57,9 @@ public:
     std::size_t mark() const;
     // Adds the mirror image, left for right, of all that was made since.
     void mirrorFrom(std::size_t mark);
+
+    // Moves all that was made so far.
+    void shift(Vec3 by);
 
     // The whole model. Where two faces of the same solid meet at less than
     // `creaseDegrees` the edge is smoothed, else it stays sharp.

@@ -35,11 +35,11 @@ TEST_CASE("the NDS88 is 13 metres long and 10 wide, its tip forward in the middl
             tip = p;
         }
     }
-    REQUIRE_THAT(tip.z, WithinAbs(-nds88::length, 1e-4));
+    REQUIRE_THAT(tip.z, WithinAbs(-0.5 * nds88::length, 1e-4));
     REQUIRE(std::abs(tip.x) < 0.01f);
     REQUIRE_THAT(right, WithinAbs(nds88::halfSpan, 1e-4));
     REQUIRE_THAT(left, WithinAbs(-nds88::halfSpan, 1e-4));
-    REQUIRE(std::abs(back) < 0.05f);
+    REQUIRE_THAT(back, WithinAbs(0.5 * nds88::length, 0.05));
 }
 
 TEST_CASE("the NDS88 is an arrowhead: the farther back, the wider")
@@ -55,10 +55,10 @@ TEST_CASE("the NDS88 is an arrowhead: the farther back, the wider")
         }
         return width;
     };
-    REQUIRE(widthUpTo(-2.4f) < 0.05f);
-    REQUIRE(widthUpTo(-1.8f) < 0.2f);
-    REQUIRE(widthUpTo(-1.0f) < 0.55f);
-    REQUIRE(widthUpTo(-0.2f) > 0.9f);
+    REQUIRE(widthUpTo(-1.1f) < 0.05f);
+    REQUIRE(widthUpTo(-0.5f) < 0.2f);
+    REQUIRE(widthUpTo(0.3f) < 0.55f);
+    REQUIRE(widthUpTo(1.1f) > 0.9f);
 }
 
 TEST_CASE("the NDS88's left side mirrors its right one")
@@ -102,7 +102,7 @@ TEST_CASE("the NDS88's tip and the mouths of its guns are in the player's sight"
     const ViewPoint view = viewPointOf(ShipPose{});
     const float halfView = std::tan(0.5f * ship_view::verticalFieldOfViewDegrees * 0.0174533f);
     const Vec3 left{-nds88::gunMuzzle.x, nds88::gunMuzzle.y, nds88::gunMuzzle.z};
-    for (const Vec3& place : {Vec3{0.0f, -0.05f, -nds88::length}, nds88::gunMuzzle, left}) {
+    for (const Vec3& place : {Vec3{0.0f, -0.05f, -0.5f * nds88::length}, nds88::gunMuzzle, left}) {
         const Vec3 to = place - view.eye;
         const float ahead = dot(to, view.forward);
         REQUIRE(ahead > 0.0f);
@@ -116,7 +116,7 @@ TEST_CASE("only the NDS88's engines have a light of their own, at the back")
     for (std::size_t i = 0; i < ship().points.size(); ++i) {
         if (ship().glows[i].blue > 0.0f) {
             ++glowing;
-            REQUIRE(ship().points[i].z > -0.2f);
+            REQUIRE(ship().points[i].z > 1.1f);
             REQUIRE(std::abs(ship().points[i].x) > 0.15f);
         }
     }

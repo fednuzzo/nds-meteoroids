@@ -1,6 +1,6 @@
 # Meteoroids
 
-A first-person take on the classic asteroid shooter, written in C++ for macOS.
+A three-dimensional take on the classic asteroid shooter, written in C++ for macOS.
 You sit in the cockpit, the rocks come from every direction, and the big ones
 break into smaller ones when you hit them.
 
@@ -126,16 +126,17 @@ never wide enough to reach another planet. They follow the scene's clock too.
 Planets, sun and stars are backdrop: they all lie far beyond the exploration
 sphere (planets between 480 and 1320 units from the centre, the sun at 1800,
 the stars at 3200), large enough to look as they would nearer.
-The player flies a ship, made by code: a white metal arrowhead with two small
-guns, glinting where it mirrors the sun. The view is a very close third person,
-from just above and behind the ship's top, with its tip and guns in sight. The
+The player flies the NDS88, an explorer's ship made by code: a white arrowhead,
+its cockpit at the point and its swept wings at the back, with two engines, their
+fire always lit, and two long guns, glinting where it mirrors the sun. The view
+is third person, from behind and above the ship, with all of it in sight. The
 ship banks as it turns and dips or raises its tip as it goes forward or back,
 then settles level; the view stays upright. A simple reticle marks where its
 guns aim. The ship speeds up and slows down smoothly, gliding a little when the
 keys are let go. As it moves, a "wind" of thin, faint streaks streams past the
 other way, longer and clearer the faster it goes, and gone when it stops: fine
-dust standing still in space, so that moving feels like moving. A left click fires a pair of red, glowing lasers from its guns towards the
-reticle, with a short flash at each muzzle and the sound of the shot
+dust standing still in space, so that moving feels like moving. A left click fires a pair of red, glowing lasers from its guns towards what the
+reticle covers, with a short flash at each muzzle and the sound of the shot
 ("Laser" by ahmed_abdulaal, from Pixabay), up to three pairs a second; each
 laser flies four times the defence sphere's radius (200 units), past its edge, and
 follows the scene's time. Meteoroids, each a lump of rock of its own,
@@ -159,7 +160,7 @@ defence sphere; the score shows top right like an old arcade, eight digits
 from 00000000, always, and R sets it back to zero.
 Two meteoroids that touch bounce off each other, whole: the larger turns less,
 the smaller more, and each flies on at the speed of its size.
-The ship has a shield, a see-through bubble that guards it only while fully
+The ship has a shield, a see-through bubble, clear in its middle and brighter at its rim, that guards it only while fully
 charged: a meteoroid that touches it bounces off, the bubble flares pale blue
 and is spent, then it charges again with the scene's time, in 5, 10, 15 or 30
 seconds from Facile to Estrema, but only while the ship is inside the defence

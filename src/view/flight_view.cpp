@@ -615,7 +615,7 @@ void drawFlight(const Flight& flight, const DebugToggles& shown, const UiScale& 
     drawWorldFalls(flight.meteoroids(), flight.impacts(), camera);
     drawLasers(flight.lasers(), flight.ship(), flight.shipPose(), camera);
     if (shipThere) {
-        drawShield(flight.shield(), flight.shipPose().position);
+        drawShield(flight.shield(), flight.shipPose().position, view.eye);
     }
     drawWreckFlash(flight.shipLife(), camera);
     if (toggles.buoys) {

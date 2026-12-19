@@ -104,8 +104,10 @@ TEST_CASE("a half mirrored makes both sides, each facing out")
     REQUIRE(isClosed(both));
     REQUIRE_THAT(volumeOf(both) - before, WithinAbs(before - 4.0, 1e-3));
     float sum = 0.0f;
-    for (const Vec3& p : both.points) {
-        sum += p.x;
+    for (const auto& [a, b, c] : both.triangles) {
+        for (const int corner : {a, b, c}) {
+            sum += both.points[static_cast<std::size_t>(corner)].x;
+        }
     }
     REQUIRE_THAT(sum, WithinAbs(0.0, 1e-2));
 }

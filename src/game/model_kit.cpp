@@ -148,6 +148,15 @@ void ModelKit::mirrorFrom(std::size_t mark)
     solids_ = 2 * solidsBefore;
 }
 
+void ModelKit::shift(Vec3 by)
+{
+    for (Face& face : faces_) {
+        for (Vec3& corner : face.corners) {
+            corner = corner + by;
+        }
+    }
+}
+
 KitMesh ModelKit::finish(float creaseDegrees) const
 {
     // Each face's own direction, as long as the face is large.
@@ -163,6 +172,8 @@ KitMesh ModelKit::finish(float creaseDegrees) const
     const float crease = std::cos(creaseDegrees * fullTurn / 360.0f);
 
     KitMesh mesh;
+    using Look = std::array<float, 12>; // place, normal, colour, glow
+    std::map<Look, int> known;
     for (std::size_t i = 0; i < faces_.size(); ++i) {
         const Vec3 own = normalized(facing[i]);
         std::array<int, 3> corners{};
@@ -174,11 +185,19 @@ KitMesh ModelKit::finish(float creaseDegrees) const
                     normal = normal + facing[other];
                 }
             }
-            corners[k] = static_cast<int>(mesh.points.size());
-            mesh.points.push_back(corner);
-            mesh.normals.push_back(normalized(normal));
-            mesh.colours.push_back(faces_[i].paint.colour);
-            mesh.glows.push_back(faces_[i].paint.glow);
+            normal = normalized(normal);
+            const Rgb& colour = faces_[i].paint.colour;
+            const Rgb& glow = faces_[i].paint.glow;
+            const Look look{corner.x, corner.y, corner.z, normal.x, normal.y, normal.z, colour.red,
+                colour.green, colour.blue, glow.red, glow.green, glow.blue};
+            const auto [at, isNew] = known.try_emplace(look, static_cast<int>(mesh.points.size()));
+            if (isNew) {
+                mesh.points.push_back(corner);
+                mesh.normals.push_back(normal);
+                mesh.colours.push_back(colour);
+                mesh.glows.push_back(glow);
+            }
+            corners[k] = at->second;
         }
         mesh.triangles.push_back(corners);
     }

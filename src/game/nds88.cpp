@@ -9,18 +9,23 @@ namespace {
 using Section = ModelKit::Section;
 using Ring = ModelKit::Ring;
 
-const Paint white{{0.88f, 0.90f, 0.93f}};
-const Paint pale{{0.74f, 0.77f, 0.81f}};
-const Paint grey{{0.46f, 0.49f, 0.54f}};
-const Paint seam{{0.20f, 0.22f, 0.25f}};
-const Paint dark{{0.12f, 0.13f, 0.15f}};
-const Paint steel{{0.58f, 0.60f, 0.64f}};
-const Paint burnt{{0.36f, 0.33f, 0.32f}};
-const Paint glass{{0.05f, 0.09f, 0.15f}};
-const Paint orange{{0.93f, 0.43f, 0.10f}};
-const Paint fire{{0.2f, 0.3f, 0.4f}, {0.62f, 0.92f, 1.0f}};
-const Paint flame{{0.2f, 0.3f, 0.4f}, {0.16f, 0.58f, 0.95f}};
-const Paint ember{{0.16f, 0.18f, 0.22f}, {0.05f, 0.24f, 0.46f}};
+// Here the ship is drawn with its nozzles at z = 0 and its tip at -length;
+// once done, it is moved so that its middle is there.
+constexpr Vec3 toMiddle{0.0f, 0.0f, 0.5f * nds88::length};
+constexpr Vec3 gunMouth{nds88::gunMuzzle.x, nds88::gunMuzzle.y, nds88::gunMuzzle.z - toMiddle.z};
+
+constexpr Paint white{{0.88f, 0.90f, 0.93f}};
+constexpr Paint pale{{0.74f, 0.77f, 0.81f}};
+constexpr Paint grey{{0.46f, 0.49f, 0.54f}};
+constexpr Paint seam{{0.20f, 0.22f, 0.25f}};
+constexpr Paint dark{{0.12f, 0.13f, 0.15f}};
+constexpr Paint steel{{0.58f, 0.60f, 0.64f}};
+constexpr Paint burnt{{0.36f, 0.33f, 0.32f}};
+constexpr Paint glass{{0.05f, 0.09f, 0.15f}};
+constexpr Paint orange{{0.93f, 0.43f, 0.10f}};
+constexpr Paint fire{{0.2f, 0.3f, 0.4f}, {0.62f, 0.92f, 1.0f}};
+constexpr Paint flame{{0.2f, 0.3f, 0.4f}, {0.16f, 0.58f, 0.95f}};
+constexpr Paint ember{{0.16f, 0.18f, 0.22f}, {0.05f, 0.24f, 0.46f}};
 
 // --- The fuselage: slender, its point forward -----------------------------
 
@@ -34,7 +39,7 @@ struct Frame {
     float level;
 };
 
-const std::vector<Frame> frames{
+constexpr std::array<Frame, 13> frames{{
     {-2.44f, 0.012f, 0.010f, 0.010f, -0.050f},
     {-2.34f, 0.046f, 0.030f, 0.028f, -0.046f},
     {-2.16f, 0.092f, 0.058f, 0.048f, -0.038f},
@@ -48,7 +53,7 @@ const std::vector<Frame> frames{
     {-0.605f, 0.219f, 0.157f, 0.115f, 0.0f},
     {-0.34f, 0.190f, 0.130f, 0.098f, 0.0f},
     {-0.16f, 0.140f, 0.092f, 0.072f, 0.0f},
-};
+}};
 
 // The shape all the frames share, from the top round the right side.
 constexpr std::array<std::array<float, 2>, 8> frameShape{{{0.0f, 1.0f}, {0.42f, 0.93f},
@@ -241,9 +246,9 @@ void addRightEngine(ModelKit& kit)
 
 void addRightGun(ModelKit& kit)
 {
-    const float x = nds88::gunMuzzle.x;
-    const float y = nds88::gunMuzzle.y;
-    const float muzzle = nds88::gunMuzzle.z;
+    const float x = gunMouth.x;
+    const float y = gunMouth.y;
+    const float muzzle = gunMouth.z;
 
     // The housing.
     auto box = [&](float z, float w, float h, float cut) {
@@ -344,5 +349,33 @@ KitMesh makeNds88()
     addRightGun(kit);
     kit.mirrorFrom(right);
 
+    kit.shift(toMiddle);
+    return kit.finish(32.0f);
+}
+
+KitMesh makeNds88Outline()
+{
+    ModelKit kit;
+    auto flat = [](float z, float halfWidth, float top, float bottom) {
+        return Section{{halfWidth, 0.0f, z}, {0.0f, top, z}, {-halfWidth, 0.0f, z}, {0.0f, -bottom, z}};
+    };
+    kit.loft({flat(-2.44f, 0.01f, 0.01f, 0.05f), flat(-1.6f, 0.19f, 0.21f, 0.11f),
+                 flat(-0.6f, 0.22f, 0.17f, 0.12f), flat(-0.16f, 0.14f, 0.10f, 0.07f)},
+        white);
+    const std::size_t right = kit.mark();
+    auto blade = [](float x, float leading, float trailing) {
+        return Section{{x, -0.03f, leading}, {x, 0.0f, 0.5f * (leading + trailing)},
+            {x, -0.04f, trailing}, {x, -0.09f, 0.5f * (leading + trailing)}};
+    };
+    kit.loft({blade(0.12f, -1.80f, -0.42f), blade(0.46f, -1.08f, -0.29f),
+                 blade(nds88::halfSpan, -0.28f, -0.03f)},
+        white);
+    kit.lathe(rightEngine, {{-1.12f, 0.11f, white}, {-0.8f, 0.146f, white}, {0.0f, 0.12f, white}}, 8);
+    kit.lathe({gunMouth.x, gunMouth.y, 0.0f},
+        {{gunMouth.z, 0.028f, white}, {-1.28f, 0.03f, white}, {-1.08f, 0.056f, white},
+            {-0.5f, 0.05f, white}},
+        4);
+    kit.mirrorFrom(right);
+    kit.shift(toMiddle);
     return kit.finish(32.0f);
 }
