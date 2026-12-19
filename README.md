@@ -10,6 +10,9 @@ scratch in C++ for macOS and Windows.
 asteroidi: pilota la NDS88, spacca le rocce, difendi la Luna. Scritto da zero
 in C++ per macOS e Windows.*
 
+**[Download the game for Mac or Windows](https://github.com/fednuzzo/nds-meteoroids/releases/tag/release-0.10)**
+*Scarica il gioco per Mac o Windows*
+
 > **This showcase ends here, at version 0.10.** It did what it was made for.
 > The game goes on in private; this repository stays as it is, to be read.
 
@@ -53,8 +56,8 @@ the scenes were set up for the occasion.
 
 ## Trying it
 
-You need a Mac with Apple Silicon and macOS 26.0 or later, Xcode's command
-line tools and CMake 3.25 or newer.
+The quickest way is to [download it](https://github.com/fednuzzo/nds-meteoroids/releases/tag/release-0.10).
+To build it yourself you need a Mac with Apple Silicon and macOS 26.0 or later, Xcode's command line tools and CMake 3.25 or newer.
 
 ```sh
 cmake -S . -B build
