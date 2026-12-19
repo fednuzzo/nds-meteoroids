@@ -2,7 +2,8 @@
 
 Everything on screen in Meteoroids is made by code, except the studio's logo.
 The files below are the only ones that are not made by code: each comes with
-its title, author, source and licence.
+its title, author, source and licence. (The pictures in `docs/images/` are of
+the game, drawn by the game itself, and are not part of it.)
 
 ## Music
 

@@ -134,7 +134,9 @@ title.
   repository unless an issue decides so.
 - One image only: the studio's logo, shown on the title screen, a transparent
   PNG in `assets/images/` converted from the studio's official vector logo
-  (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out.
+  (decided in `NDS-METEOR-31`, ADR-11). Every other image stays out of the
+  game; the README's pictures, drawn by the game itself, are in
+  `docs/images/` and never go into the packages (`NDS-METEOR-120`).
 - The app's icon is drawn by code while the game is built
   (`tools/make_icon.cpp`, from `src/game/app_icon`): a meteoroid in glowing
   wireframe over a dark sky with a few stars, in macOS's rounded square. The
@@ -221,7 +223,7 @@ one in its build folder. Neither ever goes into the repository.
   `assets`. It is not signed: the first time Windows SmartScreen asks to
   confirm ("More info" → "Run anyway").
 
-The README says how to open both.
+`docs/BUILDING.md` says how to open both.
 
 ## Releasing a version
 
