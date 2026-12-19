@@ -49,7 +49,7 @@ void load()
 
 } // namespace
 
-void drawShield(const Shield& shield, Vec3 centre)
+void drawShield(const Shield& shield, Vec3 centre, Vec3 eye)
 {
     // Not there while it charges, unless it is still glowing from a knock.
     if (!shield.charged() && shield.secondsSinceHit() >= shield::flashSeconds) {
@@ -63,7 +63,8 @@ void drawShield(const Shield& shield, Vec3 centre)
         bubble.colors[4 * i] = channel(colour.red);
         bubble.colors[4 * i + 1] = channel(colour.green);
         bubble.colors[4 * i + 2] = channel(colour.blue);
-        bubble.colors[4 * i + 3] = channel(shieldOpacityAt(shield, sphere.points[i]));
+        const Vec3 sight = normalized(centre + sphere.points[i] * shield::radius - eye);
+        bubble.colors[4 * i + 3] = channel(shieldSeenAt(shield, sphere.points[i], sight));
     }
     UpdateMeshBuffer(bubble, colourBuffer, bubble.colors, bubble.vertexCount * 4, 0);
 

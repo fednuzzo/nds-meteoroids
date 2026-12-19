@@ -30,7 +30,7 @@ std::string toText(const OrbitView& view)
     std::ostringstream text;
     text.precision(9);
     text << view.yaw << ' ' << view.pitch << ' ' << view.distance << ' ' << view.wires << ' '
-         << view.previous << ' ' << view.sunBehind << '\n';
+         << view.previous << ' ' << view.sunBehind << ' ' << view.inGame << '\n';
     return text.str();
 }
 
@@ -39,7 +39,7 @@ std::optional<OrbitView> orbitViewFrom(const std::string& text)
     std::istringstream in(text);
     OrbitView view;
     if (!(in >> view.yaw >> view.pitch >> view.distance >> view.wires >> view.previous
-            >> view.sunBehind)) {
+            >> view.sunBehind >> view.inGame)) {
         return std::nullopt;
     }
     return view;

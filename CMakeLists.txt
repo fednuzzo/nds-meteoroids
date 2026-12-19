@@ -82,6 +82,8 @@ add_library(meteoroids_logic STATIC
     src/game/mission.cpp
     src/game/mission_notice.cpp
     src/game/mission_scene.cpp
+    src/game/model_kit.cpp
+    src/game/nds88.cpp
     src/game/noise.cpp
     src/game/now_playing.cpp
     src/game/objective_panel.cpp
@@ -383,6 +385,8 @@ add_executable(meteoroids_tests
     tests/test_mission_notice.cpp
     tests/test_mission_scene.cpp
     tests/test_model_file.cpp
+    tests/test_model_kit.cpp
+    tests/test_nds88.cpp
     tests/test_noise.cpp
     tests/test_now_playing.cpp
     tests/test_objective_panel.cpp

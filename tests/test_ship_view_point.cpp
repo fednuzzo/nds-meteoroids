@@ -7,7 +7,6 @@
 #include <vector>
 
 using Catch::Matchers::WithinAbs;
-using namespace ship_shape;
 
 namespace {
 
@@ -57,7 +56,7 @@ TEST_CASE("the ship is where the player is and points where the player looks")
     }
 }
 
-TEST_CASE("the eye sits always at the same place on the ship: above and behind its top")
+TEST_CASE("the eye sits always at the same place behind the ship and above it")
 {
     for (const FreeCamera& player : playersLookingAround()) {
         const ShipPose pose = shipPoseOf(player);
@@ -66,13 +65,12 @@ TEST_CASE("the eye sits always at the same place on the ship: above and behind i
         REQUIRE_THAT(dot(offset, pose.up), WithinAbs(ship_view::eyeHeight, 1e-4));
         REQUIRE_THAT(dot(offset, pose.forward), WithinAbs(-ship_view::eyeBehind, 1e-4));
         REQUIRE_THAT(dot(offset, pose.right()), WithinAbs(0.0, 1e-4));
-        REQUIRE(ship_view::eyeHeight > halfHeight); // above the top corner
         REQUIRE(view.forward == pose.forward);
         REQUIRE(view.up == pose.up);
     }
 }
 
-TEST_CASE("from the eye, the tip and both guns are in sight, ahead and below the middle")
+TEST_CASE("from the eye, the whole ship is in sight, ahead and below the middle")
 {
     const ShipModel ship = makeShipModel();
     const float halfView = ship_view::verticalFieldOfViewDegrees / 2.0f * degree;
@@ -80,11 +78,8 @@ TEST_CASE("from the eye, the tip and both guns are in sight, ahead and below the
         const ShipPose pose = shipPoseOf(player);
         const ViewPoint view = viewPointOf(pose);
 
-        std::vector<Vec3> mustSee{pose.toScene({0.0f, 0.0f, -bodyLength})};
-        for (const ShipGun& gun : ship.guns) {
-            mustSee.push_back(pose.toScene(gun.muzzle));
-        }
-        for (const Vec3& point : mustSee) {
+        for (const Vec3& own : ship.points) {
+            const Vec3 point = pose.toScene(own);
             REQUIRE(dot(point - view.eye, view.forward) > 0.0f); // ahead
             const float below = angleBelowMiddle(view, point);
             REQUIRE(below > 0.0f);

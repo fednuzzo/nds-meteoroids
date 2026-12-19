@@ -7,13 +7,17 @@
 //   ModelViewer [model]                  the window
 //   ModelViewer [model] --shot <png>     a picture of what the window showed
 //                                        last, with no window to be seen
-//   ... --view "<yaw> <pitch> <distance> <wires> <previous> <sun behind>"
+//   ... --view "<yaw> <pitch> <distance> <wires> <previous> <sun behind>
+//                <in game>"
 //                                        a picture from elsewhere
+//   ... --folder <folder>                models from another folder
 //
 // Its own texts are in Italian, like the game's.
 
 #include "model_file.h"
 #include "orbit_view.h"
+
+#include "game/ship_view_point.h"
 
 #include "raylib.h"
 #include "rlgl.h"
@@ -168,18 +172,22 @@ void drawAll(const Shown& shown, const OrbitView& view, bool news, int width, in
     }
     // Framed on the model being made, so that comparing does not shift it.
     const ModelBox frame = boxOf(shown.now ? *shown.now : *model);
-    const Vec3 eye = view.eye(frame.middle(), longest(frame.size()));
+    const ViewPoint player = viewPointOf(ShipPose{});
+    const Vec3 eye =
+        view.inGame ? player.eye : view.eye(frame.middle(), longest(frame.size()));
     Camera3D camera{};
     camera.position = toRaylib(eye);
-    camera.target = toRaylib(frame.middle());
+    camera.target = toRaylib(view.inGame ? eye + player.forward : frame.middle());
     camera.up = {0.0f, 1.0f, 0.0f};
-    camera.fovy = fieldOfView;
+    camera.fovy = view.inGame ? ship_view::verticalFieldOfViewDegrees : fieldOfView;
     camera.projection = CAMERA_PERSPECTIVE;
 
     const float size = longest(frame.size());
     rlSetClipPlanes(0.01 * size, 40.0 * size);
     BeginMode3D(camera);
-    drawGrid(frame);
+    if (!view.inGame) {
+        drawGrid(frame);
+    }
     drawModel(*model, lightFor(view, eye, frame.middle()), eye);
     if (view.wires) {
         drawWires(*model, eye);
@@ -203,7 +211,7 @@ void drawAll(const Shown& shown, const OrbitView& view, bool news, int width, in
         DrawText(text, width - margin - MeasureText(text, 3 * font / 2), margin, 3 * font / 2, GREEN);
     }
     DrawText("Trascina o frecce: gira   Rotella: zoom   L: linee   Spazio: versione precedente   "
-             "S: sole   R: da capo",
+             "S: sole   G: come in gioco   R: da capo",
         margin, height - margin - font, font, quiet);
 }
 
@@ -256,6 +264,9 @@ void steer(OrbitView& view, float seconds)
     if (IsKeyPressed(KEY_S)) {
         view.sunBehind = !view.sunBehind;
     }
+    if (IsKeyPressed(KEY_G)) {
+        view.inGame = !view.inGame;
+    }
     if (IsKeyPressed(KEY_R)) {
         view = OrbitView{};
     }
@@ -306,21 +317,23 @@ int main(int argc, char** argv)
     std::string model = "navetta";
     std::optional<std::string> picture;
     std::optional<OrbitView> asked;
+    fs::path folder = MODELS_FOLDER; // set by CMake: models/ in the build folder
     for (int i = 1; i < argc; ++i) {
         const std::string word = argv[i];
         if (word == "--shot" && i + 1 < argc) {
             picture = argv[++i];
+        } else if (word == "--folder" && i + 1 < argc) {
+            folder = argv[++i];
         } else if (word == "--view" && i + 1 < argc) {
             asked = orbitViewFrom(argv[++i]);
             if (!asked) {
-                std::fprintf(stderr, "--view wants six numbers\n");
+                std::fprintf(stderr, "--view wants seven numbers\n");
                 return 1;
             }
         } else {
             model = word;
         }
     }
-    const fs::path folder = MODELS_FOLDER; // set by CMake: models/ in the build folder
     const fs::path modelFile = folder / (model + ".model");
     const fs::path viewFile = folder / (model + ".view");
     Shown shown;

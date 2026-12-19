@@ -189,8 +189,11 @@ TEST_CASE("the scene is drawn out to the farthest stars, seen from the edge")
     const float farthestSeen = debugMap().distantStarRadius + scene.exploration().radius;
     REQUIRE(debugMap().farthestDrawn > 1.2f * farthestSeen);
     REQUIRE(Flight::nearestDrawn > 0.0f);
-    // Nearer than the ship's own shield, so nothing round the eye is cut.
-    REQUIRE(Flight::nearestDrawn < 0.5f * (shield::radius - length(scene.viewPoint().eye - scene.shipPose().position)));
+    // Nearer than the ship's shield, which the eye looks at from behind, so
+    // nothing of it is cut.
+    const float toShip = length(scene.viewPoint().eye - scene.shipPose().position);
+    REQUIRE(toShip > shield::radius);
+    REQUIRE(Flight::nearestDrawn < 0.5f * (toShip - shield::radius));
 }
 
 TEST_CASE("the sun stands beyond where the planets will be, and before the stars")

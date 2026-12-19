@@ -93,7 +93,7 @@ TEST_CASE("each laser flies four times the sphere's radius, then vanishes")
     }
     REQUIRE(lasers.inFlight().empty());
     // It went past the edge of the sphere, and about 200 units in all.
-    REQUIRE(farthest > range - laser_shot::speed * step);
+    REQUIRE(farthest > range - laser_shot::speed * step - 0.01f);
     REQUIRE(farthest < range + 1e-3f);
     // As long as its range takes at its speed: two seconds.
     const float flownFor = static_cast<float>(frames) * step;

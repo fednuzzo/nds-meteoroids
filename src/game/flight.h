@@ -160,7 +160,7 @@ public:
     // looks, leaning as it turns and as it goes forward or back.
     const ShipModel& ship() const;
     ShipPose shipPose() const;
-    // The view from just above and behind the ship's top, upright.
+    // The view from behind and above the ship, upright.
     ViewPoint viewPoint() const;
     Vec3 shipVelocity() const;
     // The wind: the streaks of fine dust that stream past the eye as the
@@ -168,6 +168,9 @@ public:
     std::vector<WindStreak> windStreaks() const;
     // Where the ship's guns are aiming: the point the reticle marks.
     Vec3 aimPoint() const;
+    // Where they fire: where the reticle is seen to be, as far as what it
+    // covers (src/game/aim).
+    Vec3 firingPoint() const;
     const Lasers& lasers() const;
     const std::vector<Meteoroid>& meteoroids() const;
     const MeteoroidField& meteoroidField() const;
